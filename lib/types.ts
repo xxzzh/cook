@@ -1,0 +1,89 @@
+export type Stage = {
+  id: string;
+  title: string;
+  level: number;
+  goal: string;
+  description: string;
+  skillIds: readonly string[];
+  theme: "rose" | "sage" | "amber" | "violet" | "blue";
+};
+
+export type Skill = {
+  id: string;
+  stageId: string;
+  title: string;
+  goal: string;
+  why: string;
+  prerequisites: readonly string[];
+  drills: readonly string[];
+  recipeIds: readonly string[];
+  successCriteria: readonly string[];
+  commonMistakes: readonly string[];
+  safetyTips: readonly string[];
+};
+
+export type Ingredient = { name: string; amount: string };
+
+export type RecipeStep = {
+  text: string;
+  successSignal: string;
+  tip?: string;
+  timerSeconds?: number;
+};
+
+export type Substitution = { original: string; replacement: string; adjustment: string };
+
+export type Recipe = {
+  id: string;
+  title: string;
+  skillIds: readonly string[];
+  timeMinutes: number;
+  difficulty: "入门" | "基础" | "进阶";
+  servings: number;
+  tools: readonly string[];
+  ingredients: readonly Ingredient[];
+  steps: readonly RecipeStep[];
+  donenessSignals: readonly string[];
+  commonMistakes: readonly string[];
+  substitutions: readonly Substitution[];
+};
+
+export type Progress = {
+  completedSkillIds: string[];
+  completedRecipeIds: string[];
+  updatedAt: string | null;
+};
+
+export type Review = {
+  id: string;
+  date: string;
+  recipeId: string;
+  whatWentWell: string;
+  problem: string;
+  nextAction: string;
+};
+
+export type ShoppingItem = Ingredient & { id: string; checked: boolean; sourceRecipeId?: string };
+
+export type DishRole = "荤菜" | "素菜" | "汤";
+
+export type Challenge = {
+  id: string;
+  stageId: string;
+  title: string;
+  summary: string;
+  cookingOrder: readonly string[];
+  dishes: readonly { role: DishRole; recipeId: string }[];
+  rubric: readonly { criterion: string; points: number; evidence: string }[];
+  reviewQuestions: readonly string[];
+};
+
+export type CardType = "heat" | "seasoning" | "substitution";
+
+export type Card = {
+  id: string;
+  type: CardType;
+  title: string;
+  content: string;
+  action: string;
+};
