@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/icon";
+import { tutorialIllustration } from "@/data/tutorials";
 import { useKitchen } from "@/lib/storage";
 import type { Stage } from "@/lib/types";
 
-type RoadmapSkill = { id: string; title: string; prerequisites: readonly string[]; recipeTitle: string };
+type RoadmapSkill = { id: string; title: string; prerequisites: readonly string[]; recipeTitle: string; illustration: string };
 type RoadmapStage = Omit<Stage, "skillIds"> & { skills: RoadmapSkill[]; challengeId: string };
 
 const stageIcons: IconName[] = ["shield", "knife", "flame", "pot", "trophy"];
@@ -39,7 +40,7 @@ export function Roadmap({ stages, recipeIds }: { stages: RoadmapStage[]; recipeI
 
     <section id="roadmap" className="roadmap" aria-labelledby="roadmap-title">
       <div className="roadmap-heading">
-        <div><h2 id="roadmap-title">学习路线</h2><p>{stages.length} 个阶段 · {skills.length} 个技能 · 按你自己的节奏练习</p></div>
+        <div><h2 id="roadmap-title">学习路线</h2><p>{stages.length} 个阶段 · {skills.length} 个技能 · 分步图解与视频</p></div>
         <span className="route-icon"><Icon name="map" size={24} /></span>
       </div>
 
@@ -58,7 +59,10 @@ export function Roadmap({ stages, recipeIds }: { stages: RoadmapStage[]; recipeI
                   const isNext = skill.id === next?.id;
                   const isDone = completed.has(skill.id);
                   return <li key={skill.id}><Link href={`/skills/${skill.id}`} className={`skill-link${isNext ? " recommended" : ""}`}>
-                    <span className={`skill-index${isDone ? " complete" : ""}`}>{isDone ? <><Icon name="check" size={17} /><span className="sr-only">已完成</span></> : `${index + 1}`.padStart(2, "0")}</span>
+                    <span className="skill-photo">
+                      <Image src={tutorialIllustration(skill.illustration)} alt="" fill sizes="48px" />
+                      <span className={`skill-index${isDone ? " complete" : ""}`}>{isDone ? <><Icon name="check" size={13} /><span className="sr-only">已完成</span></> : `${index + 1}`.padStart(2, "0")}</span>
+                    </span>
                     <span className="skill-title"><strong>{skill.title}</strong><span>{skill.recipeTitle}</span></span>
                     {isNext && <span className="next-label">下一关</span>}
                     <Icon name="chevron" size={16} className="skill-chevron" />

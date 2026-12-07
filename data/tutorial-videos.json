@@ -1,0 +1,3218 @@
+{
+  "card-braise": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 0.0,
+        "text": "约 250 g 食材，试从生抽 2 茶匙、老抽半茶匙、糖半茶匙起步。例用板豆腐加约 120 mL 水小火烧，按锅具调整。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 19.17,
+        "text": "老抽用于上色也含盐。汤汁还流动时试味，避免收得太干。"
+      }
+    ],
+    "durationSeconds": 28,
+    "illustration": "soy-glazed-tofu"
+  },
+  "card-color": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 0.0,
+        "text": "青菜受热后常变亮，叶片变软，梗边略透明。只看颜色容易忽略厚梗。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 12.62,
+        "text": "检查最厚的梗是否脆嫩。肉类用食品温度计核对最厚处。"
+      }
+    ],
+    "durationSeconds": 20,
+    "illustration": "bok-choy"
+  },
+  "card-firm-tofu": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 0.0,
+        "text": "200 g 厚豆干可替换约 250 g 板豆腐来煎。豆干更结实，部分产品已经调味。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 13.15,
+        "text": "先看营养标签，现成豆干偏咸可省去加盐。"
+      }
+    ],
+    "durationSeconds": 20,
+    "illustration": "pan-fried-tofu"
+  },
+  "card-garlic": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "备好的姜丝和葱花分开放在手边。",
+          "illustration": "action-aromatics"
+        },
+        "startSeconds": 0.0,
+        "text": "2 瓣蒜可先试换 10 g 葱白，或用约 5 g 姜丝提供另一种香气。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "备好的姜丝和葱花分开放在手边。",
+          "illustration": "action-aromatics"
+        },
+        "startSeconds": 10.97,
+        "text": "中小火短炒，闻香就加主料。"
+      }
+    ],
+    "durationSeconds": 16,
+    "illustration": "garlic-cabbage"
+  },
+  "card-oil": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 0.0,
+        "text": "薄油在锅上容易流动，表面可能出现轻微波纹。不同锅具和油品的表现不同。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 12.65,
+        "text": "先备好滤干的菜。油冒烟马上关火等冷却，别用水滴试油温。"
+      }
+    ],
+    "durationSeconds": 21,
+    "illustration": "safety-heat-protection"
+  },
+  "card-protein": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 0.0,
+        "text": "去骨部位可等重替换，切成相近厚度。鸡胸较瘦，温度达到后即可盛出。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 12.13,
+        "text": "两者都测最厚处中心至少 74°C。"
+      }
+    ],
+    "durationSeconds": 18,
+    "illustration": "poached-chicken"
+  },
+  "card-savory": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 0.0,
+        "text": "约 250 g 食材，从 1 茶匙生抽和 2 茶匙饮用水起步。酱油已提供咸味。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 13.33,
+        "text": "取熟菜小份尝过再决定是否补酱油，使用咸度不同的品牌时先减量。"
+      }
+    ],
+    "durationSeconds": 22,
+    "illustration": "soy-glazed-tofu"
+  },
+  "card-simple": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 0.0,
+        "text": "约 250 g 菜，食用油 2 茶匙、细盐最多从 1/4 平茶匙起步。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 12.13,
+        "text": "先放一半盐，翻匀再尝。用生抽替换盐时先减量。"
+      }
+    ],
+    "durationSeconds": 20,
+    "illustration": "bok-choy"
+  },
+  "card-sound": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 0.0,
+        "text": "下少量干料时听得到平稳滋滋声；拥挤出水时常转为咕嘟声。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 10.32,
+        "text": "下次减小单批份量、充分沥水。油飞溅厉害时先关火。"
+      }
+    ],
+    "durationSeconds": 18,
+    "illustration": "stir-fried-zucchini"
+  },
+  "card-sweet-sour": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 0.0,
+        "text": "约 250 g 食材，米醋 2 茶匙、糖 1 茶匙、生抽 1 茶匙、水 2 汤匙可作起点。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 13.63,
+        "text": "先尝一勺，酸或甜一次只调一个。"
+      }
+    ],
+    "durationSeconds": 19,
+    "illustration": "sweet-sour-tofu"
+  },
+  "card-vinegar": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "一碗切片黄瓜旁摆着预先量好的拌汁。",
+          "illustration": "action-dress-cucumber"
+        },
+        "startSeconds": 0.0,
+        "text": "用 1 茶匙白醋起步，或用约 2 茶匙现榨柠檬汁替换 2 茶匙米醋。品种差异会影响酸度。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "一碗切片黄瓜旁摆着预先量好的拌汁。",
+          "illustration": "action-dress-cucumber"
+        },
+        "startSeconds": 14.16,
+        "text": "先加少量，关火后试味再补。"
+      }
+    ],
+    "durationSeconds": 19,
+    "illustration": "lemon-broccoli"
+  },
+  "card-wok-aroma": {
+    "chapters": [
+      {
+        "label": "记住这个信号",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 0.0,
+        "text": "略带焦香、边缘浅金，可作为快炒风味的观察信号。家用炉灶用少量、沥干的食材分批炒就能练习。"
+      },
+      {
+        "label": "做菜时这样用",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 16.68,
+        "text": "闻到刺鼻焦味或看到冒烟，关火让锅冷却。避免长时间空烧、追求明火。"
+      }
+    ],
+    "durationSeconds": 27,
+    "illustration": "pepper-chicken"
+  },
+  "challenge-basic-actions-meal": {
+    "chapters": [
+      {
+        "label": "一荤一素一汤",
+        "picture": {
+          "alt": "用基本动作做一餐图示。",
+          "illustration": "challenge-basic-actions-meal"
+        },
+        "startSeconds": 0.0,
+        "text": "荤菜是两面全熟煎蛋，素菜是脆拌黄瓜片，汤是胡萝卜玉米汤。"
+      },
+      {
+        "label": "安排 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 10.86,
+        "text": "固定砧板，先切胡萝卜，再切厚薄相近的黄瓜片，黄瓜暂放干净盘。"
+      },
+      {
+        "label": "安排 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 19.44,
+        "text": "单炉先煮汤再煎蛋。汤煮好关火，确认蛋白与蛋黄都全熟。"
+      },
+      {
+        "label": "安排 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 27.51,
+        "text": "最后拌黄瓜并盛汤。"
+      },
+      {
+        "label": "盛盘后复盘",
+        "picture": {
+          "alt": "用基本动作做一餐图示。",
+          "illustration": "challenge-basic-actions-meal"
+        },
+        "startSeconds": 30.75,
+        "text": "黄瓜切到最后一段时，厚薄还一致吗？ 翻面那一刻，你观察到什么现象？ 下一次你会在什么时候检查胡萝卜？"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "challenge-basic-actions-meal"
+  },
+  "challenge-first-safe-meal": {
+    "chapters": [
+      {
+        "label": "一荤一素一汤",
+        "picture": {
+          "alt": "安全地端出第一餐图示。",
+          "illustration": "challenge-first-safe-meal"
+        },
+        "startSeconds": 0.0,
+        "text": "荤菜是姜葱水煮鸡，素菜是芝麻拌卷心菜，汤是番茄豆腐汤。"
+      },
+      {
+        "label": "安排 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 10.46,
+        "text": "先洗切蔬菜、量调料，摆好独立的生食夹和熟食盘。"
+      },
+      {
+        "label": "安排 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 17.46,
+        "text": "先煮番茄豆腐汤，关火盖好；再煮鸡肉并测温，清理生鸡接触过的台面。"
+      },
+      {
+        "label": "安排 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 26.12,
+        "text": "最后焯卷心菜并量调味，关火确认后安排剩菜冷藏。"
+      },
+      {
+        "label": "盛盘后复盘",
+        "picture": {
+          "alt": "安全地端出第一餐图示。",
+          "illustration": "challenge-first-safe-meal"
+        },
+        "startSeconds": 32.84,
+        "text": "哪一刻最容易忘记换夹具？ 如果下次只改变一个摆放位置，你会移哪个东西？ 今天哪道菜检查熟度最容易？"
+      }
+    ],
+    "durationSeconds": 46,
+    "illustration": "challenge-first-safe-meal"
+  },
+  "challenge-independent-meal": {
+    "chapters": [
+      {
+        "label": "一荤一素一汤",
+        "picture": {
+          "alt": "独立完成一荤一素一汤图示。",
+          "illustration": "challenge-independent-meal"
+        },
+        "startSeconds": 0.0,
+        "text": "荤菜是彩椒甜豆炒鸡肉，素菜是香菇炒青菜，汤是紫菜蛋花汤。"
+      },
+      {
+        "label": "安排 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 11.18,
+        "text": "写出计划时序，先洗切蔬菜，再处理鸡肉，生肉和熟食用具分区。"
+      },
+      {
+        "label": "安排 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 19.67,
+        "text": "先煮汤关火加盖，再把鸡分批炒熟并测温。每道菜记录完成时间。"
+      },
+      {
+        "label": "安排 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 28.24,
+        "text": "最后炒香菇青菜，关火、盛盘、记录；下次复做时只调整一个动作。"
+      },
+      {
+        "label": "盛盘后复盘",
+        "picture": {
+          "alt": "独立完成一荤一素一汤图示。",
+          "illustration": "challenge-independent-meal"
+        },
+        "startSeconds": 37.29,
+        "text": "哪道菜等待最久，等待对口感有什么影响？ 你用什么证据确认三道菜都达到目标？ 下餐只改哪一个动作？你会记录什么来判断成效？"
+      }
+    ],
+    "durationSeconds": 54,
+    "illustration": "challenge-independent-meal"
+  },
+  "challenge-seasoned-meal": {
+    "chapters": [
+      {
+        "label": "一荤一素一汤",
+        "picture": {
+          "alt": "控住火候，调好咸淡图示。",
+          "illustration": "challenge-seasoned-meal"
+        },
+        "startSeconds": 0.0,
+        "text": "荤菜是姜葱水煮鸡，素菜是清炒西葫芦片，汤是胡萝卜玉米汤。"
+      },
+      {
+        "label": "安排 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 11.18,
+        "text": "量好每道菜的盐，切好蔬菜并擦干西葫芦。"
+      },
+      {
+        "label": "安排 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 16.89,
+        "text": "先煮汤再煮鸡。鸡肉测温达标后关火盛出，并换熟食工具。"
+      },
+      {
+        "label": "安排 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 24.76,
+        "text": "最后炒西葫芦，先加部分盐，用干净勺取熟菜尝过再补。"
+      },
+      {
+        "label": "盛盘后复盘",
+        "picture": {
+          "alt": "控住火候，调好咸淡图示。",
+          "illustration": "challenge-seasoned-meal"
+        },
+        "startSeconds": 32.17,
+        "text": "下菜前油有什么变化？ 哪道菜需要第二次加盐？你补了多少？ 下次想尝试改变哪一个火候或调味动作？"
+      }
+    ],
+    "durationSeconds": 46,
+    "illustration": "challenge-seasoned-meal"
+  },
+  "challenge-three-methods-meal": {
+    "chapters": [
+      {
+        "label": "一荤一素一汤",
+        "picture": {
+          "alt": "蒸、煎、煮各做一道图示。",
+          "illustration": "challenge-three-methods-meal"
+        },
+        "startSeconds": 0.0,
+        "text": "荤菜是姜丝清蒸鱼片，素菜是两面金黄煎豆腐，汤是白萝卜肉丸汤。"
+      },
+      {
+        "label": "安排 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 11.78,
+        "text": "先备好豆腐和萝卜，生鱼、生肉分用容器。保温与熟度判断提前安排。"
+      },
+      {
+        "label": "安排 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 21.1,
+        "text": "先煮肉丸汤至达温，再蒸鱼并确认最厚处温度。"
+      },
+      {
+        "label": "安排 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 26.96,
+        "text": "关掉蒸锅热源，最后煎豆腐，豆腐结壳时再翻面。"
+      },
+      {
+        "label": "盛盘后复盘",
+        "picture": {
+          "alt": "蒸、煎、煮各做一道图示。",
+          "illustration": "challenge-three-methods-meal"
+        },
+        "startSeconds": 33.39,
+        "text": "锅盖掀开时，蒸汽往哪里散？ 锅铲第一次推豆腐，底面有什么表现？ 换锅时哪里花的时间最长？"
+      }
+    ],
+    "durationSeconds": 46,
+    "illustration": "challenge-three-methods-meal"
+  },
+  "recipe-bok-choy": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "小白菜 250 g，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 17.29,
+        "text": "白菜拆开洗净，充分沥水。切开较厚的菜梗，梗叶分两盘。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 30.59,
+        "text": "锅加油中火加热，先滑入菜梗翻动。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 42.02,
+        "text": "加入叶片和少量盐翻匀，叶片软下来后尝熟菜，关火盛盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "清炒小白菜图示。",
+          "illustration": "bok-choy"
+        },
+        "startSeconds": 55.56,
+        "text": "菜叶均匀柔软，菜梗能咬断，保有脆感。"
+      }
+    ],
+    "durationSeconds": 62,
+    "illustration": "bok-choy"
+  },
+  "recipe-carrot-corn-soup": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "胡萝卜 120 g，冷冻玉米粒 100 g，饮用水 650 mL，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 20.03,
+        "text": "胡萝卜洗净、去皮、切 1 cm 丁，汤锅加水和胡萝卜煮沸。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 34.48,
+        "text": "转小火煮软胡萝卜，再放玉米，按包装指示煮透，加盐。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 48.85,
+        "text": "关火盛汤。把预留汤分装到干净浅盒，标记日期后及时冷藏。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "胡萝卜玉米汤图示。",
+          "illustration": "carrot-corn-soup"
+        },
+        "startSeconds": 65.07,
+        "text": "胡萝卜可用筷子轻松戳入，玉米煮到包装要求的状态。"
+      }
+    ],
+    "durationSeconds": 72,
+    "illustration": "carrot-corn-soup"
+  },
+  "recipe-cucumber-salad": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "黄瓜 200 g，米醋 2 茶匙，生抽 1 茶匙，香油 1/2 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 15.88,
+        "text": "黄瓜用流动水洗净，砧板固定后把黄瓜纵剖。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 28.27,
+        "text": "指尖向内弯，慢慢横切成约 3 mm 厚的片。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "一碗切片黄瓜旁摆着预先量好的拌汁。",
+          "illustration": "action-dress-cucumber"
+        },
+        "startSeconds": 40.27,
+        "text": "量好米醋、生抽和香油，加黄瓜轻拌后马上盛盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "脆拌黄瓜片图示。",
+          "illustration": "cucumber-salad"
+        },
+        "startSeconds": 53.45,
+        "text": "这道菜生拌，使用洗净可生食的黄瓜。切面爽脆、没有明显出水就可上桌。"
+      }
+    ],
+    "durationSeconds": 63,
+    "illustration": "cucumber-salad"
+  },
+  "recipe-fried-egg": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "鸡蛋 1 个，食用油 1 茶匙，细盐 1 小撮（约 0.2 g）。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 16.39,
+        "text": "鸡蛋打入小碗，冷锅加油后开中小火。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 26.76,
+        "text": "把碗贴近锅倒入鸡蛋，等蛋白边缘和底面凝固。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "fried-egg"
+        },
+        "startSeconds": 40.06,
+        "text": "翻面调小火，煎到蛋黄也完全凝固。加盐、关火盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "两面全熟煎蛋图示。",
+          "illustration": "fried-egg"
+        },
+        "startSeconds": 54.58,
+        "text": "蛋白和蛋黄都完全凝固。"
+      }
+    ],
+    "durationSeconds": 59,
+    "illustration": "fried-egg"
+  },
+  "recipe-garlic-cabbage": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "卷心菜 250 g，大蒜 2 瓣，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 18.0,
+        "text": "卷心菜洗净，撕成约一口大小并沥干。大蒜切薄片，分开备好。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "蒜片在薄油中加热，颜色仍然浅。",
+          "illustration": "action-warm-garlic"
+        },
+        "startSeconds": 32.95,
+        "text": "中小火加热油，放蒜片翻几下。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "garlic-cabbage"
+        },
+        "startSeconds": 43.45,
+        "text": "马上下菜叶，提高到中火翻炒，厚梗变软时加盐翻匀，关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "蒜香手撕卷心菜图示。",
+          "illustration": "garlic-cabbage"
+        },
+        "startSeconds": 58.55,
+        "text": "厚梗能咬断但脆嫩，叶片均匀变软。"
+      }
+    ],
+    "durationSeconds": 64,
+    "illustration": "garlic-cabbage"
+  },
+  "recipe-lemon-broccoli": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "西兰花 220 g，饮用水 1 L，柠檬汁 2 茶匙，橄榄油 1 茶匙，细盐 1 小撮（约 0.2 g）。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 20.37,
+        "text": "西兰花洗净，分成约 3 cm 的小朵。烧开一锅水。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 32.94,
+        "text": "用漏勺将小朵贴近水面放入。复沸后计时，到点捞最大一朵检查。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 48.07,
+        "text": "关火，全部捞出沥水，拌柠檬汁、橄榄油和盐。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "柠檬汁焯西兰花图示。",
+          "illustration": "lemon-broccoli"
+        },
+        "startSeconds": 60.65,
+        "text": "筷子可以扎进最厚的梗，花球完整，没有煮散。"
+      }
+    ],
+    "durationSeconds": 67,
+    "illustration": "lemon-broccoli"
+  },
+  "recipe-mushroom-broccoli": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "西兰花 180 g，白蘑菇 100 g，饮用水 1 L，食用油 2 茶匙，细盐 1/4 茶匙上限。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 21.86,
+        "text": "西兰花洗净分小朵，白蘑菇洗净擦干切片。预量盐并分两份。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 37.2,
+        "text": "西兰花放入沸水，待梗可以用筷子扎入后捞出，充分沥水。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "mushroom-broccoli"
+        },
+        "startSeconds": 50.26,
+        "text": "中火加热油，先炒蘑菇到软熟，再加西兰花。放第一份盐，翻匀。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 66.46,
+        "text": "用干净勺取一点熟菜，放凉试味。偏淡才补少量盐，翻匀关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "蘑菇炒西兰花图示。",
+          "illustration": "mushroom-broccoli"
+        },
+        "startSeconds": 81.06,
+        "text": "最厚西兰花梗脆嫩，蘑菇片软透、没有硬心。"
+      }
+    ],
+    "durationSeconds": 88,
+    "illustration": "mushroom-broccoli"
+  },
+  "recipe-mushroom-greens": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "小白菜 220 g，鲜香菇 90 g，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 19.24,
+        "text": "青菜洗净、沥干，分梗叶。香菇洗净擦干，去蒂切薄片。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 34.29,
+        "text": "中火热油，炒香菇至软透，再加入菜梗翻炒。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 47.04,
+        "text": "加入叶片和盐翻匀，到叶片均匀柔软后关火。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 60.2,
+        "text": "放下锅铲，把结果写进复盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "香菇炒青菜图示。",
+          "illustration": "mushroom-greens"
+        },
+        "startSeconds": 72.01,
+        "text": "香菇片软透，菜叶完全熟软，菜梗仍脆。"
+      }
+    ],
+    "durationSeconds": 78,
+    "illustration": "mushroom-greens"
+  },
+  "recipe-pan-fried-tofu": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "板豆腐 250 g，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
+          "illustration": "action-dry-tofu"
+        },
+        "startSeconds": 18.36,
+        "text": "豆腐切 1 cm 厚方片，两面用厨房纸轻按吸水。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 29.7,
+        "text": "冷锅加油，中小火热油后放入豆腐，单层排开。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 42.57,
+        "text": "锅铲试推，底面浅金且容易滑动后，逐片翻面。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 55.08,
+        "text": "另一面煎至浅金，撒少量盐。关火后轻铲到盘中。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "两面金黄煎豆腐图示。",
+          "illustration": "pan-fried-tofu"
+        },
+        "startSeconds": 68.05,
+        "text": "两面有浅金薄壳，中心热而柔软。"
+      }
+    ],
+    "durationSeconds": 73,
+    "illustration": "pan-fried-tofu"
+  },
+  "recipe-pepper-chicken": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "去骨鸡腿肉 220 g，红甜椒 100 g，甜豆 70 g，食用油 1 汤匙，生抽 2 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 22.47,
+        "text": "先洗切甜椒、摘掉甜豆两端和筋并沥干。换生食刀板把鸡肉切成厚度接近的条，擦掉表面水分。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 42.43,
+        "text": "中火热少量油。肉条用生食夹分批放进锅，排成单层，用锅铲翻动。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 58.48,
+        "text": "测每批最厚几块鸡肉，中心达到 74°C 再盛入干净碗。下一批重复，炒完换干净用具。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "pepper-chicken"
+        },
+        "startSeconds": 76.66,
+        "text": "加剩余的少量油，炒甜椒和甜豆至熟透脆嫩，回锅鸡肉，加生抽翻匀后关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "彩椒甜豆炒鸡肉图示。",
+          "illustration": "pepper-chicken"
+        },
+        "startSeconds": 94.26,
+        "text": "用干净的食品温度计从侧面测最厚肉块的中心，至少 74°C 再出锅。 甜豆和甜椒已热透、没有生硬芯。"
+      }
+    ],
+    "durationSeconds": 108,
+    "illustration": "pepper-chicken"
+  },
+  "recipe-poached-chicken": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "去骨鸡腿肉 220 g（预切约 3 cm 小块），饮用水 700 mL，姜 10 g，小葱 10 g，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 25.03,
+        "text": "用干净砧板切姜和葱。准备生食夹及独立的熟食盘、熟食夹。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 39.64,
+        "text": "水加姜葱和盐煮开，用生食夹贴近水面放入鸡肉，放下用过的夹子并洗手。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 55.56,
+        "text": "复沸后调到稳定微沸。先煮至计时结束再测温，温度不足就继续煮并复测。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 71.39,
+        "text": "关火，用熟食夹夹到干净餐盘。清洗用过的工作台与生食用具。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "姜葱水煮鸡图示。",
+          "illustration": "poached-chicken"
+        },
+        "startSeconds": 87.54,
+        "text": "用干净的食品温度计从侧面测最厚肉块的中心，至少 74°C 再出锅。"
+      }
+    ],
+    "durationSeconds": 97,
+    "illustration": "poached-chicken"
+  },
+  "recipe-radish-meatball-soup": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "白萝卜 220 g，猪绞肉 170 g，姜 8 g，饮用水 700 mL，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 22.88,
+        "text": "先切萝卜成 1 cm 小块，姜切片。分两份盐，一份拌绞肉，捏成 2–3 cm 小丸。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 40.6,
+        "text": "汤锅加水、姜、萝卜煮开，转小火，轻放肉丸后洗手。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "萝卜和小肉丸在汤中微沸。",
+          "illustration": "action-simmer-meatballs"
+        },
+        "startSeconds": 54.9,
+        "text": "复沸后调到持续冒小泡；先煮到参考时间，再检查萝卜和肉丸温度。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 70.82,
+        "text": "用干净勺取一点汤试味，按需放剩下的盐，再关火盛汤。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "白萝卜肉丸汤图示。",
+          "illustration": "radish-meatball-soup"
+        },
+        "startSeconds": 84.71,
+        "text": "用干净的食品温度计测最厚处中心，各块至少 71°C。 萝卜小块用筷子容易戳透。"
+      }
+    ],
+    "durationSeconds": 96,
+    "illustration": "radish-meatball-soup"
+  },
+  "recipe-scallion-egg": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "鸡蛋 1 个，小葱 5 g，食用油 1 茶匙，细盐 1 小撮（约 0.2 g）。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 19.69,
+        "text": "台面清空，稳放平底锅，锅柄转向内侧。在碗里打入鸡蛋，加入洗净、沥干、切细的小葱。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 38.46,
+        "text": "冷锅加油，中小火短时升温，贴近锅面倒入鸡蛋。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "scallion-egg"
+        },
+        "startSeconds": 52.24,
+        "text": "蛋边定型后翻面，调小火煎熟。加盐、关火并盛盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "葱花全熟煎蛋图示。",
+          "illustration": "scallion-egg"
+        },
+        "startSeconds": 67.14,
+        "text": "蛋白和蛋黄都完全凝固。"
+      }
+    ],
+    "durationSeconds": 71,
+    "illustration": "scallion-egg"
+  },
+  "recipe-seaweed-egg-soup": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "干紫菜 4 g，鸡蛋 1 个，饮用水 650 mL，细盐 1/4 茶匙，小葱 5 g。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 21.31,
+        "text": "按包装处理紫菜，鸡蛋打匀，小葱切细。水煮沸后放紫菜，按包装煮透。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤中蛋花已经凝成不透明的细带。",
+          "illustration": "action-egg-ribbons"
+        },
+        "startSeconds": 36.76,
+        "text": "调到微沸，把蛋液缓慢淋成细线。等蛋花凝固，再轻推并确认热透。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 55.38,
+        "text": "加盐和葱花、关火盖盖，开始做下一道菜；上桌时用汤勺盛。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "紫菜蛋花汤图示。",
+          "illustration": "seaweed-egg-soup"
+        },
+        "startSeconds": 71.4,
+        "text": "蛋花完全凝固，没有生蛋液；煮至汤温至少 71°C。"
+      }
+    ],
+    "durationSeconds": 79,
+    "illustration": "seaweed-egg-soup"
+  },
+  "recipe-sesame-cabbage": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "卷心菜 200 g，饮用水 1 L，香油 1 茶匙，细盐 1/4 茶匙，熟白芝麻 1 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 19.91,
+        "text": "卷心菜洗净掰成小片。用量勺量好香油、盐和芝麻，盐刮平。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 35.81,
+        "text": "水沸后用滤勺放入菜叶，煮到菜叶鲜绿、厚梗脆嫩。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 48.97,
+        "text": "关火并捞出沥水，加盐和香油拌匀，撒熟芝麻。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "芝麻拌卷心菜图示。",
+          "illustration": "sesame-cabbage"
+        },
+        "startSeconds": 61.37,
+        "text": "较厚的梗可扎入但仍有轻微阻力，叶片柔软。"
+      }
+    ],
+    "durationSeconds": 67,
+    "illustration": "sesame-cabbage"
+  },
+  "recipe-soy-glazed-tofu": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "板豆腐 240 g，食用油 2 茶匙，生抽 2 茶匙，饮用水 1 汤匙，小葱 5 g。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
+          "illustration": "action-dry-tofu"
+        },
+        "startSeconds": 20.39,
+        "text": "豆腐切 1 cm 厚片并擦干。生抽加水调匀，小葱切碎。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 35.59,
+        "text": "冷锅加油、中小火放豆腐。用锅铲检查第一面，能轻推且金黄才翻。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 52.97,
+        "text": "第二面也煎至浅金后调小火，锅底只有油膜时沿锅边加酱汁，轻翻裹匀。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 68.43,
+        "text": "关火撒葱，记录这次有几片保持完整。下次只改翻面时机并记录同一结果。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "酱香煎豆腐图示。",
+          "illustration": "soy-glazed-tofu"
+        },
+        "startSeconds": 84.41,
+        "text": "两面浅金且上色均匀，中心透热，酱汁轻裹表面。"
+      }
+    ],
+    "durationSeconds": 92,
+    "illustration": "soy-glazed-tofu"
+  },
+  "recipe-steamed-fish": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "无刺鲷鱼片 220 g（约 1.5 cm 厚），姜 10 g，小葱 5 g，生抽 2 茶匙，饮用水 约 800 mL（依锅具调整）。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 28.29,
+        "text": "鱼片用生食夹放入耐热盘、铺姜丝。锅里加足水，把蒸架放好。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 44.71,
+        "text": "水煮开出现明显蒸汽后，戴干燥隔热手套，用提盘夹放鱼盘。盖盖并等蒸汽恢复。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 61.57,
+        "text": "从蒸汽恢复起蒸约 6 分钟再检查。让锅盖挡住蒸汽，朝远离身体一侧揭开。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "备好的姜丝和葱花分开放在手边。",
+          "illustration": "action-aromatics"
+        },
+        "startSeconds": 79.56,
+        "text": "关火，夹出鱼盘，撒小葱、淋生抽。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "姜丝清蒸鱼片图示。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 92.79,
+        "text": "用干净的食品温度计测鱼片最厚处中心，至少 63°C。"
+      }
+    ],
+    "durationSeconds": 100,
+    "illustration": "steamed-fish"
+  },
+  "recipe-stir-fried-zucchini": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "西葫芦 240 g，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 18.04,
+        "text": "西葫芦洗净擦干，纵切后切约 4 mm 半圆片。油和盐预量好。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 32.56,
+        "text": "碳钢锅用中火短时预热，倒室温油，轻晃铺开。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "stir-fried-zucchini"
+        },
+        "startSeconds": 46.05,
+        "text": "贴近锅面滑入菜片，翻炒到边缘半透明。加盐翻匀，关火即盛。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "清炒西葫芦片图示。",
+          "illustration": "stir-fried-zucchini"
+        },
+        "startSeconds": 63.22,
+        "text": "最厚一片边缘略透明，筷子能扎入，仍有轻微脆感。"
+      }
+    ],
+    "durationSeconds": 70,
+    "illustration": "stir-fried-zucchini"
+  },
+  "recipe-sweet-sour-tofu": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "板豆腐 240 g，食用油 2 茶匙，米醋 2 茶匙，糖 1 茶匙，生抽 1 茶匙，饮用水 2 汤匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 21.96,
+        "text": "擦干豆腐切约 1 cm 厚片。醋、糖、生抽和水拌匀，从碗里取一点试味。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 38.23,
+        "text": "冷锅加薄油，用中小火把豆腐两面煎到浅金色。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 51.03,
+        "text": "关小火，确认锅里只有薄薄油膜后，沿锅边加入酱汁，轻轻翻面裹匀。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 66.51,
+        "text": "取少量汁放凉尝，偏酸试补少量糖，偏甜试补少量醋。翻匀后关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "酸甜煎豆腐图示。",
+          "illustration": "sweet-sour-tofu"
+        },
+        "startSeconds": 82.74,
+        "text": "豆腐两面浅金，切开中心透热，汁仍有流动性。"
+      }
+    ],
+    "durationSeconds": 90,
+    "illustration": "sweet-sour-tofu"
+  },
+  "recipe-tomato-eggs": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "鸡蛋 2 个，番茄 240 g，食用油 1 汤匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 19.24,
+        "text": "番茄洗净切小块。鸡蛋在生食碗打散。备好油、盐和单独的熟蛋碗。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "tomato-eggs"
+        },
+        "startSeconds": 35.64,
+        "text": "用约半份油中小火炒蛋，轻推至蛋液凝固且中心至少 71°C，先盛到干净碗。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "番茄在锅里煮软出汁，锅铲可以轻轻压开。",
+          "illustration": "action-soften-tomato"
+        },
+        "startSeconds": 52.3,
+        "text": "用其余油中火炒番茄至变软出汁，回锅蛋块，加盐翻匀，关火盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "番茄炒蛋图示。",
+          "illustration": "tomato-eggs"
+        },
+        "startSeconds": 68.88,
+        "text": "蛋液全部凝固且中心至少达到 71°C。 番茄块软透出汁。"
+      }
+    ],
+    "durationSeconds": 77,
+    "illustration": "tomato-eggs"
+  },
+  "recipe-tomato-tofu-soup": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "番茄 180 g，嫩豆腐 150 g，饮用水 600 mL，细盐 1/4 茶匙，小葱 5 g。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 21.21,
+        "text": "番茄洗净切小块，豆腐切约 2 cm 小块，葱切花。选有余量的汤锅。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 37.85,
+        "text": "水和番茄一起入锅煮沸，转小火煮 5 分钟。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "tomato-tofu-soup"
+        },
+        "startSeconds": 49.36,
+        "text": "用勺轻放豆腐，复沸后小火煮到豆腐透热。加盐和葱花，关火用汤勺盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "番茄豆腐汤图示。",
+          "illustration": "tomato-tofu-soup"
+        },
+        "startSeconds": 66.09,
+        "text": "番茄用汤勺一压就软。 切开一块豆腐，中心也热。"
+      }
+    ],
+    "durationSeconds": 73,
+    "illustration": "tomato-tofu-soup"
+  },
+  "safety-heat-protection": {
+    "chapters": [
+      {
+        "label": "安全要点 1",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 0.0,
+        "text": "开火前擦干锅和食材表面的水，让锅柄朝内且远离其他炉头。"
+      },
+      {
+        "label": "安全要点 2",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 10.72,
+        "text": "少量下料，用锅铲贴近锅面送入。"
+      },
+      {
+        "label": "安全要点 3",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 15.34,
+        "text": "油冒烟就关火并等它冷却，勿加水或继续下料。"
+      },
+      {
+        "label": "安全要点 4",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 21.29,
+        "text": "用干燥隔热手套取热锅，揭盖时让蒸汽朝远离脸和手的方向散出。"
+      },
+      {
+        "label": "安全要点 5",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 29.35,
+        "text": "人离开就关火。"
+      }
+    ],
+    "durationSeconds": 32,
+    "illustration": "safety-heat-protection"
+  },
+  "safety-knife-care": {
+    "chapters": [
+      {
+        "label": "安全要点 1",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 0.0,
+        "text": "固定砧板，先让食材有平面再下刀。"
+      },
+      {
+        "label": "安全要点 2",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 7.02,
+        "text": "扶食材的手指向内弯，眼睛看刀刃。"
+      },
+      {
+        "label": "安全要点 3",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 11.82,
+        "text": "刀具单独清洗，切勿埋进水槽或试图接住落下的刀。"
+      },
+      {
+        "label": "安全要点 4",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 18.19,
+        "text": "备餐前和接触生肉、生蛋后，用肥皂和流动水洗手至少 20 秒。"
+      }
+    ],
+    "durationSeconds": 27,
+    "illustration": "safety-knife-care"
+  },
+  "safety-oil-fire": {
+    "chapters": [
+      {
+        "label": "先确认能否安全靠近",
+        "picture": {
+          "alt": "油锅起火图示。",
+          "illustration": "safety-oil-fire"
+        },
+        "startSeconds": 0.0,
+        "text": "火势蔓延、有浓烟或无法安全靠近时，立刻撤离。离开后拨打当地消防电话（台湾 119）。"
+      },
+      {
+        "label": "火只在锅内且能安全靠近时",
+        "picture": {
+          "alt": "油锅起火图示。",
+          "illustration": "safety-oil-fire"
+        },
+        "startSeconds": 13.13,
+        "text": "火只在锅内、而且能安全靠近时，从侧面滑盖合适的金属锅盖，安全关掉热源，等锅完全冷却再揭盖。"
+      },
+      {
+        "label": "避免扩大火势",
+        "picture": {
+          "alt": "油锅起火图示。",
+          "illustration": "safety-oil-fire"
+        },
+        "startSeconds": 25.32,
+        "text": "切勿泼水、端锅或用面粉灭火。"
+      }
+    ],
+    "durationSeconds": 30,
+    "illustration": "safety-oil-fire"
+  },
+  "safety-separate-food": {
+    "chapters": [
+      {
+        "label": "安全要点 1",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 0.0,
+        "text": "生肉、生海鲜与熟食、即食食材分用砧板、刀具、夹具和餐盘。"
+      },
+      {
+        "label": "安全要点 2",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 10.37,
+        "text": "生肉密封放冰箱下层。"
+      },
+      {
+        "label": "安全要点 3",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 13.8,
+        "text": "不冲洗生禽肉，避免水花扩散污染。"
+      },
+      {
+        "label": "安全要点 4",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 18.65,
+        "text": "沾过生食的夹具先洗净再用，或直接换一把干净的。"
+      }
+    ],
+    "durationSeconds": 25,
+    "illustration": "safety-separate-food"
+  },
+  "safety-storage": {
+    "chapters": [
+      {
+        "label": "安全要点 1",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 0.0,
+        "text": "冰箱冷藏维持在 4°C 或以下。"
+      },
+      {
+        "label": "安全要点 2",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 7.48,
+        "text": "易腐食物室温累计不超过 2 小时，环境超过 32°C 时不超过 1 小时。"
+      },
+      {
+        "label": "安全要点 3",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 16.17,
+        "text": "剩菜分装浅盒及时冷藏，冷藏剩菜一般 3–4 天内吃完，包装标示更短时以标示为准。"
+      },
+      {
+        "label": "安全要点 4",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 26.68,
+        "text": "生肉在冰箱解冻，超时或不确定保存条件的食物应丢弃。"
+      }
+    ],
+    "durationSeconds": 34,
+    "illustration": "safety-storage"
+  },
+  "safety-temperature": {
+    "chapters": [
+      {
+        "label": "安全要点 1",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 0.0,
+        "text": "用干净的食品温度计测最厚处中心，避开骨头和锅底。"
+      },
+      {
+        "label": "安全要点 2",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 9.43,
+        "text": "探针碰过未熟食材后要清洗。"
+      },
+      {
+        "label": "安全要点 3",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 13.56,
+        "text": "课程中禽肉至少 74°C，猪牛绞肉至少 71°C，蛋类混合菜至少 71°C，鱼片至少 63°C，剩菜复热至少 74°C。"
+      },
+      {
+        "label": "安全要点 4",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 29.61,
+        "text": "整颗煎蛋让蛋白和蛋黄都凝固。"
+      },
+      {
+        "label": "安全要点 5",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 33.86,
+        "text": "肉色、汤色和计时仅供观察。"
+      }
+    ],
+    "durationSeconds": 39,
+    "illustration": "safety-temperature"
+  },
+  "skill-aromatics": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "先爆香再下主料图示。",
+          "illustration": "garlic-cabbage"
+        },
+        "startSeconds": 0.0,
+        "text": "闻到蒜香、蒜还浅色时放主料。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "备好的姜丝和葱花分开放在手边。",
+          "illustration": "action-aromatics"
+        },
+        "startSeconds": 13.13,
+        "text": "主料先沥干切好，放在伸手可及处。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "蒜片在薄油中加热，颜色仍然浅。",
+          "illustration": "action-warm-garlic"
+        },
+        "startSeconds": 17.94,
+        "text": "蒜片用中小火翻动，闻香、看颜色。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 23.07,
+        "text": "蒜香刚出现就下主料。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "先爆香再下主料图示。",
+          "illustration": "garlic-cabbage"
+        },
+        "startSeconds": 26.34,
+        "text": "蒜片没有焦黑。 主料能闻到蒜香，入口没有焦苦味。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "先爆香再下主料图示。",
+          "illustration": "garlic-cabbage"
+        },
+        "startSeconds": 33.32,
+        "text": "不把脸凑近热锅闻香，用正常站姿观察。"
+      }
+    ],
+    "durationSeconds": 39,
+    "illustration": "garlic-cabbage"
+  },
+  "skill-balance": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "找到酸甜平衡图示。",
+          "illustration": "sweet-sour-tofu"
+        },
+        "startSeconds": 0.0,
+        "text": "每次只调整糖或醋其中一项。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 12.81,
+        "text": "先把醋、糖、酱油与水按配方调匀。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 18.18,
+        "text": "取少量酱汁到两个小勺，一份原味，另一份只调整一种调料。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 25.77,
+        "text": "试过再决定整锅需不需要改。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "找到酸甜平衡图示。",
+          "illustration": "sweet-sour-tofu"
+        },
+        "startSeconds": 29.7,
+        "text": "描述得出起始味道和调整后的差异。 一次只补一种调料，有记录。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "找到酸甜平衡图示。",
+          "illustration": "sweet-sour-tofu"
+        },
+        "startSeconds": 37.9,
+        "text": "热汁先盛到勺上放凉；勿向堆积热油的锅里倒水或酱汁。"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "sweet-sour-tofu"
+  },
+  "skill-blanch": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "焯水看状态图示。",
+          "illustration": "lemon-broccoli"
+        },
+        "startSeconds": 0.0,
+        "text": "在西兰花梗达到脆嫩时及时捞起。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 13.82,
+        "text": "把西兰花分成大小接近的小朵。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 17.88,
+        "text": "水煮沸后分次放入，从水恢复沸腾时开始计时。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 24.02,
+        "text": "先捞出最大一朵，用筷子戳梗，感觉有轻微阻力就能沥水。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "焯水看状态图示。",
+          "illustration": "lemon-broccoli"
+        },
+        "startSeconds": 31.34,
+        "text": "花球变亮，筷子能戳进最厚的梗。 达到目标口感就及时沥水，盘底没有大量水。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "焯水看状态图示。",
+          "illustration": "lemon-broccoli"
+        },
+        "startSeconds": 41.36,
+        "text": "让西兰花沿锅边缓缓滑入热水，用漏勺捞取，避免端起整锅热水。"
+      }
+    ],
+    "durationSeconds": 50,
+    "illustration": "lemon-broccoli"
+  },
+  "skill-cleanup": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "收台与保存图示。",
+          "illustration": "safety-storage"
+        },
+        "startSeconds": 0.0,
+        "text": "剩菜及时分装到浅盒冷藏。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 13.45,
+        "text": "煮好后预留一份，记录关火时间。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 17.96,
+        "text": "用干净浅盒小份分装，尽快放入 4°C 或以下冰箱。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 24.77,
+        "text": "标记日期，等厨具冷却后清理台面。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "收台与保存图示。",
+          "illustration": "safety-storage"
+        },
+        "startSeconds": 29.52,
+        "text": "剩菜已分小份并记下保存日期。 易腐食物室温累计不超过 2 小时，高于 32°C 时不超过 1 小时。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "收台与保存图示。",
+          "illustration": "safety-storage"
+        },
+        "startSeconds": 41.52,
+        "text": "复热时测中心至少 74°C。超时或保存条件不明就丢弃。"
+      }
+    ],
+    "durationSeconds": 50,
+    "illustration": "safety-storage"
+  },
+  "skill-egg": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "煎蛋看凝固图示。",
+          "illustration": "fried-egg"
+        },
+        "startSeconds": 0.0,
+        "text": "蛋面大部分凝固后再翻面。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 12.11,
+        "text": "先把鸡蛋磕进小碗。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 15.15,
+        "text": "中小火煎到蛋边定型，观察锅铲能否轻松探入。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 21.26,
+        "text": "翻面后用小火继续煎到蛋白、蛋黄都凝固。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "煎蛋看凝固图示。",
+          "illustration": "fried-egg"
+        },
+        "startSeconds": 26.74,
+        "text": "下锅后蛋白边缘逐步变白。 翻面时蛋形基本完整，出锅时无流动蛋液。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "煎蛋看凝固图示。",
+          "illustration": "fried-egg"
+        },
+        "startSeconds": 35.67,
+        "text": "蛋壳、盛生蛋的碗与熟食分开。油锅旁别磕蛋。"
+      }
+    ],
+    "durationSeconds": 43,
+    "illustration": "fried-egg"
+  },
+  "skill-greens": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "炒青菜先梗后叶图示。",
+          "illustration": "bok-choy"
+        },
+        "startSeconds": 0.0,
+        "text": "让菜梗先接触锅，再放菜叶。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 13.02,
+        "text": "将青菜梗叶分开洗净沥干。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 16.81,
+        "text": "先下梗翻到颜色变深、边缘略透明。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 21.82,
+        "text": "再下叶，炒到均匀变软立即盛出。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "炒青菜先梗后叶图示。",
+          "illustration": "bok-choy"
+        },
+        "startSeconds": 26.58,
+        "text": "菜梗仍脆嫩却没有生硬感。 菜叶熟软鲜绿，锅底没有大量汤水。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "炒青菜先梗后叶图示。",
+          "illustration": "bok-choy"
+        },
+        "startSeconds": 34.88,
+        "text": "叶片之间的水分也要沥掉。分次贴近锅面下菜。"
+      }
+    ],
+    "durationSeconds": 42,
+    "illustration": "bok-choy"
+  },
+  "skill-iterate": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "下次只改一件事图示。",
+          "illustration": "soy-glazed-tofu"
+        },
+        "startSeconds": 0.0,
+        "text": "用同一道菜检验一个改动。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
+          "illustration": "action-dry-tofu"
+        },
+        "startSeconds": 13.18,
+        "text": "记录第一次煎豆腐时，底面多久能轻推。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 18.41,
+        "text": "第二次只改翻面时机，记录同样的信号。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 23.47,
+        "text": "对比两条复盘，决定要继续采用哪个做法。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "下次只改一件事图示。",
+          "illustration": "soy-glazed-tofu"
+        },
+        "startSeconds": 28.96,
+        "text": "两次有同一项可比较的记录。 第二次明确只改了一项，写得出结果。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "下次只改一件事图示。",
+          "illustration": "soy-glazed-tofu"
+        },
+        "startSeconds": 37.22,
+        "text": "改变操作时保持原有安全条件，不测试冒烟、飞溅或未熟食物。"
+      }
+    ],
+    "durationSeconds": 46,
+    "illustration": "soy-glazed-tofu"
+  },
+  "skill-knife": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "切出均匀大小图示。",
+          "illustration": "safety-knife-care"
+        },
+        "startSeconds": 0.0,
+        "text": "把一根黄瓜切成厚度相近的片。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 14.48,
+        "text": "在砧板下放防滑垫，确认推动时不会滑动。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 19.98,
+        "text": "黄瓜纵切一个平面，平面朝下。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "在平稳砧板上切黄瓜，扶食材的指尖向内弯。",
+          "illustration": "action-slice"
+        },
+        "startSeconds": 24.49,
+        "text": "手指向内弯，慢慢切成约 3 mm 的厚片。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "切出均匀大小图示。",
+          "illustration": "safety-knife-care"
+        },
+        "startSeconds": 29.92,
+        "text": "大多数片厚薄相近。 下刀时黄瓜和砧板都稳固。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "切出均匀大小图示。",
+          "illustration": "safety-knife-care"
+        },
+        "startSeconds": 36.35,
+        "text": "保持指尖后缩、眼睛看刀刃。练习用干净的即食砧板。"
+      }
+    ],
+    "durationSeconds": 44,
+    "illustration": "safety-knife-care"
+  },
+  "skill-measure": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "看懂食材用量图示。",
+          "illustration": "sesame-cabbage"
+        },
+        "startSeconds": 0.0,
+        "text": "用量勺复现平量，分清茶匙和汤匙。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 14.17,
+        "text": "找到 5 mL 茶匙和 15 mL 汤匙。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 18.89,
+        "text": "用水量出 3 平茶匙，倒进 1 汤匙核对容量。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 24.48,
+        "text": "用量勺装平盐或油，再开始调味。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "看懂食材用量图示。",
+          "illustration": "sesame-cabbage"
+        },
+        "startSeconds": 29.37,
+        "text": "能够指出 1 汤匙 = 3 茶匙。 固体调料刮平，液体在平稳台面量取。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "看懂食材用量图示。",
+          "illustration": "sesame-cabbage"
+        },
+        "startSeconds": 38.37,
+        "text": "热锅启动前完成计量，保持双手和工作台干燥。"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "sesame-cabbage"
+  },
+  "skill-pan-fry": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "煎豆腐等定型图示。",
+          "illustration": "pan-fried-tofu"
+        },
+        "startSeconds": 0.0,
+        "text": "豆腐底面结壳再翻。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
+          "illustration": "action-dry-tofu"
+        },
+        "startSeconds": 11.06,
+        "text": "擦干豆腐表面并切成相近厚度。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 15.33,
+        "text": "下锅后先不拨动，用锅铲轻推一块。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 20.15,
+        "text": "能轻松推动、底面金黄再翻面。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "煎豆腐等定型图示。",
+          "illustration": "pan-fried-tofu"
+        },
+        "startSeconds": 24.57,
+        "text": "多块豆腐保持形状。 两面呈浅金色，内部温热。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "煎豆腐等定型图示。",
+          "illustration": "pan-fried-tofu"
+        },
+        "startSeconds": 31.16,
+        "text": "用长柄铲翻面，远离可能溅出的油。"
+      }
+    ],
+    "durationSeconds": 36,
+    "illustration": "pan-fried-tofu"
+  },
+  "skill-preheat": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "热锅冷油图示。",
+          "illustration": "stir-fried-zucchini"
+        },
+        "startSeconds": 0.0,
+        "text": "在合适锅具上短时中火预热，再倒入室温油。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 13.98,
+        "text": "确认使用适合短时预热的碳钢锅，准备好干燥食材。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 20.56,
+        "text": "中火短时预热，倒油并晃锅铺开。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 25.16,
+        "text": "油变得易流动时下料，记下锅具与火力。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "热锅冷油图示。",
+          "illustration": "stir-fried-zucchini"
+        },
+        "startSeconds": 30.15,
+        "text": "食材下锅时有轻微滋滋声，油未冒烟。 用过的锅具和火力有记录，下次可复现。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "热锅冷油图示。",
+          "illustration": "stir-fried-zucchini"
+        },
+        "startSeconds": 40.3,
+        "text": "不粘锅按说明使用，中小火油与锅一起升温，避免空烧。"
+      }
+    ],
+    "durationSeconds": 48,
+    "illustration": "stir-fried-zucchini"
+  },
+  "skill-prep": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "开火前摆好备料图示。",
+          "illustration": "tomato-eggs"
+        },
+        "startSeconds": 0.0,
+        "text": "从左到右把食材按下锅顺序分碗。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 14.33,
+        "text": "写好这道菜的下料顺序。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 17.82,
+        "text": "把食材分碗，生蛋放在独立区域。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 22.35,
+        "text": "点火前从头口述一遍顺序。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "开火前摆好备料图示。",
+          "illustration": "tomato-eggs"
+        },
+        "startSeconds": 26.05,
+        "text": "中途无需离开灶台取调料。 生蛋和熟蛋所用碗分开。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "开火前摆好备料图示。",
+          "illustration": "tomato-eggs"
+        },
+        "startSeconds": 33.04,
+        "text": "肉与蛋放入冰箱待用，需要时再取出，热锅周围不堆放纸巾和包装。"
+      }
+    ],
+    "durationSeconds": 42,
+    "illustration": "tomato-eggs"
+  },
+  "skill-reflect": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "记录可观察的结果图示。",
+          "illustration": "mushroom-greens"
+        },
+        "startSeconds": 0.0,
+        "text": "把一次下厨的结果写成可以回看的具体描述。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 13.74,
+        "text": "开火前选一个现象记录，例如锅底出水量。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "菜叶和菜梗在锅中翻动，叶片翠绿，梗仍有形状。",
+          "illustration": "action-stir-greens"
+        },
+        "startSeconds": 19.09,
+        "text": "出锅时记下看到的现象和做得好的一点。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 23.97,
+        "text": "在复盘页写出问题和下次动作。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "记录可观察的结果图示。",
+          "illustration": "mushroom-greens"
+        },
+        "startSeconds": 28.25,
+        "text": "复盘至少包含一个肉眼可观察的事实。 下一次动作明确到一个步骤。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "记录可观察的结果图示。",
+          "illustration": "mushroom-greens"
+        },
+        "startSeconds": 36.62,
+        "text": "先关火、放好锅铲，再碰手机记录。"
+      }
+    ],
+    "durationSeconds": 42,
+    "illustration": "mushroom-greens"
+  },
+  "skill-salt": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "盐分两次放图示。",
+          "illustration": "mushroom-broccoli"
+        },
+        "startSeconds": 0.0,
+        "text": "先放少量盐，尝过熟菜再决定是否补。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 14.69,
+        "text": "预量 1/4 平茶匙盐并分成两份。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 19.3,
+        "text": "菜快熟时放一份，翻匀并尝一口熟菜。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "用干净勺盛出一点熟菜试味，旁边留有少量盐。",
+          "illustration": "action-taste-salt"
+        },
+        "startSeconds": 24.6,
+        "text": "味道够就停，偏淡时只补剩余的一部分。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "盐分两次放图示。",
+          "illustration": "mushroom-broccoli"
+        },
+        "startSeconds": 29.74,
+        "text": "说得出第一份盐何时加。 依据熟菜的味道决定有无加第二次。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "盐分两次放图示。",
+          "illustration": "mushroom-broccoli"
+        },
+        "startSeconds": 37.23,
+        "text": "用干净勺取出样品，放凉后尝；用过的勺子不回锅。"
+      }
+    ],
+    "durationSeconds": 44,
+    "illustration": "mushroom-broccoli"
+  },
+  "skill-separate": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "生熟分开图示。",
+          "illustration": "safety-separate-food"
+        },
+        "startSeconds": 0.0,
+        "text": "让生鸡肉与即食食物经过两条独立的操作路线。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 14.38,
+        "text": "在台面划出生肉区和熟食出餐区。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 19.03,
+        "text": "预先准备熟食盘和干净夹具，放在生肉区以外。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 24.99,
+        "text": "记录从处理生鸡到盛出熟鸡所换过的用品。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "生熟分开图示。",
+          "illustration": "safety-separate-food"
+        },
+        "startSeconds": 30.34,
+        "text": "生鸡只接触生食区，用过的用具随即拿去清洗。 熟鸡用干净夹具夹到干净盘里。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "生熟分开图示。",
+          "illustration": "safety-separate-food"
+        },
+        "startSeconds": 40.18,
+        "text": "不冲洗生鸡。鸡肉最厚处中心至少 74°C。"
+      }
+    ],
+    "durationSeconds": 47,
+    "illustration": "safety-separate-food"
+  },
+  "skill-sequence": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "安排三道菜顺序图示。",
+          "illustration": "seaweed-egg-soup"
+        },
+        "startSeconds": 0.0,
+        "text": "单炉按先汤、再荤、最后快炒素菜的顺序排程。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "炒鸡肉、青菜和清汤一起上桌。",
+          "illustration": "action-meal-table"
+        },
+        "startSeconds": 15.07,
+        "text": "先写好三道菜的出锅顺序，把快炒菜放到末尾。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 21.29,
+        "text": "计算备料、换锅或洗锅的时间。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 25.54,
+        "text": "做完记下每道菜出锅时间。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "安排三道菜顺序图示。",
+          "illustration": "seaweed-egg-soup"
+        },
+        "startSeconds": 29.21,
+        "text": "三道菜按预定顺序完成。 炒菜最后出锅，热汤仍在合理用餐时间内。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "安排三道菜顺序图示。",
+          "illustration": "seaweed-egg-soup"
+        },
+        "startSeconds": 38.06,
+        "text": "等待时把火关掉，短暂加盖保温，遵守室温保存时限。"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "seaweed-egg-soup"
+  },
+  "skill-simmer": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "大滚转微沸图示。",
+          "illustration": "radish-meatball-soup"
+        },
+        "startSeconds": 0.0,
+        "text": "煮开后把汤调到持续冒小泡。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 12.02,
+        "text": "看一次沸腾时的连续大泡。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "萝卜和小肉丸在汤中微沸。",
+          "illustration": "action-simmer-meatballs"
+        },
+        "startSeconds": 15.62,
+        "text": "调小火，观察变成间歇小泡。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 20.0,
+        "text": "维持微沸直到白萝卜软透、肉丸达安全温度。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "大滚转微沸图示。",
+          "illustration": "radish-meatball-soup"
+        },
+        "startSeconds": 25.73,
+        "text": "汤一直微微冒泡且没有溢出。 白萝卜可轻松戳入，肉丸中心至少 71°C。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "大滚转微沸图示。",
+          "illustration": "radish-meatball-soup"
+        },
+        "startSeconds": 35.3,
+        "text": "锅中留出空间，必要时斜盖通汽。保持看管，避免溢汤熄火。"
+      }
+    ],
+    "durationSeconds": 44,
+    "illustration": "radish-meatball-soup"
+  },
+  "skill-steam": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "水开后再上蒸锅图示。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 0.0,
+        "text": "等蒸锅水开再放盘、盖盖并开始计时。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 12.94,
+        "text": "冷锅检查水位低于蒸架且水量足够。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 17.57,
+        "text": "看到明显蒸汽后，用隔热夹放进耐热盘。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 22.84,
+        "text": "盖好后开始计时，到点检查鱼片中心温度。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "水开后再上蒸锅图示。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 28.34,
+        "text": "从盖盖、蒸汽恢复时计时。 鱼片最厚处中心至少 63°C，锅未烧干。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "水开后再上蒸锅图示。",
+          "illustration": "steamed-fish"
+        },
+        "startSeconds": 38.1,
+        "text": "用干燥隔热手套和稳固的提盘夹，揭盖先远离蒸汽方向。"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "steamed-fish"
+  },
+  "skill-stir-fry": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "小批量炒肉图示。",
+          "illustration": "pepper-chicken"
+        },
+        "startSeconds": 0.0,
+        "text": "肉铺成单层，锅小就分批炒。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 14.12,
+        "text": "看锅底能否容纳菜谱里的肉片单层摆开。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 18.97,
+        "text": "空间不足就分批，每批都炒熟再取出。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 24.09,
+        "text": "测每批最厚肉片的中心温度。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "小批量炒肉图示。",
+          "illustration": "pepper-chicken"
+        },
+        "startSeconds": 28.0,
+        "text": "肉片接触锅面，锅底没有大量积水。 每批鸡肉最厚处中心至少 74°C。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "小批量炒肉图示。",
+          "illustration": "pepper-chicken"
+        },
+        "startSeconds": 37.42,
+        "text": "不把炒熟的肉放回生肉盘。分批时别让热锅空置太久。"
+      }
+    ],
+    "durationSeconds": 45,
+    "illustration": "pepper-chicken"
+  },
+  "skill-stove": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "安全开火图示。",
+          "illustration": "safety-heat-protection"
+        },
+        "startSeconds": 0.0,
+        "text": "每次开火前做一遍灶台检查。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 14.2,
+        "text": "熄火状态下把锅放稳，锅柄转向内侧并避开其他炉头。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 21.0,
+        "text": "把合适的金属锅盖放在手边，移开纸巾、布和杂物。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 27.55,
+        "text": "用小火练一道全熟煎蛋，盛出前先关火。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "安全开火图示。",
+          "illustration": "safety-heat-protection"
+        },
+        "startSeconds": 33.04,
+        "text": "开火前锅放稳、锅周围清空、锅盖可随手取到。 盛菜后确认热源已关。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "安全开火图示。",
+          "illustration": "safety-heat-protection"
+        },
+        "startSeconds": 42.39,
+        "text": "只做熄火演练。油锅起火时切勿泼水或端锅，处理条件见安全指南。"
+      }
+    ],
+    "durationSeconds": 52,
+    "illustration": "safety-heat-protection"
+  },
+  "skill-tools": {
+    "chapters": [
+      {
+        "label": "本关只练一个动作",
+        "picture": {
+          "alt": "选对锅和工具图示。",
+          "illustration": "tomato-tofu-soup"
+        },
+        "startSeconds": 0.0,
+        "text": "盛汤时用汤勺配合长柄锅，保持手部远离热液。"
+      },
+      {
+        "label": "练习 1",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 14.15,
+        "text": "挑一个容量明显大于汤量的小汤锅和一把长柄汤勺。"
+      },
+      {
+        "label": "练习 2",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 20.33,
+        "text": "用冷水演练，把碗放在稳固台面，逐勺盛到七分满。"
+      },
+      {
+        "label": "练习 3",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 26.92,
+        "text": "做汤后关火，按同样的动作盛汤。"
+      },
+      {
+        "label": "检查结果",
+        "picture": {
+          "alt": "选对锅和工具图示。",
+          "illustration": "tomato-tofu-soup"
+        },
+        "startSeconds": 31.58,
+        "text": "锅内有足够空间，轻沸时汤不易溢出。 盛汤时锅和碗都放稳，手远离热汽。"
+      },
+      {
+        "label": "安全提示",
+        "picture": {
+          "alt": "选对锅和工具图示。",
+          "illustration": "tomato-tofu-soup"
+        },
+        "startSeconds": 41.27,
+        "text": "热锅用干燥隔热手套拿取。锅盖朝远离身体的一侧打开。"
+      }
+    ],
+    "durationSeconds": 49,
+    "illustration": "tomato-tofu-soup"
+  }
+}

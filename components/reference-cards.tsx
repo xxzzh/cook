@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icon";
+import { TutorialVideo } from "@/components/tutorial-video";
 import { cardGroups } from "@/data/cards";
+import type { Tutorial } from "@/data/tutorials";
 import type { Card, CardType } from "@/lib/types";
 
 const groups = Object.entries(cardGroups) as [CardType, typeof cardGroups[CardType]][];
 
-export function ReferenceCards({ cards }: { cards: readonly Card[] }) {
+export function ReferenceCards({ cards }: { cards: readonly (Card & { tutorial: Tutorial })[] }) {
   const [filter, setFilter] = useState<CardType | "all">("all");
   return <>
     <div className="tabs" aria-label="筛选速查卡" role="group">
@@ -17,8 +19,9 @@ export function ReferenceCards({ cards }: { cards: readonly Card[] }) {
     <div className="reference-grid">{cards.filter((card) => filter === "all" || card.type === filter).map((card) => {
       const group = cardGroups[card.type];
       return <article className={`panel reference-card ${group.theme}`} key={card.id}>
-        <span className="heading-icon"><Icon name={group.icon} size={20} /></span><span className="stage-number">{group.title}</span>
-        <h2>{card.title}</h2><p>{card.content}</p><p className="card-action">{card.action}</p>
+        <span className="reference-label stage-number"><Icon name={group.icon} size={17} />{group.title}</span>
+        <h2>{card.title}</h2><TutorialVideo tutorial={card.tutorial} title={card.title} compact />
+        <p>{card.content}</p><p className="card-action">{card.action}</p>
       </article>;
     })}</div>
   </>;

@@ -95,7 +95,9 @@ svg { flex: none; }
 .skill-link { display: flex; min-height: 65px; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 11px; background: #fffcf8; }
 .skill-link:hover { background: #fbf1ea; border-color: #e9c4b7; }
 .skill-link.recommended { background: #fff4ee; border-color: #eac0b0; }
-.skill-index { width: 32px; height: 32px; display: grid; place-items: center; flex: none; border-radius: 9px; background: var(--theme-bg); color: var(--theme-ink); font-size: 12px; font-weight: 770; }
+.skill-photo { width: 48px; height: 43px; position: relative; overflow: hidden; border-radius: 8px; flex: none; background: var(--theme-bg); }
+.skill-photo img { object-fit: cover; }
+.skill-index { position: absolute; bottom: 2px; left: 2px; width: 20px; height: 18px; display: grid; place-items: center; border-radius: 5px; background: #fffcf5; color: var(--theme-ink); font-size: 10px; font-weight: 800; }
 .skill-index.complete { background: #e6f2e6; color: var(--green); }
 .skill-title { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .skill-title strong { font-weight: 790; color: var(--ink); line-height: 1.25; }
@@ -166,6 +168,8 @@ svg { flex: none; }
 .link-cards strong, .link-cards small { display: block; }
 .link-cards small { color: var(--muted); font-weight: 500; margin-top: 3px; }
 .prerequisites a:hover, .link-cards a:hover { background: #fcf0e9; }
+.recipe-preview-link > span { flex: 1; }
+.recipe-thumb { width: 54px; height: 46px; flex: none; border-radius: 7px; object-fit: cover; background: #f5ece1; }
 .safety-panel { background: #fcf4e5; border-color: #efe1c8; }
 .safety-panel .text-link { min-height: 44px; margin-bottom: -8px; margin-top: 5px; }
 .action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 15px; margin-top: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
@@ -239,12 +243,17 @@ svg { flex: none; }
 .reference-card h2 { font-size: 17px; line-height: 1.35; font-weight: 815; margin: 4px 0 8px; }
 .reference-card p { color: var(--muted); font-size: 14px; }
 .reference-card .card-action { margin-top: 9px; padding: 8px; background: var(--theme-bg); color: var(--theme-ink); border-radius: 7px; }
+.reference-label, .reference-card .safety-topic-title { display: flex; align-items: center; gap: 6px; }
+.safety-topic-title svg { color: var(--theme-ink); }
+.reference-card .tutorial-video { margin: 12px 0; }
+.reference-card .video-status { font-size: 11px; }
 .safety-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sources { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; }
 .sources a { min-height: 44px; font-size: 13px; }
 .challenge-dishes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .challenge-dishes a { display: grid; gap: 5px; border-radius: 10px; background: #f8f0e8; padding: 11px; }
 .challenge-dishes a:hover { background: #f6e5d8; }
+.challenge-dish-photo { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 7px; }
 .challenge-dishes strong { color: #503a31; font-size: 16px; }
 .challenge-dishes small { color: var(--muted); }
 .rubric { display: grid; gap: 8px; }
@@ -252,6 +261,33 @@ svg { flex: none; }
 .rubric-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 9px; background: #f9f4ed; border-radius: 8px; }
 .rubric-row small { display: block; color: var(--muted); margin-top: 2px; }
 .rubric-row select { min-width: 66px; min-height: 44px; padding: 4px 7px; background: #fffdfa; border: 1px solid #dfd0c4; border-radius: 7px; }
+
+.tutorial-video { margin: 0; min-width: 0; }
+.tutorial-screen { aspect-ratio: 16 / 9; position: relative; overflow: hidden; border-radius: 11px; background: #3e2d26; }
+.tutorial-screen:focus-within { outline: 3px solid #95503e; outline-offset: 3px; }
+.tutorial-play, .tutorial-screen video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tutorial-screen video { object-fit: contain; }
+.tutorial-play { display: grid; place-items: center; color: white; }
+.tutorial-play img { object-fit: cover; }
+.tutorial-play::after { content: ""; position: absolute; inset: 0; background: #23151230; transition: background .17s; }
+.tutorial-play:hover::after { background: #23151250; }
+.tutorial-play-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 58px; height: 58px; padding-left: 3px; border-radius: 50%; border: 1px solid #fff9f4ab; background: #34231fc9; }
+.compact-tutorial .tutorial-play-icon { width: 46px; height: 46px; }
+.tutorial-duration { position: absolute; bottom: 9px; right: 9px; z-index: 1; padding: 2px 7px; border-radius: 5px; background: #2d201bde; font-size: 12px; font-variant-numeric: tabular-nums; }
+.video-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.video-status > span { margin-left: auto; }
+.step-picture { margin: 10px 0 2px; max-width: 390px; min-width: 0; }
+.step-picture img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #f5ece1; }
+.step-picture figcaption { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.drill-list li > div { flex: 1; min-width: 0; }
+.tutorial-pictures { margin-top: 8px; }
+.tutorial-pictures summary { display: flex; min-height: 44px; align-items: center; gap: 7px; width: fit-content; cursor: pointer; color: var(--accent-dark); font-size: 13px; font-weight: 740; list-style: none; }
+.tutorial-pictures summary::-webkit-details-marker { display: none; }
+.tutorial-pictures[open] summary svg:last-child { transform: rotate(90deg); }
+.tutorial-pictures ol { display: grid; gap: 12px; padding: 4px 0 8px; }
+.tutorial-pictures li { border-top: 1px solid var(--line); padding-top: 9px; }
+.tutorial-pictures li h3 { font-size: 14px; }
+.tutorial-pictures li p { margin-top: 5px; }
 
 @media (max-width: 900px) {
   .container { width: calc(100% - 44px); }
@@ -302,6 +338,8 @@ svg { flex: none; }
   .reference-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .safety-grid { grid-template-columns: minmax(0, 1fr); }
   .challenge-dishes { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .challenge-dishes a { grid-template-columns: 88px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+  .challenge-dish-photo { grid-row: span 3; aspect-ratio: 4 / 3; }
   .site-footer { margin-top: 32px; }
 }
 

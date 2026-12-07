@@ -2,6 +2,8 @@
 
 面向厨房小白的炒菜技能路线。从安全开火开始，每关集中练习一个动作，通过成功信号判断结果，最后独立完成一荤一素一汤并记录下次的改进。现有 **5 个阶段、21 个技能关卡、21 道练习菜、5 个毕业挑战、12 张速查卡**。
 
+关卡、菜谱、挑战、速查卡和安全条目合计有 **65 段中文配音图解视频**，每段带可切换的简体中文字幕。菜谱步骤和技能练习旁有动作示意图，挑战、速查卡和安全条目可展开分步图解。配图、视频和字幕都随站点一起发布。
+
 ## 启动
 
 环境需要 Node.js 20.9 或更新版本，以及 npm。
@@ -44,11 +46,15 @@ data/
   challenges.ts              挑战菜单、评分标准、复盘问题
   cards.ts                   速查卡内容和主题
   safety.ts                  安全内容、温度判断和参考来源
+  action-illustrations.ts    关键动作的图示与图文对应关系
+  tutorial-videos.json       配图、章节与视频清单
   index.ts                   课程索引和数据校验
 lib/
   types.ts                   课程与本地记录的 TypeScript 类型
   storage.tsx                localStorage 状态和写入操作
 public/stir-fry.webp          本地首页图片
+public/tutorials/             本地 WebP、MP4 和 WebVTT
+scripts/tutorials/            生成、更新与校验教程素材
 ```
 
 ## 数据模型
@@ -70,6 +76,19 @@ public/stir-fry.webp          本地首页图片
 2. 在适合的 `data/recipes-*.ts` 中新增菜谱 ID。同步填写菜谱的 `skillIds` 和关卡的 `recipeIds`。每关关联 1–2 道菜。
 3. 为每份食材写明用量，保留 1–8 步。每步都写可观察的成功信号。提供工具、熟度判断、至少三条易错点及两种替换选项。有用时给步骤加正整数 `timerSeconds`。
 4. 想把菜谱用于阶段挑战时，更新 `data/challenges.ts` 的 `dishes`，保持一荤、一素、一汤。运行构建以检查关联和生成详情页。现有动态路由按 ID 自动生成页面。
+
+## 更新图解和视频
+
+动作图与步骤的关联在 `data/action-illustrations.ts`。同一个图示可以解释同一种动作，菜谱成品图按菜谱 ID 放在 `public/tutorials/illustrations/`。修改课程文字或图示后，可在带离线普通话语音的 Windows 环境重渲染。以下命令只更新指定的一道菜，省略 `--only` 则生成全部教程。
+
+```powershell
+python -m venv .venv-media
+.venv-media\Scripts\python -m pip install Pillow imageio-ffmpeg
+.venv-media\Scripts\python scripts/tutorials/render.py --only recipe-bok-choy
+npm run check:media
+```
+
+常规构建和部署直接使用已生成的媒体。只有分步图片的条目可以在媒体清单中填写 `durationSeconds: null`，页面会直接展开图解。
 
 ## 当前 MVP 范围
 

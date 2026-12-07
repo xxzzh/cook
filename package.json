@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:media": "node scripts/tutorials/check.cjs"
   },
   "engines": {
     "node": ">=20.9.0"

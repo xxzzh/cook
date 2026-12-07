@@ -5,7 +5,10 @@ import { Icon } from "@/components/icon";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
 import { CompletionButton, RecipeShoppingButton } from "@/components/recipe-actions";
 import { StepTimer } from "@/components/step-timer";
+import { StepPicture } from "@/components/tutorial-pictures";
+import { TutorialVideo } from "@/components/tutorial-video";
 import { recipes, recipesById, skillsById } from "@/data";
+import { getTutorial } from "@/data/tutorials";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
@@ -19,6 +22,7 @@ export default async function RecipePage({ params }: Props) {
   const recipe = recipesById.get((await params).id);
   if (!recipe) notFound();
   const skill = skillsById.get(recipe.skillIds[0]);
+  const tutorial = getTutorial("recipe", recipe.id);
 
   return <div className="container inner-page">
     {skill ? <Breadcrumb label={skill.title} href={`/skills/${skill.id}`} /> : <Breadcrumb />}
@@ -36,10 +40,12 @@ export default async function RecipePage({ params }: Props) {
         </Panel>
         <Panel title="工具" icon="utensils"><ul className="tag-list">{recipe.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul></Panel>
       </div>
-      <div className="detail-stack">
+      <div className="detail-stack recipe-instructions">
+        <Panel title="菜谱视频教程" icon="play"><TutorialVideo tutorial={tutorial} title={recipe.title} /></Panel>
         <Panel title="跟着做" icon="journal">
           <ol className="recipe-steps">{recipe.steps.map((step, index) => <li key={index}>
             <span className="step-number">{index + 1}</span><div><p className="step-text">{step.text}</p>
+              <StepPicture picture={tutorial.chapters[index + 1].picture} />
               <div className="signal"><Icon name="circleCheck" size={17} /><p><strong>成功信号</strong>{step.successSignal}</p></div>
               {step.tip && <p className="step-tip">{step.tip}</p>}
               {step.timerSeconds && <StepTimer seconds={step.timerSeconds} stepNumber={index + 1} />}
