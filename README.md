@@ -19,6 +19,10 @@ npm run typecheck
 npm run start
 ```
 
+## GitHub Pages
+
+推送到 `main` 后，GitHub Actions 会读取 Pages 的站点路径并生成静态站点，再将 `out/` 部署到 [GitHub Pages](https://xxzzh.github.io/cook/)。部署状态见 [Actions](https://github.com/xxzzh/cook/actions/workflows/deploy-pages.yml)。
+
 ## 目录
 
 ```text

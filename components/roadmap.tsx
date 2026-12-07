@@ -34,7 +34,7 @@ export function Roadmap({ stages, recipeIds }: { stages: RoadmapStage[]; recipeI
           {completedCount === 0 ? "开始第一关" : next ? "继续学习" : "回顾学习路线"}<Icon name="arrow" size={19} />
         </Link>
       </div>
-      <div className="hero-photo"><Image src="/stir-fry.webp" alt="铁锅里的彩椒、甜豆和鸡肉" fill sizes="(max-width: 700px) 100vw, 610px" preload /></div>
+      <div className="hero-photo"><Image src={`${process.env.NEXT_PUBLIC_BASE_PATH}/stir-fry.webp`} alt="铁锅里的彩椒、甜豆和鸡肉" fill sizes="(max-width: 700px) 100vw, 610px" preload /></div>
     </section>
 
     <section id="roadmap" className="roadmap" aria-labelledby="roadmap-title">
