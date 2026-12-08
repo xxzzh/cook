@@ -1,8 +1,8 @@
 # 灶台进化
 
-面向厨房小白的炒菜技能路线。从安全开火开始，每关集中练习一个动作，通过成功信号判断结果，最后独立完成一荤一素一汤并记录下次的改进。现有 **5 个阶段、21 个技能关卡、21 道练习菜、5 个毕业挑战、12 张速查卡**。
+面向厨房小白的炒菜技能路线。从安全开火开始，每关集中练习一个动作，通过成功信号判断结果，最后独立完成一荤一素一汤并记录下次的改进。现有 **5 个阶段、21 个技能关卡、41 道菜、5 个毕业挑战、12 张速查卡**。菜谱分类包含 31 道中国传统家常菜和 10 道西餐，日餐预留给后续更新。
 
-关卡、菜谱、挑战、速查卡和安全条目合计有 **65 段中文配音图解视频**，每段带可切换的简体中文字幕。菜谱步骤和技能练习旁有动作示意图，挑战、速查卡和安全条目可展开分步图解。配图、视频和字幕都随站点一起发布。
+关卡、菜谱、挑战、速查卡和安全条目合计有 **85 段中文配音图解视频**，每段带可切换的简体中文字幕。菜谱步骤和技能练习旁有动作示意图，挑战、速查卡和安全条目可展开分步图解。配图、视频和字幕都随站点一起发布。
 
 ## 启动
 
@@ -31,6 +31,8 @@ npm run start
 app/
   page.tsx                   首页、现有进度和下一关推荐
   skills/[id]/page.tsx        关卡详情
+  recipes/page.tsx           菜谱分类入口
+  recipes/category/[id]/     按菜系浏览菜谱
   recipes/[id]/page.tsx       菜谱详情、计时器入口
   challenges/[id]/page.tsx    阶段毕业挑战与评分表
   cards/                     火候、调味和替代食材速查
@@ -43,6 +45,7 @@ data/
   stages.ts                  阶段和关卡顺序
   skills.ts                  练习目标、步骤、成功标准和安全提示
   recipes-*.ts               分组存放的练习菜谱
+  recipe-categories.ts       菜系标题、介绍与封面关联
   challenges.ts              挑战菜单、评分标准、复盘问题
   cards.ts                   速查卡内容和主题
   safety.ts                  安全内容、温度判断和参考来源
@@ -63,7 +66,8 @@ scripts/tutorials/            生成、更新与校验教程素材
 | --- | --- |
 | `Stage` | `id`、`level`、`title`、`goal`、`description`、有序 `skillIds` |
 | `Skill` | `id`、`stageId`、`goal`、`why`、`prerequisites`、`drills`、`recipeIds`、成功标准、易错点和安全提示 |
-| `Recipe` | `id`、`skillIds`、份数、时间、难度、工具、食材及用量、带成功信号的步骤、熟度、易错点和替代食材 |
+| `Recipe` | `id`、`categoryId`、`skillIds`、份数、时间、难度、工具、食材及用量、带成功信号的步骤、熟度、易错点和替代食材 |
+| `RecipeCategory` | `id`、标题、描述、主题和可选的封面菜谱 ID |
 | `Challenge` | `id`、`stageId`、按角色连接的三道菜、上菜顺序、评分和复盘问题 |
 | `Card` | `id`、`type`、`title`、`content`、`action` |
 | `Progress` | `completedSkillIds`、`completedRecipeIds`、`updatedAt` |
@@ -73,9 +77,11 @@ scripts/tutorials/            生成、更新与校验教程素材
 ## 新增关卡与菜谱
 
 1. 在 `data/skills.ts` 增加唯一的英文 `id`，填写单个练习目标。把该 ID 插入 `data/stages.ts` 中对应阶段的 `skillIds`。前置关卡要排在新关卡之前。现有阶段请维持 3–5 个关卡。
-2. 在适合的 `data/recipes-*.ts` 中新增菜谱 ID。同步填写菜谱的 `skillIds` 和关卡的 `recipeIds`。每关关联 1–2 道菜。
+2. 在适合的 `data/recipes-*.ts` 中新增菜谱 ID，填写 `skillIds`。`data/index.ts` 引入菜谱集合并赋予相应的 `categoryId`。如果要将菜谱设为某关的主练习，再加入该关的 `recipeIds`，每关仍提供 1–2 道主练习菜。
 3. 为每份食材写明用量，保留 1–8 步。每步都写可观察的成功信号。提供工具、熟度判断、至少三条易错点及两种替换选项。有用时给步骤加正整数 `timerSeconds`。
 4. 想把菜谱用于阶段挑战时，更新 `data/challenges.ts` 的 `dishes`，保持一荤、一素、一汤。运行构建以检查关联和生成详情页。现有动态路由按 ID 自动生成页面。
+
+已有 `japanese` 分类。加入日餐时，在菜谱数据和媒体清单中登记，并为新菜谱赋予 `categoryId: "japanese"`。分类页会自动显示菜谱，封面和介绍在 `data/recipe-categories.ts` 更新。
 
 ## 更新图解和视频
 

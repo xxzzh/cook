@@ -74,7 +74,7 @@ svg { flex: none; }
 .roadmap-heading { display: flex; align-items: center; gap: 14px; justify-content: space-between; margin-bottom: 20px; }
 .roadmap-heading h2 { font-size: clamp(26px, 4vw, 35px); font-weight: 860; line-height: 1.22; letter-spacing: -.045em; }
 .roadmap-heading p { margin-top: 6px; color: var(--muted); font-size: 14px; }
-.route-icon { color: #815040; background: #f5e9e0; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
+.catalog-trigger { flex-shrink: 0; white-space: nowrap; }
 .roadmap-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(256px, 300px); align-items: start; gap: 22px; }
 .stage-stack, .roadmap-sidebar, .detail-stack { display: grid; min-width: 0; gap: 17px; }
 .roadmap-sidebar { position: sticky; top: 18px; }
@@ -148,6 +148,7 @@ svg { flex: none; }
 .lesson-header .heading-icon { width: 64px; height: 64px; border-radius: 17px; }
 .breadcrumb { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; margin: -8px 0 7px; color: var(--muted); font-weight: 700; }
 .breadcrumb:hover { color: var(--accent-dark); }
+.recipe-breadcrumbs { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .detail-grid, .recipe-grid { display: grid; gap: 17px; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
 .recipe-grid { grid-template-columns: minmax(240px, .9fr) minmax(0, 1.7fr); }
 .panel-title { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; font-size: 18px; font-weight: 810; }
@@ -289,6 +290,27 @@ svg { flex: none; }
 .tutorial-pictures li h3 { font-size: 14px; }
 .tutorial-pictures li p { margin-top: 5px; }
 
+.cuisine-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.cuisine-tab { display: flex; min-height: 80px; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--theme-border); border-radius: 13px; background: var(--paper); transition: background .16s, border-color .16s; }
+.cuisine-tab:hover, .cuisine-tab[aria-current] { background: var(--theme-bg); border-color: var(--theme-ink); }
+.cuisine-tab-photo { position: relative; display: grid; place-items: center; width: 65px; height: 57px; flex: none; overflow: hidden; border-radius: 8px; background: var(--theme-bg); color: var(--theme-ink); }
+.cuisine-tab-photo img, .catalog-card-photo img { object-fit: cover; }
+.cuisine-tab-copy { display: grid; gap: 3px; min-width: 0; }
+.cuisine-tab-copy strong { color: var(--theme-ink); font-size: 16px; font-weight: 800; line-height: 1.35; }
+.cuisine-tab-copy small { color: var(--muted); font-size: 12px; }
+.catalog-heading { margin-bottom: 13px; }
+.catalog-heading h2 { font-size: clamp(23px, 4vw, 31px); font-weight: 850; letter-spacing: -.04em; }
+.catalog-heading p { margin-top: 4px; color: var(--muted); line-height: 1.65; }
+.recipe-catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.catalog-card { display: grid; min-width: 0; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); box-shadow: var(--shadow); }
+.catalog-card:hover { border-color: #e3b29e; background: #fffbf6; }
+.catalog-card-photo { display: block; position: relative; aspect-ratio: 16 / 10; background: #f5ece1; }
+.catalog-card-copy { display: grid; gap: 6px; padding: 12px; }
+.catalog-card-copy > strong { color: var(--ink); font-size: 16px; line-height: 1.3; font-weight: 820; overflow-wrap: anywhere; }
+.catalog-skill { display: flex; align-items: center; gap: 5px; color: var(--accent-dark); font-size: 12px; line-height: 1.35; }
+.catalog-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; color: var(--muted); font-size: 12px; }
+.catalog-card-meta span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
 @media (max-width: 900px) {
   .container { width: calc(100% - 44px); }
   .header-inner { gap: 10px; }
@@ -300,14 +322,14 @@ svg { flex: none; }
   .skill-link { min-height: 56px; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   body { padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
   .container { width: calc(100% - 32px); }
   .header-inner { display: flex; justify-content: space-between; min-height: 59px; }
   .brand { font-size: 18px; gap: 8px; }
   .brand-icon { width: 32px; height: 32px; border-radius: 10px; }
   .safety-nav { min-height: 44px; }
-  .site-nav { position: fixed; z-index: 10; bottom: 0; inset-inline: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); background: #fffdf9; border-top: 1px solid var(--line); box-shadow: 0 -4px 22px #4931250d; }
+  .site-nav { position: fixed; z-index: 10; bottom: 0; inset-inline: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); background: #fffdf9; border-top: 1px solid var(--line); box-shadow: 0 -4px 22px #4931250d; }
   .site-nav a { flex-direction: column; padding: 4px; min-height: 51px; gap: 3px; font-size: 11px; }
   .home, .inner-page { padding-top: 17px; }
   .hero { min-height: 0; border-radius: 18px; grid-template-columns: minmax(0, 1fr); }
@@ -341,6 +363,18 @@ svg { flex: none; }
   .challenge-dishes a { grid-template-columns: 88px minmax(0, 1fr); align-items: center; column-gap: 10px; }
   .challenge-dish-photo { grid-row: span 3; aspect-ratio: 4 / 3; }
   .site-footer { margin-top: 32px; }
+}
+
+@media (max-width: 600px) {
+  .catalog-trigger { padding-inline: 9px; font-size: 12px; }
+  .cuisine-tabs { gap: 7px; margin-bottom: 17px; }
+  .cuisine-tab { padding: 7px 4px; flex-direction: column; justify-content: center; text-align: center; gap: 5px; }
+  .cuisine-tab-photo { width: 38px; height: 33px; border-radius: 6px; }
+  .cuisine-tab-copy strong { font-size: 14px; }
+  .recipe-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .catalog-card-copy { padding: 8px; }
+  .catalog-card-copy > strong { font-size: 14px; }
+  .catalog-card-meta { font-size: 11px; }
 }
 
 @media (max-width: 418px) {

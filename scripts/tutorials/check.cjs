@@ -35,6 +35,7 @@ for (const lesson of lessons) {
   assert.equal(mp4.toString("ascii", 4, 8), "ftyp", `视频文件格式有误 ${lesson.id}`);
   const vtt = fs.readFileSync(path.join(root, "videos", `${lesson.id}.vtt`), "utf8");
   assert.ok(/^WEBVTT\r?\n/.test(vtt) && vtt.includes(" --> "), `字幕文件格式有误 ${lesson.id}`);
+  assert.ok(vtt.includes(`${lesson.title}。${lesson.scenes[0].text}`), `字幕开头与课程标题不一致 ${lesson.id}`);
   for (const { text, signal } of lesson.scenes) {
     assert.ok(vtt.includes(text) && (!signal || vtt.includes(signal)), `字幕与课程不一致 ${lesson.id}`);
   }

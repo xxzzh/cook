@@ -113,4 +113,4 @@ export const cookingRecipes = [
     commonMistakes: ["从冷水时计时 → 等蒸汽恢复。", "水淹到盘底 → 调低初始水位并留足蒸煮用水。", "凑近蒸锅看鱼 → 退开并用盖子挡蒸汽。"],
     substitutions: [swap("无刺鲷鱼片", "鳕鱼片 220 g", "厚片时间会长些，仍测到最厚中心 63°C。"), swap("小葱", "香菜 5 g", "洗净沥干后在关火以后加。")],
   },
-] satisfies Recipe[];
+] satisfies Omit<Recipe, "categoryId">[];

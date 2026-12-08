@@ -33,8 +33,19 @@ export type RecipeStep = {
 
 export type Substitution = { original: string; replacement: string; adjustment: string };
 
+export type RecipeCategoryId = "chinese" | "western" | "japanese";
+
+export type RecipeCategory = {
+  id: RecipeCategoryId;
+  title: string;
+  description: string;
+  theme: Stage["theme"];
+  coverRecipeId?: string;
+};
+
 export type Recipe = {
   id: string;
+  categoryId: RecipeCategoryId;
   title: string;
   skillIds: readonly string[];
   timeMinutes: number;

@@ -4,7 +4,7 @@ export const skills = [
   {
     id: "stove", stageId: "survival", title: "安全开火", goal: "每次开火前做一遍灶台检查。",
     why: "开火后注意力容易全在食物上，先摆好锅具和备料，操作会更从容。",
-    prerequisites: [], recipeIds: ["scallion-egg"],
+    prerequisites: [], recipeIds: ["scallion-egg", "tomato-cheese-toast"],
     drills: ["熄火状态下把锅放稳，锅柄转向内侧并避开其他炉头。", "把合适的金属锅盖放在手边，移开纸巾、布和杂物。", "用小火练一道全熟煎蛋，盛出前先关火。"],
     successCriteria: ["开火前锅放稳、锅周围清空、锅盖可随手取到。", "盛菜后确认热源已关。"],
     commonMistakes: ["锅柄伸过台面 → 开火前把它往里转。", "边加热边离开找调料 → 关火后再离开。"],
@@ -13,7 +13,7 @@ export const skills = [
   {
     id: "tools", stageId: "survival", title: "选对锅和工具", goal: "盛汤时用汤勺配合长柄锅，保持手部远离热液。",
     why: "合适的工具能让动作稳定，少一步临时找东西。",
-    prerequisites: ["stove"], recipeIds: ["tomato-tofu-soup"],
+    prerequisites: ["stove"], recipeIds: ["tomato-tofu-soup", "tomato-pasta"],
     drills: ["挑一个容量明显大于汤量的小汤锅和一把长柄汤勺。", "用冷水演练，把碗放在稳固台面，逐勺盛到七分满。", "做汤后关火，按同样的动作盛汤。"],
     successCriteria: ["锅内有足够空间，轻沸时汤不易溢出。", "盛汤时锅和碗都放稳，手远离热汽。"],
     commonMistakes: ["用浅煎锅煮汤 → 换有余量的小汤锅。", "一手端碗一手倒热汤 → 放稳碗，改用汤勺。"],
@@ -22,7 +22,7 @@ export const skills = [
   {
     id: "measure", stageId: "survival", title: "看懂食材用量", goal: "用量勺复现平量，分清茶匙和汤匙。",
     why: "量出可复现的用量，下次才知道该加半匙还是减半匙。",
-    prerequisites: ["tools"], recipeIds: ["sesame-cabbage"],
+    prerequisites: ["tools"], recipeIds: ["sesame-cabbage", "scallion-oil-noodles"],
     drills: ["找到 5 mL 茶匙和 15 mL 汤匙。", "用水量出 3 平茶匙，倒进 1 汤匙核对容量。", "用量勺装平盐或油，再开始调味。"],
     successCriteria: ["能够指出 1 汤匙 = 3 茶匙。", "固体调料刮平，液体在平稳台面量取。"],
     commonMistakes: ["把家用餐匙当标准量勺 → 看量勺容量标记。", "同一勺盐有时冒尖 → 每次刮平。"],
@@ -31,7 +31,7 @@ export const skills = [
   {
     id: "separate", stageId: "survival", title: "生熟分开", goal: "让生鸡肉与即食食物经过两条独立的操作路线。",
     why: "熟食从被生肉汁沾到的盘子上经过，就可能发生交叉污染。",
-    prerequisites: ["stove"], recipeIds: ["poached-chicken"],
+    prerequisites: ["stove"], recipeIds: ["poached-chicken", "gongbao-chicken"],
     drills: ["在台面划出生肉区和熟食出餐区。", "预先准备熟食盘和干净夹具，放在生肉区以外。", "记录从处理生鸡到盛出熟鸡所换过的用品。"],
     successCriteria: ["生鸡只接触生食区，用过的用具随即拿去清洗。", "熟鸡用干净夹具夹到干净盘里。"],
     commonMistakes: ["把熟鸡放回原包装盘 → 开火前另摆熟食盘。", "拿过生肉就摸盐罐 → 先彻底洗手。"],
@@ -40,7 +40,7 @@ export const skills = [
   {
     id: "cleanup", stageId: "survival", title: "收台与保存", goal: "剩菜及时分装到浅盒冷藏。",
     why: "薄层分装让余热更容易散掉，也能减少食物停留在室温的时间。",
-    prerequisites: ["separate"], recipeIds: ["carrot-corn-soup"],
+    prerequisites: ["separate"], recipeIds: ["carrot-corn-soup", "mushroom-milk-soup"],
     drills: ["煮好后预留一份，记录关火时间。", "用干净浅盒小份分装，尽快放入 4°C 或以下冰箱。", "标记日期，等厨具冷却后清理台面。"],
     successCriteria: ["剩菜已分小份并记下保存日期。", "易腐食物室温累计不超过 2 小时，高于 32°C 时不超过 1 小时。"],
     commonMistakes: ["让整锅汤在台面放到晚上 → 盛剩汤时就分盒。", "直接加水洗热锅 → 先关火并等锅自然冷却。"],
@@ -49,7 +49,7 @@ export const skills = [
   {
     id: "knife", stageId: "basics", title: "切出均匀大小", goal: "把一根黄瓜切成厚度相近的片。",
     why: "相近的大小更容易同时达到目标口感。先追求稳定，再练速度。",
-    prerequisites: ["tools"], recipeIds: ["cucumber-salad"],
+    prerequisites: ["tools"], recipeIds: ["cucumber-salad", "hot-sour-shredded-potatoes"],
     drills: ["在砧板下放防滑垫，确认推动时不会滑动。", "黄瓜纵切一个平面，平面朝下。", "手指向内弯，慢慢切成约 3 mm 的厚片。"],
     successCriteria: ["大多数片厚薄相近。", "下刀时黄瓜和砧板都稳固。"],
     commonMistakes: ["圆面贴板后滚动 → 先切出平面。", "越切越快、厚度忽大忽小 → 每几刀停一下，重新对齐。"],
@@ -58,7 +58,7 @@ export const skills = [
   {
     id: "blanch", stageId: "basics", title: "焯水看状态", goal: "在西兰花梗达到脆嫩时及时捞起。",
     why: "不同大小和下锅量会改变耗时，及时检查比死记分钟可靠。",
-    prerequisites: ["knife"], recipeIds: ["lemon-broccoli"],
+    prerequisites: ["knife"], recipeIds: ["lemon-broccoli", "blanched-choy-sum"],
     drills: ["把西兰花分成大小接近的小朵。", "水煮沸后分次放入，从水恢复沸腾时开始计时。", "先捞出最大一朵，用筷子戳梗，感觉有轻微阻力就能沥水。"],
     successCriteria: ["花球变亮，筷子能戳进最厚的梗。", "达到目标口感就及时沥水，盘底没有大量水。"],
     commonMistakes: ["仅凭颜色捞出 → 先检查最厚的梗。", "一锅塞得过满 → 按菜谱份量放食材。"],
@@ -67,7 +67,7 @@ export const skills = [
   {
     id: "egg", stageId: "basics", title: "煎蛋看凝固", goal: "蛋面大部分凝固后再翻面。",
     why: "给蛋白一点时间定型，翻面时就更容易保持完整。",
-    prerequisites: ["stove"], recipeIds: ["fried-egg"],
+    prerequisites: ["stove"], recipeIds: ["fried-egg", "cheese-omelette"],
     drills: ["先把鸡蛋磕进小碗。", "中小火煎到蛋边定型，观察锅铲能否轻松探入。", "翻面后用小火继续煎到蛋白、蛋黄都凝固。"],
     successCriteria: ["下锅后蛋白边缘逐步变白。", "翻面时蛋形基本完整，出锅时无流动蛋液。"],
     commonMistakes: ["蛋还流动就铲 → 等周边和底面定型。", "为了快用大火 → 调低火力，让中心跟上。"],
@@ -76,7 +76,7 @@ export const skills = [
   {
     id: "greens", stageId: "basics", title: "炒青菜先梗后叶", goal: "让菜梗先接触锅，再放菜叶。",
     why: "厚梗比薄叶需要更久热量，分开下更容易同时熟。",
-    prerequisites: ["knife", "stove"], recipeIds: ["bok-choy"],
+    prerequisites: ["knife", "stove"], recipeIds: ["bok-choy", "butter-spinach"],
     drills: ["将青菜梗叶分开洗净沥干。", "先下梗翻到颜色变深、边缘略透明。", "再下叶，炒到均匀变软立即盛出。"],
     successCriteria: ["菜梗仍脆嫩却没有生硬感。", "菜叶熟软鲜绿，锅底没有大量汤水。"],
     commonMistakes: ["梗叶一起下 → 分两盘备料。", "叶已熟仍炒太久 → 先检查最厚菜梗。"],
@@ -85,7 +85,7 @@ export const skills = [
   {
     id: "preheat", stageId: "seasoning", title: "热锅冷油", goal: "在合适锅具上短时中火预热，再倒入室温油。",
     why: "倒油后能观察铺展状态，同时减少油长时间空烧。",
-    prerequisites: ["stove", "tools"], recipeIds: ["stir-fried-zucchini"],
+    prerequisites: ["stove", "tools"], recipeIds: ["stir-fried-zucchini", "pan-seared-cod"],
     drills: ["确认使用适合短时预热的碳钢锅，准备好干燥食材。", "中火短时预热，倒油并晃锅铺开。", "油变得易流动时下料，记下锅具与火力。"],
     successCriteria: ["食材下锅时有轻微滋滋声，油未冒烟。", "用过的锅具和火力有记录，下次可复现。"],
     commonMistakes: ["等到油冒烟才准备下料 → 先备齐食材，冒烟立刻关火等待冷却。", "滴水进油里测热 → 用油的流动状态观察。"],
@@ -94,7 +94,7 @@ export const skills = [
   {
     id: "aromatics", stageId: "seasoning", title: "先爆香再下主料", goal: "闻到蒜香、蒜还浅色时放主料。",
     why: "短时间加热可以放大香气，同时避免蒜末焦苦。",
-    prerequisites: ["preheat"], recipeIds: ["garlic-cabbage"],
+    prerequisites: ["preheat"], recipeIds: ["garlic-cabbage", "scallion-braised-tofu"],
     drills: ["主料先沥干切好，放在伸手可及处。", "蒜片用中小火翻动，闻香、看颜色。", "蒜香刚出现就下主料。"],
     successCriteria: ["蒜片没有焦黑。", "主料能闻到蒜香，入口没有焦苦味。"],
     commonMistakes: ["锅很热时下细蒜末 → 起始用中小火与较厚蒜片。", "蒜下锅后才洗菜 → 主料开火前备好。"],
@@ -103,7 +103,7 @@ export const skills = [
   {
     id: "salt", stageId: "seasoning", title: "盐分两次放", goal: "先放少量盐，尝过熟菜再决定是否补。",
     why: "随着水分蒸发，锅里的咸味可能变化，保留一部分有调整余地。",
-    prerequisites: ["measure"], recipeIds: ["mushroom-broccoli"],
+    prerequisites: ["measure"], recipeIds: ["mushroom-broccoli", "garden-salad"],
     drills: ["预量 1/4 平茶匙盐并分成两份。", "菜快熟时放一份，翻匀并尝一口熟菜。", "味道够就停，偏淡时只补剩余的一部分。"],
     successCriteria: ["说得出第一份盐何时加。", "依据熟菜的味道决定有无加第二次。"],
     commonMistakes: ["一次用完 → 把预量的盐先分开。", "用酱油后仍加同样多的盐 → 把酱油计入咸味来源。"],
@@ -112,25 +112,25 @@ export const skills = [
   {
     id: "balance", stageId: "seasoning", title: "找到酸甜平衡", goal: "每次只调整糖或醋其中一项。",
     why: "一次只变一种调味，更容易判断是什么让味道变好。",
-    prerequisites: ["salt"], recipeIds: ["sweet-sour-tofu"],
+    prerequisites: ["salt"], recipeIds: ["sweet-sour-tofu", "sweet-sour-lotus-root"],
     drills: ["先把醋、糖、酱油与水按配方调匀。", "取少量酱汁到两个小勺，一份原味，另一份只调整一种调料。", "试过再决定整锅需不需要改。"],
     successCriteria: ["描述得出起始味道和调整后的差异。", "一次只补一种调料，有记录。"],
     commonMistakes: ["糖醋一起补 → 先选最需要改的一个。", "酱汁收得太干后才试味 → 留有流动汁水时尝。"],
     safetyTips: ["热汁先盛到勺上放凉；勿向堆积热油的锅里倒水或酱汁。"],
   },
   {
-    id: "stir-fry", stageId: "methods", title: "小批量炒肉", goal: "肉铺成单层，锅小就分批炒。",
+    id: "stir-fry", stageId: "methods", title: "小批量分开炒", goal: "食材铺成单层，锅小就分批炒。",
     why: "肉片挤在一起容易出水并且加热不均，一层好翻、也好测温。",
-    prerequisites: ["preheat", "separate"], recipeIds: ["pepper-chicken"],
+    prerequisites: ["preheat", "separate"], recipeIds: ["pepper-chicken", "three-earth-vegetables"],
     drills: ["看锅底能否容纳菜谱里的肉片单层摆开。", "空间不足就分批，每批都炒熟再取出。", "测每批最厚肉片的中心温度。"],
     successCriteria: ["肉片接触锅面，锅底没有大量积水。", "每批鸡肉最厚处中心至少 74°C。"],
     commonMistakes: ["堆成两层 → 减少单批份量。", "看肉变白就盛出 → 用食品温度计核对熟度。"],
     safetyTips: ["不把炒熟的肉放回生肉盘。分批时别让热锅空置太久。"],
   },
   {
-    id: "pan-fry", stageId: "methods", title: "煎豆腐等定型", goal: "豆腐底面结壳再翻。",
+    id: "pan-fry", stageId: "methods", title: "底面定型再翻面", goal: "第一面定型、能轻推时再翻。",
     why: "底面干爽定型时更易铲起，豆腐也较少碎。",
-    prerequisites: ["egg"], recipeIds: ["pan-fried-tofu"],
+    prerequisites: ["egg"], recipeIds: ["pan-fried-tofu", "lemon-pan-chicken"],
     drills: ["擦干豆腐表面并切成相近厚度。", "下锅后先不拨动，用锅铲轻推一块。", "能轻松推动、底面金黄再翻面。"],
     successCriteria: ["多块豆腐保持形状。", "两面呈浅金色，内部温热。"],
     commonMistakes: ["一下锅就频繁推 → 让第一面先定型。", "煎不动就加大火 → 保持中小火并核对熟度。"],
@@ -139,7 +139,7 @@ export const skills = [
   {
     id: "simmer", stageId: "methods", title: "大滚转微沸", goal: "煮开后把汤调到持续冒小泡。",
     why: "持续微沸让食材受热，又容易观察汤量和熟度。",
-    prerequisites: ["tools"], recipeIds: ["radish-meatball-soup"],
+    prerequisites: ["tools"], recipeIds: ["radish-meatball-soup", "napa-vermicelli"],
     drills: ["看一次沸腾时的连续大泡。", "调小火，观察变成间歇小泡。", "维持微沸直到白萝卜软透、肉丸达安全温度。"],
     successCriteria: ["汤一直微微冒泡且没有溢出。", "白萝卜可轻松戳入，肉丸中心至少 71°C。"],
     commonMistakes: ["全程滚得很猛烈 → 煮开后转小火。", "用表面颜色判断肉丸熟度 → 测最厚中心。"],
@@ -148,7 +148,7 @@ export const skills = [
   {
     id: "steam", stageId: "methods", title: "水开后再上蒸锅", goal: "等蒸锅水开再放盘、盖盖并开始计时。",
     why: "固定计时起点，换一锅水也更容易复现。",
-    prerequisites: ["tools"], recipeIds: ["steamed-fish"],
+    prerequisites: ["tools"], recipeIds: ["steamed-fish", "steamed-egg-custard"],
     drills: ["冷锅检查水位低于蒸架且水量足够。", "看到明显蒸汽后，用隔热夹放进耐热盘。", "盖好后开始计时，到点检查鱼片中心温度。"],
     successCriteria: ["从盖盖、蒸汽恢复时计时。", "鱼片最厚处中心至少 63°C，锅未烧干。"],
     commonMistakes: ["从加冷水就开始算 → 统一等蒸汽稳定后计时。", "盘子紧贴整个锅口 → 换小一号耐热盘，留蒸汽通路。"],
@@ -157,7 +157,7 @@ export const skills = [
   {
     id: "prep", stageId: "meal", title: "开火前摆好备料", goal: "从左到右把食材按下锅顺序分碗。",
     why: "每样东西伸手就拿得到，做三道菜时更不容易错过下锅时机。",
-    prerequisites: ["measure", "aromatics"], recipeIds: ["tomato-eggs"],
+    prerequisites: ["measure", "aromatics"], recipeIds: ["tomato-eggs", "mapo-tofu"],
     drills: ["写好这道菜的下料顺序。", "把食材分碗，生蛋放在独立区域。", "点火前从头口述一遍顺序。"],
     successCriteria: ["中途无需离开灶台取调料。", "生蛋和熟蛋所用碗分开。"],
     commonMistakes: ["所有食材堆在一碗 → 各自按下锅时机分碗。", "忘了干净出餐盘 → 备料时也排出餐盘。"],
@@ -166,7 +166,7 @@ export const skills = [
   {
     id: "sequence", stageId: "meal", title: "安排三道菜顺序", goal: "单炉按先汤、再荤、最后快炒素菜的顺序排程。",
     why: "容易保温的菜先做，口感变化快的菜最后出锅。",
-    prerequisites: ["prep", "greens", "simmer"], recipeIds: ["seaweed-egg-soup"],
+    prerequisites: ["prep", "greens", "simmer"], recipeIds: ["seaweed-egg-soup", "apple-oatmeal"],
     drills: ["先写好三道菜的出锅顺序，把快炒菜放到末尾。", "计算备料、换锅或洗锅的时间。", "做完记下每道菜出锅时间。"],
     successCriteria: ["三道菜按预定顺序完成。", "炒菜最后出锅，热汤仍在合理用餐时间内。"],
     commonMistakes: ["先做青菜再从头煮汤 → 把汤挪到最前。", "把换锅和清理生肉区的时间漏掉 → 纳入顺序表。"],
@@ -184,7 +184,7 @@ export const skills = [
   {
     id: "iterate", stageId: "meal", title: "下次只改一件事", goal: "用同一道菜检验一个改动。",
     why: "保留锅具、份量和其他动作，才容易判断改动有没有帮助。",
-    prerequisites: ["reflect", "pan-fry"], recipeIds: ["soy-glazed-tofu"],
+    prerequisites: ["reflect", "pan-fry"], recipeIds: ["soy-glazed-tofu", "herbed-skillet-potatoes"],
     drills: ["记录第一次煎豆腐时，底面多久能轻推。", "第二次只改翻面时机，记录同样的信号。", "对比两条复盘，决定要继续采用哪个做法。"],
     successCriteria: ["两次有同一项可比较的记录。", "第二次明确只改了一项，写得出结果。"],
     commonMistakes: ["同时换锅、换油、调火 → 挑一项作为单次练习。", "怕碎就让锅过度加热 → 以锅铲试推和颜色判断。"],

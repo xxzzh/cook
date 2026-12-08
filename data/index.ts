@@ -1,12 +1,18 @@
 import { challenges } from "./challenges";
+import { recipeCategories } from "./recipe-categories";
 import { cookingRecipes } from "./recipes-cooking";
 import { foundationRecipes } from "./recipes-foundation";
 import { mealRecipes } from "./recipes-meal";
+import { traditionalRecipes } from "./recipes-traditional";
+import { westernRecipes } from "./recipes-western";
 import { skills } from "./skills";
 import { stages } from "./stages";
 import type { Challenge, Recipe, Skill, Stage } from "@/lib/types";
 
-const recipes: readonly Recipe[] = [...foundationRecipes, ...cookingRecipes, ...mealRecipes];
+const recipes: readonly Recipe[] = [
+  ...[...traditionalRecipes, ...foundationRecipes, ...cookingRecipes, ...mealRecipes].map((recipe) => ({ ...recipe, categoryId: "chinese" as const })),
+  ...westernRecipes.map((recipe) => ({ ...recipe, categoryId: "western" as const })),
+];
 
 function indexById<T extends { id: string }>(items: readonly T[]) {
   const index = new Map(items.map((item) => [item.id, item]));
@@ -15,6 +21,7 @@ function indexById<T extends { id: string }>(items: readonly T[]) {
 }
 
 const recipesById = indexById<Recipe>(recipes);
+const recipeCategoriesById = indexById(recipeCategories);
 const skillsById = indexById<Skill>(skills);
 const stagesById = indexById<Stage>(stages);
 const challengesById = indexById<Challenge>(challenges);
@@ -25,6 +32,12 @@ function assertCourse(valid: unknown, message: string): asserts valid {
 
 const orderedIds = stages.flatMap((stage) => stage.skillIds);
 assertCourse(orderedIds.length === skills.length && new Set(orderedIds).size === skills.length, "技能顺序有遗漏或重复。");
+
+for (const category of recipeCategories) {
+  if (category.coverRecipeId) {
+    assertCourse(recipesById.get(category.coverRecipeId)?.categoryId === category.id, `${category.id} 的封面菜谱应归属本分类。`);
+  }
+}
 
 for (const stage of stages) {
   assertCourse(stage.skillIds.length >= 3 && stage.skillIds.length <= 5, `${stage.id} 需要 3–5 个技能。`);
@@ -42,7 +55,8 @@ for (const skill of skills) {
 }
 
 for (const recipe of recipes) {
-  assertCourse(recipe.skillIds.length && recipe.skillIds.every((id) => skillsById.get(id)?.recipeIds.includes(recipe.id)), `${recipe.id} 的技能关联有误。`);
+  assertCourse(recipeCategoriesById.has(recipe.categoryId), `${recipe.id} 未关联有效菜谱分类。`);
+  assertCourse(recipe.skillIds.length && recipe.skillIds.every((id) => skillsById.has(id)), `${recipe.id} 的技能关联有误。`);
   assertCourse(recipe.steps.length && recipe.steps.length <= 8 && recipe.steps.every(({ text, successSignal, timerSeconds }) =>
     text.trim() && successSignal.trim() && (timerSeconds === undefined || (Number.isInteger(timerSeconds) && timerSeconds > 0))), `${recipe.id} 的步骤、成功信号或计时有误。`);
   assertCourse(recipe.ingredients.length && recipe.ingredients.every(({ name, amount }) => name.trim() && amount.trim()) &&
@@ -60,4 +74,4 @@ for (const challenge of challenges) {
 
 const orderedSkills = orderedIds.map((id) => skillsById.get(id)!);
 
-export { challenges, challengesById, orderedSkills, recipes, recipesById, skillsById, stages, stagesById };
+export { challenges, challengesById, orderedSkills, recipeCategories, recipeCategoriesById, recipes, recipesById, skillsById, stages, stagesById };

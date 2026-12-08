@@ -7,7 +7,7 @@ import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
 import { CompletionButton, Prerequisites } from "@/components/recipe-actions";
 import { StepPicture } from "@/components/tutorial-pictures";
 import { TutorialVideo } from "@/components/tutorial-video";
-import { orderedSkills, recipesById, skillsById, stagesById } from "@/data";
+import { orderedSkills, recipeCategoriesById, recipesById, skillsById, stagesById } from "@/data";
 import { getTutorial, tutorialIllustration } from "@/data/tutorials";
 
 type Props = { params: Promise<{ id: string }> };
@@ -46,7 +46,7 @@ export default async function SkillPage({ params }: Props) {
           const tutorial = getTutorial("recipe", id);
           return <li key={id}><Link className="recipe-preview-link" href={`/recipes/${id}`}>
             <Image className="recipe-thumb" width={54} height={46} src={tutorialIllustration(tutorial.illustration)} alt="" />
-            <span><strong>{recipe.title}</strong><small>{recipe.timeMinutes} 分钟 · {recipe.difficulty}</small></span><Icon name="chevron" size={17} />
+            <span><strong>{recipe.title}</strong><small>{recipeCategoriesById.get(recipe.categoryId)?.title} · {recipe.timeMinutes} 分钟 · {recipe.difficulty}</small></span><Icon name="chevron" size={17} />
           </Link></li>;
         })}</ul></Panel>
         <Panel title="安全提示" icon="shield" className="safety-panel"><TextList items={skill.safetyTips} /><Link className="text-link" href="/safety">打开安全指南<Icon name="arrow" size={15} /></Link></Panel>

@@ -542,6 +542,108 @@
     "durationSeconds": 46,
     "illustration": "challenge-three-methods-meal"
   },
+  "recipe-apple-oatmeal": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "即煮燕麦片 70 g，苹果 160 g，饮用水 370 mL，牛奶 100 mL，肉桂粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 20.87,
+        "text": "苹果洗净去芯切小丁。准备苹果、燕麦和牛奶；搭配早饭时把燕麦粥排在上桌前的吐司之前。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "苹果丁与燕麦煮到柔软，仍能轻松舀起。",
+          "illustration": "action-oat-consistency"
+        },
+        "startSeconds": 39.35,
+        "text": "锅加水和苹果丁煮开转小火。加燕麦依包装煮，搅到软化，再加牛奶煮到透热。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "apple-oatmeal"
+        },
+        "startSeconds": 57.43,
+        "text": "加少量肉桂后关火并盖好锅盖。准备另一道早餐时不开着炉子保温，上桌前再盛。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "苹果肉桂燕麦粥图示。",
+          "illustration": "apple-oatmeal"
+        },
+        "startSeconds": 75.88,
+        "text": "燕麦按包装要求煮到软糯，苹果中心透热、能压软。"
+      }
+    ],
+    "durationSeconds": 83,
+    "illustration": "apple-oatmeal"
+  },
+  "recipe-blanched-choy-sum": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "菜心 260 g，饮用水 1 L 焯菜 + 1 汤匙调汁，生抽 2 茶匙，香油 1/2 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 18.7,
+        "text": "菜心用流动水洗净，切去老根，大根纵剖。生抽和一汤匙饮用水调匀。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 34.83,
+        "text": "水沸后用漏勺分两次放菜，先下梗。复沸后检查最厚梗，达到脆嫩时关火。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "blanched-choy-sum"
+        },
+        "startSeconds": 51.97,
+        "text": "用漏勺捞出并沥水。盛盘后淋调好的生抽汁和少量香油。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "白灼菜心图示。",
+          "illustration": "blanched-choy-sum"
+        },
+        "startSeconds": 66.11,
+        "text": "最粗的梗能咬断，中心无生硬感，叶片柔软。"
+      }
+    ],
+    "durationSeconds": 72,
+    "illustration": "blanched-choy-sum"
+  },
   "recipe-bok-choy": {
     "chapters": [
       {
@@ -593,6 +695,57 @@
     "durationSeconds": 62,
     "illustration": "bok-choy"
   },
+  "recipe-butter-spinach": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "菠菜 220 g，无盐黄油 8 g，细盐 1 小撮，黑胡椒粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的叶菜和西兰花在沥水篮中沥干。",
+          "illustration": "action-drain"
+        },
+        "startSeconds": 17.95,
+        "text": "菠菜摘去根，用流动水洗净并沥干，厚梗和叶分开。较厚的梗切短。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅铲靠近锅面，先把菜梗送入锅中。",
+          "illustration": "action-add-stems"
+        },
+        "startSeconds": 33.35,
+        "text": "冷锅放黄油，以中小火融化，先下菜梗翻动。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "butter-spinach"
+        },
+        "startSeconds": 47.82,
+        "text": "下叶并翻匀，叶全软后撒少量盐和黑胡椒，关火盛盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "黄油炒菠菜图示。",
+          "illustration": "butter-spinach"
+        },
+        "startSeconds": 63.48,
+        "text": "菜梗熟脆，所有叶片变软且均匀透热。"
+      }
+    ],
+    "durationSeconds": 69,
+    "illustration": "butter-spinach"
+  },
   "recipe-carrot-corn-soup": {
     "chapters": [
       {
@@ -643,6 +796,57 @@
     ],
     "durationSeconds": 72,
     "illustration": "carrot-corn-soup"
+  },
+  "recipe-cheese-omelette": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "鸡蛋 2 个，切达奶酪 20 g，食用油 1 茶匙，细盐 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 18.09,
+        "text": "鸡蛋打匀加盐，奶酪切细，先放好干净出餐盘。冷锅加油，中小火升温。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅铲从已定型的煎蛋边缘下方探入。",
+          "illustration": "action-egg-edge"
+        },
+        "startSeconds": 34.59,
+        "text": "倒蛋液，用硅胶铲把逐渐凝固的边向里推。等大部分蛋液定型才把奶酪撒在一半的蛋面。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "蛋液定型后，用硅胶铲托起边缘折合。",
+          "illustration": "action-omelette-fold"
+        },
+        "startSeconds": 53.0,
+        "text": "将空的半边折过来，调小火。测到蛋卷中心至少 71°C 且无生蛋液时关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "芝士煎蛋卷图示。",
+          "illustration": "cheese-omelette"
+        },
+        "startSeconds": 70.22,
+        "text": "蛋液全部凝固且中心至少达到 71°C。 切开后流动的部分是融化的奶酪，蛋液已凝固。"
+      }
+    ],
+    "durationSeconds": 81,
+    "illustration": "cheese-omelette"
   },
   "recipe-cucumber-salad": {
     "chapters": [
@@ -746,6 +950,57 @@
     "durationSeconds": 59,
     "illustration": "fried-egg"
   },
+  "recipe-garden-salad": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "罗马生菜 120 g，黄瓜 100 g，小番茄 100 g，橄榄油 2 茶匙，柠檬汁 1 茶匙，米醋 1/2 茶匙，细盐 1/8 茶匙上限。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "洗净的生菜和小番茄放在沥水篮里。",
+          "illustration": "action-washed-salad"
+        },
+        "startSeconds": 25.78,
+        "text": "用流动水洗净蔬菜并沥干。在即食砧板切黄瓜、切番茄，生菜撕大口片。盐预量并分两份。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 45.4,
+        "text": "搅匀油、柠檬汁、米醋与一份盐，把少量调味汁倒入菜碗，轻拌。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "garden-salad"
+        },
+        "startSeconds": 60.83,
+        "text": "用干净叉子尝一小口，偏淡才加另一份的一部分。上桌前拌匀，剩余菜及时冷藏。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "柠檬油醋田园沙拉图示。",
+          "illustration": "garden-salad"
+        },
+        "startSeconds": 77.74,
+        "text": "这是生拌菜。洗净可生食的食材保持脆度与干爽，调味在上桌前完成。"
+      }
+    ],
+    "durationSeconds": 87,
+    "illustration": "garden-salad"
+  },
   "recipe-garlic-cabbage": {
     "chapters": [
       {
@@ -797,6 +1052,168 @@
     "durationSeconds": 64,
     "illustration": "garlic-cabbage"
   },
+  "recipe-gongbao-chicken": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "去骨鸡腿肉 230 g，熟无盐花生 25 g，大葱 30 g，干辣椒 1 根，食用油 1 汤匙，生抽 2 茶匙，米醋 2 茶匙，糖 1 茶匙，饮用水 1 汤匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 30.26,
+        "text": "先切葱和辣椒，拌好生抽、醋、糖、水。换生食砧板切鸡肉成小丁，不冲洗生鸡，另外准备干净盛盘。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 50.67,
+        "text": "中火用一半油分批炒鸡丁，铺成单层。每批测最厚几块中心至少 74°C，以干净夹具夹到熟食盘。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 70.68,
+        "text": "用余下薄油以中小火炒葱白和辣椒。闻香立即回锅熟鸡，加调汁翻匀。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "gongbao-chicken"
+        },
+        "startSeconds": 87.12,
+        "text": "关火加入熟花生拌一下，用干净餐具盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "家常宫保鸡丁图示。",
+          "illustration": "gongbao-chicken"
+        },
+        "startSeconds": 100.56,
+        "text": "用干净的食品温度计从侧面测最厚肉块的中心，至少 74°C 再出锅。 葱段熟软，酱汁已经热透并裹住鸡丁。"
+      }
+    ],
+    "durationSeconds": 114,
+    "illustration": "gongbao-chicken"
+  },
+  "recipe-herbed-skillet-potatoes": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "土豆 260 g，食用油 2 茶匙，干迷迭香 1/4 茶匙，细盐 1/4 茶匙，饮用水 750 mL。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+          "illustration": "action-root-prep"
+        },
+        "startSeconds": 23.63,
+        "text": "土豆洗净去皮，从平面开始切约半厘米的片。水开后煮到能轻松扎入，捞出并吸干表面。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "土豆片在锅中铺成单层，边缘开始上色。",
+          "illustration": "action-potato-layer"
+        },
+        "startSeconds": 42.01,
+        "text": "平底锅冷锅加油，中火将土豆片铺一层。第一面有浅金边时试推，松动后再翻。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "herbed-skillet-potatoes"
+        },
+        "startSeconds": 58.49,
+        "text": "第二面煎浅金时加迷迭香和盐，关火观察有多少片完整。下次保持锅和份量相同，只调整首次翻面的时机。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "迷迭香煎土豆片图示。",
+          "illustration": "herbed-skillet-potatoes"
+        },
+        "startSeconds": 79.56,
+        "text": "中心柔软，没有生硬芯，两面达到浅金。"
+      }
+    ],
+    "durationSeconds": 86,
+    "illustration": "herbed-skillet-potatoes"
+  },
+  "recipe-hot-sour-shredded-potatoes": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "土豆 250 g，米醋 2 茶匙，干辣椒 1 根，食用油 2 茶匙，细盐 1/4 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+          "illustration": "action-root-prep"
+        },
+        "startSeconds": 19.53,
+        "text": "土豆去皮，先切出平面，让平面贴板。切成约 3 mm 厚的片，每次叠两三片再切丝。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+          "illustration": "action-root-prep"
+        },
+        "startSeconds": 37.48,
+        "text": "土豆丝用清水快洗，沥干并用厨房纸吸去表面水。辣椒切段去籽。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "hot-sour-shredded-potatoes"
+        },
+        "startSeconds": 52.7,
+        "text": "中小火热薄油，辣椒闻香就下土豆丝，再开中火翻炒。盐与米醋在丝熟透后加入，关火盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "酸辣土豆丝图示。",
+          "illustration": "hot-sour-shredded-potatoes"
+        },
+        "startSeconds": 72.79,
+        "text": "粗丝可以弯折，咬开没有生硬或粉生的芯。"
+      }
+    ],
+    "durationSeconds": 79,
+    "illustration": "hot-sour-shredded-potatoes"
+  },
   "recipe-lemon-broccoli": {
     "chapters": [
       {
@@ -847,6 +1264,117 @@
     ],
     "durationSeconds": 67,
     "illustration": "lemon-broccoli"
+  },
+  "recipe-lemon-pan-chicken": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "去骨鸡胸片 240 g（2 片，约 1.5 cm 厚），食用油 2 茶匙，细盐 1/4 茶匙，黑胡椒粉 1 小撮，柠檬汁 2 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 25.42,
+        "text": "先量好柠檬汁和调料，摆好干净熟食盘。鸡肉不冲洗，用厨房纸擦干表面后撒盐和胡椒。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
+          "illustration": "action-chicken-layer"
+        },
+        "startSeconds": 44.05,
+        "text": "冷锅加薄油，中火热到油易流动。用生食夹铺开鸡肉，底面能轻推且呈浅金再翻。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
+          "illustration": "action-thermometer"
+        },
+        "startSeconds": 61.28,
+        "text": "翻面后转中小火。从侧面测每片最厚处中心，至少 74°C 才关火。用熟食夹装盘后淋柠檬。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "柠檬煎鸡排图示。",
+          "illustration": "lemon-pan-chicken"
+        },
+        "startSeconds": 81.44,
+        "text": "用干净的食品温度计从侧面测最厚肉块的中心，至少 74°C 再出锅。"
+      }
+    ],
+    "durationSeconds": 91,
+    "illustration": "lemon-pan-chicken"
+  },
+  "recipe-mapo-tofu": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "嫩豆腐 280 g，猪绞肉 90 g，豆瓣酱 2 茶匙，姜末 1 茶匙，食用油 2 茶匙，饮用水 120 mL，玉米淀粉 1 茶匙，花椒粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 28.48,
+        "text": "豆腐切约 2 cm 方块。先把姜末、豆瓣酱和花椒粉排好。另取两汤匙水调淀粉，把生肉放在独立区域。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 49.65,
+        "text": "中小火热薄油，绞肉下锅后压成厚度均匀的小片，两面煎熟。侧面测最厚处中心达到 71°C 后再铲散。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "豆腐和肉末在红汤汁中微沸，豆腐保持整块。",
+          "illustration": "action-mapo-simmer"
+        },
+        "startSeconds": 69.58,
+        "text": "把熟肉拨开，在薄油里短炒姜和豆瓣酱，闻香就加余下的水与豆腐。微沸后轻推，煮到豆腐中心热。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "mapo-tofu"
+        },
+        "startSeconds": 89.5,
+        "text": "把淀粉水搅匀再倒入，轻推到汁能薄薄挂住豆腐。关火后按口味撒少量花椒粉。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "家常麻婆豆腐图示。",
+          "illustration": "mapo-tofu"
+        },
+        "startSeconds": 105.61,
+        "text": "用干净的食品温度计测最厚处中心，各块至少 71°C。 豆腐中心热，淀粉汁煮到重新冒泡并变清亮。"
+      }
+    ],
+    "durationSeconds": 119,
+    "illustration": "mapo-tofu"
   },
   "recipe-mushroom-broccoli": {
     "chapters": [
@@ -968,6 +1496,126 @@
     "durationSeconds": 78,
     "illustration": "mushroom-greens"
   },
+  "recipe-mushroom-milk-soup": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "白蘑菇 180 g，无盐黄油 8 g，面粉 1 汤匙，巴氏杀菌牛奶 250 mL，饮用水 200 mL，细盐 1/4 茶匙，黑胡椒粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 27.65,
+        "text": "蘑菇洗净擦干，切薄片。小汤锅用中小火融化黄油，蘑菇炒到缩小、熟软。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "量好的酱汁和糖在小碗旁备齐。",
+          "illustration": "action-mix-sauce"
+        },
+        "startSeconds": 43.9,
+        "text": "撒入面粉翻匀，用少量水先调开，再加入余下的水。搅到没有面粉团，轻沸几分钟。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "mushroom-milk-soup"
+        },
+        "startSeconds": 60.63,
+        "text": "倒入牛奶，不断轻搅到稳定冒小泡且均匀浓稠。加盐和胡椒，关火盛出。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "汤分成小份，分别装在干净的浅盒中。",
+          "illustration": "action-leftovers"
+        },
+        "startSeconds": 78.16,
+        "text": "有剩汤时分到干净浅盒，尽快冷藏并标记日期。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "奶香蘑菇汤图示。",
+          "illustration": "mushroom-milk-soup"
+        },
+        "startSeconds": 90.35,
+        "text": "蘑菇完全变软，汤已冒小泡、无生粉团。剩汤复热时中心至少 74°C。"
+      }
+    ],
+    "durationSeconds": 101,
+    "illustration": "mushroom-milk-soup"
+  },
+  "recipe-napa-vermicelli": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "大白菜 300 g，干红薯粉条 55 g，姜 5 g，生抽 2 茶匙，饮用水 650 mL，食用油 1 茶匙。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 22.79,
+        "text": "粉条按包装处理。大白菜洗净，把菜帮切窄、菜叶切段。姜切片。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "汤面轻轻冒小泡，液面远低于锅沿。",
+          "illustration": "action-soup-bubbles"
+        },
+        "startSeconds": 39.72,
+        "text": "冷锅加油，中小火让姜片闻香。下菜帮略翻，加入水和生抽煮开，再调成持续微沸。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "napa-vermicelli"
+        },
+        "startSeconds": 57.4,
+        "text": "加入粉条和菜叶。按包装煮透粉条，中途轻推防粘，继续保持小泡。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "napa-vermicelli"
+        },
+        "startSeconds": 73.12,
+        "text": "用干净勺取一口汤稍凉试味，关火，用长柄勺盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "白菜炖粉条图示。",
+          "illustration": "napa-vermicelli"
+        },
+        "startSeconds": 88.57,
+        "text": "粉条熟透且能轻松咬断，最厚的菜帮软透。"
+      }
+    ],
+    "durationSeconds": 95,
+    "illustration": "napa-vermicelli"
+  },
   "recipe-pan-fried-tofu": {
     "chapters": [
       {
@@ -1027,6 +1675,57 @@
     ],
     "durationSeconds": 73,
     "illustration": "pan-fried-tofu"
+  },
+  "recipe-pan-seared-cod": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "无刺鳕鱼片 220 g（约 1.5 cm 厚，2 片），食用油 2 茶匙，细盐 1/4 茶匙，柠檬汁 2 茶匙，黑胡椒粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "生食和即食蔬菜在两块砧板上使用独立的容器和工具。",
+          "illustration": "action-prep-zones"
+        },
+        "startSeconds": 28.04,
+        "text": "鱼片在冰箱解冻，取出后用厨房纸轻按吸水，临下锅撒盐。干净盛盘与生鱼用具分开。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 46.71,
+        "text": "适合预热的锅用中火短时预热，再下室温油。油能铺开时把鱼片贴近锅面放入。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "食品温度计从侧面探进鳕鱼最厚处。",
+          "illustration": "action-cod-temperature"
+        },
+        "startSeconds": 62.82,
+        "text": "底面定型后翻面，转中小火。测每片最厚处中心至少 63°C 后关火，换干净铲取出再淋柠檬。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "香煎鳕鱼图示。",
+          "illustration": "pan-seared-cod"
+        },
+        "startSeconds": 82.85,
+        "text": "用干净的食品温度计测鱼片最厚处中心，至少 63°C。"
+      }
+    ],
+    "durationSeconds": 90,
+    "illustration": "pan-seared-cod"
   },
   "recipe-pepper-chicken": {
     "chapters": [
@@ -1208,6 +1907,57 @@
     "durationSeconds": 96,
     "illustration": "radish-meatball-soup"
   },
+  "recipe-scallion-braised-tofu": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "板豆腐 240 g，大葱 35 g，食用油 1 汤匙，生抽 2 茶匙，糖 1/2 茶匙，饮用水 80 mL。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
+          "illustration": "action-dry-tofu"
+        },
+        "startSeconds": 21.28,
+        "text": "豆腐切厚片并吸干。大葱切短段，葱白与葱绿分开。生抽、糖、水拌匀。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
+          "illustration": "action-tofu-crust"
+        },
+        "startSeconds": 39.24,
+        "text": "油与锅用中小火升温，将豆腐煎到两面浅金后盛到干净盘内。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "scallion-braised-tofu"
+        },
+        "startSeconds": 53.16,
+        "text": "调小火，用锅底薄油炒葱白，闻到葱香立即加入豆腐。沿锅边缓慢加酱汁，小火烧到豆腐透热，再撒葱绿。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "葱烧豆腐图示。",
+          "illustration": "scallion-braised-tofu"
+        },
+        "startSeconds": 74.77,
+        "text": "豆腐切开中心透热，葱段软且无焦苦味。"
+      }
+    ],
+    "durationSeconds": 81,
+    "illustration": "scallion-braised-tofu"
+  },
   "recipe-scallion-egg": {
     "chapters": [
       {
@@ -1258,6 +2008,57 @@
     ],
     "durationSeconds": 71,
     "illustration": "scallion-egg"
+  },
+  "recipe-scallion-oil-noodles": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "干细面条 160 g，小葱 35 g，食用油 1 汤匙，生抽 2 茶匙，糖 1/2 茶匙，饮用水 1.2 L 煮面 + 1 汤匙调汁。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "平量的量勺与一小碟盐。",
+          "illustration": "action-measure"
+        },
+        "startSeconds": 23.98,
+        "text": "葱洗净擦干，切约 4 cm 段，葱白与葱绿分开。先量油和生抽，糖刮平半茶匙，加一汤匙水调汁。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "面条在深汤锅中煮，水面和锅沿之间留有空间。",
+          "illustration": "action-pasta-pot"
+        },
+        "startSeconds": 43.06,
+        "text": "汤锅烧开水，按面条包装煮到无粉芯。关火，用漏勺捞面沥水，放在拌碗。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "scallion-oil-noodles"
+        },
+        "startSeconds": 59.98,
+        "text": "冷锅加油，中小火煎葱白，再加葱绿。葱边微金且闻到香就关火。把葱和少量油加入面碗，再拌入单独备好的汁。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "葱油拌面图示。",
+          "illustration": "scallion-oil-noodles"
+        },
+        "startSeconds": 80.89,
+        "text": "面条熟透无粉芯，葱段熟软、有香气且不发苦。"
+      }
+    ],
+    "durationSeconds": 88,
+    "illustration": "scallion-oil-noodles"
   },
   "recipe-seaweed-egg-soup": {
     "chapters": [
@@ -1421,6 +2222,66 @@
     "durationSeconds": 92,
     "illustration": "soy-glazed-tofu"
   },
+  "recipe-steamed-egg-custard": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "鸡蛋 2 个，饮用水 150 mL 调蛋 + 约 700 mL 蒸锅用，生抽 1/2 茶匙，小葱 5 g。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "鸡蛋和切好的番茄分开摆放。",
+          "illustration": "action-egg-prep"
+        },
+        "startSeconds": 23.02,
+        "text": "鸡蛋打散，加入 150 mL 常温饮用水。过筛到耐热浅碗，盖一只耐热小盘并留微缝。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
+          "illustration": "action-steamer-tools"
+        },
+        "startSeconds": 39.93,
+        "text": "给蒸锅加足水，水面低于架。水开后戴干燥隔热手套，用提盘夹放碗，蒸汽恢复后开始计时。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "steamed-egg-custard"
+        },
+        "startSeconds": 58.15,
+        "text": "到点把盖子朝远离身体的一侧掀开，测蛋羹中心。达到 71°C 并完全凝固后关火，用提盘夹取出。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "备好的姜丝和葱花分开放在手边。",
+          "illustration": "action-aromatics"
+        },
+        "startSeconds": 77.43,
+        "text": "淋少量生抽、撒洗净切细的葱花，用勺分食。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "葱香蒸水蛋图示。",
+          "illustration": "steamed-egg-custard"
+        },
+        "startSeconds": 90.18,
+        "text": "蛋液全部凝固且中心至少达到 71°C。"
+      }
+    ],
+    "durationSeconds": 96,
+    "illustration": "steamed-egg-custard"
+  },
   "recipe-steamed-fish": {
     "chapters": [
       {
@@ -1532,6 +2393,57 @@
     "durationSeconds": 70,
     "illustration": "stir-fried-zucchini"
   },
+  "recipe-sweet-sour-lotus-root": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "莲藕 230 g，米醋 2 茶匙，糖 1 茶匙，细盐 1 小撮，饮用水 1 L 焯藕 + 1 汤匙调汁。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+          "illustration": "action-root-prep"
+        },
+        "startSeconds": 20.3,
+        "text": "莲藕洗净去皮，冲洗孔内泥沙。在稳固砧板切成约 3 mm 的片。糖、醋加一汤匙水和盐调匀。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "长柄漏勺把西兰花从锅中分次捞起。",
+          "illustration": "action-lift-vegetables"
+        },
+        "startSeconds": 40.34,
+        "text": "水开后用漏勺分次送入藕片，复沸后煮至最厚一片也透热、筷子可扎透。关火捞起沥水。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "sweet-sour-lotus-root"
+        },
+        "startSeconds": 57.71,
+        "text": "拌入调汁，取一片熟藕稍放凉再尝。需要调整时，只补少量糖或醋中的一种。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "糖醋藕片图示。",
+          "illustration": "sweet-sour-lotus-root"
+        },
+        "startSeconds": 73.64,
+        "text": "藕片从边缘到中心都透热且可扎透，口感熟脆。"
+      }
+    ],
+    "durationSeconds": 80,
+    "illustration": "sweet-sour-lotus-root"
+  },
   "recipe-sweet-sour-tofu": {
     "chapters": [
       {
@@ -1592,6 +2504,117 @@
     "durationSeconds": 90,
     "illustration": "sweet-sour-tofu"
   },
+  "recipe-three-earth-vegetables": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "土豆 150 g，茄子 170 g，青甜椒 90 g，食用油 1 汤匙，生抽 2 茶匙，玉米淀粉 1 茶匙，饮用水 800 mL 煮土豆 + 3 汤匙调汁。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 27.04,
+        "text": "土豆、茄子和青椒切成小块，三样分开。淀粉、生抽与三汤匙水拌匀。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+          "illustration": "action-root-prep"
+        },
+        "startSeconds": 43.81,
+        "text": "土豆块放沸水煮到筷子能扎入，捞出沥水并吸去表面水分。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "土豆片在锅中铺成单层，边缘开始上色。",
+          "illustration": "action-potato-layer"
+        },
+        "startSeconds": 57.37,
+        "text": "用部分油中火分批煎土豆和茄子，每批铺一层。土豆浅金后先盛出，茄子煎到内部软透再盛。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "three-earth-vegetables"
+        },
+        "startSeconds": 76.81,
+        "text": "用余下薄油炒软青椒，回锅土豆和茄子，调小火后倒入重新搅匀的汁。翻到裹汁就关火。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "少油地三鲜图示。",
+          "illustration": "three-earth-vegetables"
+        },
+        "startSeconds": 96.16,
+        "text": "土豆没有生硬芯，茄子内部绵软，青椒熟脆。"
+      }
+    ],
+    "durationSeconds": 103,
+    "illustration": "three-earth-vegetables"
+  },
+  "recipe-tomato-cheese-toast": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "吐司 2 片，番茄 100 g，低水分马苏里拉奶酪 45 g，无盐黄油 5 g，黑胡椒粉 1 小撮。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 21.29,
+        "text": "开火前把锅柄转向内侧，锅盖放手边。番茄洗净切薄片并吸去多余水，奶酪切细。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "锅底铺着少量没有冒烟的薄油。",
+          "illustration": "action-thin-oil"
+        },
+        "startSeconds": 38.39,
+        "text": "冷锅放一点黄油，用小火烘一面吐司至浅金。翻面后在烘过的一面铺番茄和奶酪。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "tomato-cheese-toast"
+        },
+        "startSeconds": 55.29,
+        "text": "盖锅盖保持小火，奶酪融化、底面金黄时先关火。盖子向远离脸的方向揭开，再用铲盛出。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "番茄奶酪吐司图示。",
+          "illustration": "tomato-cheese-toast"
+        },
+        "startSeconds": 74.12,
+        "text": "吐司边缘干脆，番茄热透且奶酪均匀融化。"
+      }
+    ],
+    "durationSeconds": 80,
+    "illustration": "tomato-cheese-toast"
+  },
   "recipe-tomato-eggs": {
     "chapters": [
       {
@@ -1642,6 +2665,66 @@
     ],
     "durationSeconds": 77,
     "illustration": "tomato-eggs"
+  },
+  "recipe-tomato-pasta": {
+    "chapters": [
+      {
+        "label": "开火前备料",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 0.0,
+        "text": "干意大利面 160 g，无盐罐装番茄碎 240 g，大蒜 1 瓣，橄榄油 2 茶匙，细盐 1/4 茶匙，饮用水 1.5 L。"
+      },
+      {
+        "label": "第 1 步",
+        "picture": {
+          "alt": "几只小碗分别盛着预先分好的食材和调料。",
+          "illustration": "action-prep-bowls"
+        },
+        "startSeconds": 24.5,
+        "text": "汤锅加水，确认水位与锅沿有充足距离。蒜切薄片，番茄碎打开备好。"
+      },
+      {
+        "label": "第 2 步",
+        "picture": {
+          "alt": "面条在深汤锅中煮，水面和锅沿之间留有空间。",
+          "illustration": "action-pasta-pot"
+        },
+        "startSeconds": 40.38,
+        "text": "水煮沸后放意面，按照包装煮到无粉芯。用长柄夹夹到干净碗中，取少量面水单独备用。"
+      },
+      {
+        "label": "第 3 步",
+        "picture": {
+          "alt": "番茄汁小火冒泡，锅铲能压开变软的番茄。",
+          "illustration": "action-tomato-sauce"
+        },
+        "startSeconds": 58.68,
+        "text": "小炒锅中小火热薄油，蒜刚出香便加番茄和盐，维持小泡煮到略浓。"
+      },
+      {
+        "label": "第 4 步",
+        "picture": {
+          "alt": "练习菜品的成品示意。",
+          "illustration": "tomato-pasta"
+        },
+        "startSeconds": 73.93,
+        "text": "意面回入番茄汁拌匀。太稠时逐匙加一点备好的面水，拌到透热后关火盛盘。"
+      },
+      {
+        "label": "熟度检查",
+        "picture": {
+          "alt": "番茄意面图示。",
+          "illustration": "tomato-pasta"
+        },
+        "startSeconds": 89.98,
+        "text": "面条咬开无粉白硬芯，番茄汁能附在面上。"
+      }
+    ],
+    "durationSeconds": 96,
+    "illustration": "tomato-pasta"
   },
   "recipe-tomato-tofu-soup": {
     "chapters": [
@@ -2500,11 +3583,11 @@
       {
         "label": "本关只练一个动作",
         "picture": {
-          "alt": "煎豆腐等定型图示。",
+          "alt": "底面定型再翻面图示。",
           "illustration": "pan-fried-tofu"
         },
         "startSeconds": 0.0,
-        "text": "豆腐底面结壳再翻。"
+        "text": "第一面定型、能轻推时再翻。"
       },
       {
         "label": "练习 1",
@@ -2512,7 +3595,7 @@
           "alt": "豆腐片平放，用干燥厨房纸吸掉表面水分。",
           "illustration": "action-dry-tofu"
         },
-        "startSeconds": 11.06,
+        "startSeconds": 12.49,
         "text": "擦干豆腐表面并切成相近厚度。"
       },
       {
@@ -2521,7 +3604,7 @@
           "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
           "illustration": "action-tofu-crust"
         },
-        "startSeconds": 15.33,
+        "startSeconds": 16.76,
         "text": "下锅后先不拨动，用锅铲轻推一块。"
       },
       {
@@ -2530,29 +3613,29 @@
           "alt": "豆腐单层排开，锅铲托起底部已经浅金的豆腐片。",
           "illustration": "action-tofu-crust"
         },
-        "startSeconds": 20.15,
+        "startSeconds": 21.58,
         "text": "能轻松推动、底面金黄再翻面。"
       },
       {
         "label": "检查结果",
         "picture": {
-          "alt": "煎豆腐等定型图示。",
+          "alt": "底面定型再翻面图示。",
           "illustration": "pan-fried-tofu"
         },
-        "startSeconds": 24.57,
+        "startSeconds": 26.0,
         "text": "多块豆腐保持形状。 两面呈浅金色，内部温热。"
       },
       {
         "label": "安全提示",
         "picture": {
-          "alt": "煎豆腐等定型图示。",
+          "alt": "底面定型再翻面图示。",
           "illustration": "pan-fried-tofu"
         },
-        "startSeconds": 31.16,
+        "startSeconds": 32.59,
         "text": "用长柄铲翻面，远离可能溅出的油。"
       }
     ],
-    "durationSeconds": 36,
+    "durationSeconds": 38,
     "illustration": "pan-fried-tofu"
   },
   "skill-preheat": {
@@ -3040,11 +4123,11 @@
       {
         "label": "本关只练一个动作",
         "picture": {
-          "alt": "小批量炒肉图示。",
+          "alt": "小批量分开炒图示。",
           "illustration": "pepper-chicken"
         },
         "startSeconds": 0.0,
-        "text": "肉铺成单层，锅小就分批炒。"
+        "text": "食材铺成单层，锅小就分批炒。"
       },
       {
         "label": "练习 1",
@@ -3052,7 +4135,7 @@
           "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
           "illustration": "action-chicken-layer"
         },
-        "startSeconds": 14.12,
+        "startSeconds": 14.64,
         "text": "看锅底能否容纳菜谱里的肉片单层摆开。"
       },
       {
@@ -3061,7 +4144,7 @@
           "alt": "锅里的鸡肉只铺一层，肉片之间留有空隙。",
           "illustration": "action-chicken-layer"
         },
-        "startSeconds": 18.97,
+        "startSeconds": 19.49,
         "text": "空间不足就分批，每批都炒熟再取出。"
       },
       {
@@ -3070,29 +4153,29 @@
           "alt": "食品温度计从侧面探入鸡肉最厚处中心。",
           "illustration": "action-thermometer"
         },
-        "startSeconds": 24.09,
+        "startSeconds": 24.6,
         "text": "测每批最厚肉片的中心温度。"
       },
       {
         "label": "检查结果",
         "picture": {
-          "alt": "小批量炒肉图示。",
+          "alt": "小批量分开炒图示。",
           "illustration": "pepper-chicken"
         },
-        "startSeconds": 28.0,
+        "startSeconds": 28.51,
         "text": "肉片接触锅面，锅底没有大量积水。 每批鸡肉最厚处中心至少 74°C。"
       },
       {
         "label": "安全提示",
         "picture": {
-          "alt": "小批量炒肉图示。",
+          "alt": "小批量分开炒图示。",
           "illustration": "pepper-chicken"
         },
-        "startSeconds": 37.42,
+        "startSeconds": 37.93,
         "text": "不把炒熟的肉放回生肉盘。分批时别让热锅空置太久。"
       }
     ],
-    "durationSeconds": 45,
+    "durationSeconds": 46,
     "illustration": "pepper-chicken"
   },
   "skill-stove": {

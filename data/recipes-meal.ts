@@ -57,4 +57,4 @@ export const mealRecipes = [
     commonMistakes: ["同时换火力和锅具 → 下一锅只改翻面时机。", "提前翻但硬铲 → 看见仍粘住就继续等。", "改完忘记记片数 → 起锅后马上数。"],
     substitutions: [swap("生抽", "低钠酱油 2 茶匙", "历史对比时两次都用同一瓶。"), swap("小葱", "熟芝麻 1 茶匙", "关火后撒上，两次练习保持一致。")],
   },
-] satisfies Recipe[];
+] satisfies Omit<Recipe, "categoryId">[];

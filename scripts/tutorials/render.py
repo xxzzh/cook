@@ -42,13 +42,17 @@ def slice_sheet(sheet_path, photo_ids, columns=3, rows=3):
             ImageOps.fit(crop.convert("RGB"), (460, 460), Image.Resampling.LANCZOS).save(ILLUSTRATIONS / f"{image_id}.webp", quality=86)
 
 
-def prepare_illustrations(course, contact_sheets, egg_pair):
+def prepare_illustrations(course, contact_sheets, catalog_sheets, egg_pair):
     if contact_sheets:
         photo_ids = course["recipePhotos"] + course["safetyPhotos"] + course["actionPhotos"]
         for index, name in enumerate(("foundation", "cooking", "meal-safety", "prep", "pan", "pot")):
             slice_sheet(contact_sheets / f"{name}.png", photo_ids[index * 9 : index * 9 + 9])
     if egg_pair:
         slice_sheet(egg_pair, ("scallion-egg", "fried-egg"), columns=2, rows=1)
+    if catalog_sheets:
+        for name, photo_ids in course["catalogPhotos"].items():
+            dimensions = {"columns": 2, "rows": 1} if name == "pair" else {}
+            slice_sheet(catalog_sheets / f"{name}.png", photo_ids, **dimensions)
 
     for lesson in course["lessons"]:
         if not lesson.get("dishes"):
@@ -237,6 +241,7 @@ def encode(lesson, scratch):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--contact-sheets", type=Path, help="Directory containing the six original PNG contact sheets")
+    parser.add_argument("--catalog-sheets", type=Path, help="Directory containing the four PNG sheets for the Chinese and Western collections")
     parser.add_argument("--egg-pair", type=Path, help="An optional two-column photo sheet of thoroughly cooked fried eggs")
     parser.add_argument("--only", action="append", help="Only render this lesson ID, e.g. recipe-bok-choy. May be repeated.")
     args = parser.parse_args()
@@ -247,7 +252,7 @@ def main():
         parser.error(f"Unknown lesson {args.only}")
     ILLUSTRATIONS.mkdir(parents=True, exist_ok=True)
     VIDEOS.mkdir(parents=True, exist_ok=True)
-    prepare_illustrations(course, args.contact_sheets, args.egg_pair)
+    prepare_illustrations(course, args.contact_sheets, args.catalog_sheets, args.egg_pair)
 
     with tempfile.TemporaryDirectory(prefix="zaotai-tutorials-") as directory:
         scratch = Path(directory)

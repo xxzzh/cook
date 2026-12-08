@@ -26,6 +26,15 @@ export const actionIllustrations = {
   "steamer-tools": "带盖蒸锅旁备好干燥隔热手套和提盘夹。",
   "egg-ribbons": "汤中蛋花已经凝成不透明的细带。",
   "meal-table": "炒鸡肉、青菜和清汤一起上桌。",
+  "pasta-pot": "面条在深汤锅中煮，水面和锅沿之间留有空间。",
+  "omelette-fold": "蛋液定型后，用硅胶铲托起边缘折合。",
+  "root-prep": "土豆丝和藕片分开放在碗里，切片粗细接近。",
+  "mapo-simmer": "豆腐和肉末在红汤汁中微沸，豆腐保持整块。",
+  "tomato-sauce": "番茄汁小火冒泡，锅铲能压开变软的番茄。",
+  "potato-layer": "土豆片在锅中铺成单层，边缘开始上色。",
+  "cod-temperature": "食品温度计从侧面探进鳕鱼最厚处。",
+  "washed-salad": "洗净的生菜和小番茄放在沥水篮里。",
+  "oat-consistency": "苹果丁与燕麦煮到柔软，仍能轻松舀起。",
 } as const;
 
 type Action = keyof typeof actionIllustrations | "dish";
@@ -52,6 +61,26 @@ export const recipeStepArt = {
   "seaweed-egg-soup": ["egg-prep", "egg-ribbons", "soup-bubbles"],
   "mushroom-greens": ["drain", "add-stems", "stir-greens", "meal-table"],
   "soy-glazed-tofu": ["dry-tofu", "tofu-crust", "mix-sauce", "tofu-crust"],
+  "blanched-choy-sum": ["drain", "lift-vegetables", "dish"],
+  "hot-sour-shredded-potatoes": ["root-prep", "root-prep", "dish"],
+  "scallion-braised-tofu": ["dry-tofu", "tofu-crust", "dish"],
+  "mapo-tofu": ["prep-bowls", "thin-oil", "mapo-simmer", "dish"],
+  "three-earth-vegetables": ["prep-bowls", "root-prep", "potato-layer", "dish"],
+  "steamed-egg-custard": ["egg-prep", "steamer-tools", "dish", "aromatics"],
+  "sweet-sour-lotus-root": ["root-prep", "lift-vegetables", "dish"],
+  "napa-vermicelli": ["prep-bowls", "soup-bubbles", "dish", "dish"],
+  "gongbao-chicken": ["prep-zones", "thermometer", "chicken-layer", "dish"],
+  "scallion-oil-noodles": ["measure", "pasta-pot", "dish"],
+  "cheese-omelette": ["egg-prep", "egg-edge", "omelette-fold"],
+  "butter-spinach": ["drain", "add-stems", "dish"],
+  "lemon-pan-chicken": ["prep-zones", "chicken-layer", "thermometer"],
+  "tomato-pasta": ["prep-bowls", "pasta-pot", "tomato-sauce", "dish"],
+  "mushroom-milk-soup": ["prep-bowls", "mix-sauce", "dish", "leftovers"],
+  "garden-salad": ["washed-salad", "mix-sauce", "dish"],
+  "herbed-skillet-potatoes": ["root-prep", "potato-layer", "dish"],
+  "tomato-cheese-toast": ["prep-bowls", "thin-oil", "dish"],
+  "pan-seared-cod": ["prep-zones", "thin-oil", "cod-temperature"],
+  "apple-oatmeal": ["prep-bowls", "oat-consistency", "dish"],
 } as const satisfies Record<string, readonly Action[]>;
 
 export const skillDrillArt = {

@@ -121,4 +121,4 @@ export const foundationRecipes = [
     commonMistakes: ["菜水没沥干 → 吸去多余水分。", "叶先入锅 → 先下梗留出时间。", "菜软了还炒 → 达到状态立即关火。"],
     substitutions: [swap("小白菜", "上海青 250 g", "较宽的菜梗切成窄条。"), swap("细盐", "生抽 1/2 茶匙", "临出锅加，尝过再决定是否补。")],
   },
-] satisfies Recipe[];
+] satisfies Omit<Recipe, "categoryId">[];

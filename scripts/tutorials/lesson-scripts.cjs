@@ -23,6 +23,13 @@ const recipePhotos = [
 
 const safetyPhotos = ["oil-fire", "heat-protection", "knife-care", "separate-food", "temperature", "storage"].map((id) => `safety-${id}`);
 
+const catalogPhotos = {
+  chinese: ["blanched-choy-sum", "hot-sour-shredded-potatoes", "scallion-braised-tofu", "mapo-tofu", "three-earth-vegetables", "steamed-egg-custard", "sweet-sour-lotus-root", "napa-vermicelli", "gongbao-chicken"],
+  western: ["cheese-omelette", "butter-spinach", "lemon-pan-chicken", "tomato-pasta", "mushroom-milk-soup", "garden-salad", "herbed-skillet-potatoes", "tomato-cheese-toast", "pan-seared-cod"],
+  pair: ["scallion-oil-noodles", "apple-oatmeal"],
+  technique: ["pasta-pot", "omelette-fold", "root-prep", "mapo-simmer", "tomato-sauce", "potato-layer", "cod-temperature", "washed-salad", "oat-consistency"].map((id) => `action-${id}`),
+};
+
 const skillPhotos = {
   stove: "safety-heat-protection",
   separate: "safety-separate-food",
@@ -104,7 +111,7 @@ const safetyTutorials = safetyTopics.map((topic) => {
 
 const lessons = [...recipeTutorials, ...skillTutorials, ...challengeTutorials, ...cardTutorials, ...safetyTutorials];
 const actionPhotos = Object.keys(actionIllustrations).map((id) => `action-${id}`);
-const allIllustrations = new Set([...recipePhotos, ...safetyPhotos, ...actionPhotos, ...challengeTutorials.map(({ illustration }) => illustration)]);
+const allIllustrations = new Set([...recipes.map(({ id }) => id), ...safetyPhotos, ...actionPhotos, ...challengeTutorials.map(({ illustration }) => illustration)]);
 
 for (const lesson of lessons) {
   if (!allIllustrations.has(lesson.illustration)) throw new Error(`缺少教程配图 ${lesson.id}`);
@@ -120,6 +127,6 @@ for (const skill of orderedSkills) {
   if (skillDrillArt[skill.id]?.length !== skill.drills.length) throw new Error(`技能步骤配图数应与步骤数相同 ${skill.id}`);
 }
 
-const course = { recipePhotos, safetyPhotos, actionPhotos, lessons };
+const course = { recipePhotos, safetyPhotos, actionPhotos, catalogPhotos, lessons };
 module.exports = course;
 if (require.main === module) process.stdout.write(JSON.stringify(course));

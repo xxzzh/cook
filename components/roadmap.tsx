@@ -41,7 +41,7 @@ export function Roadmap({ stages, recipeIds }: { stages: RoadmapStage[]; recipeI
     <section id="roadmap" className="roadmap" aria-labelledby="roadmap-title">
       <div className="roadmap-heading">
         <div><h2 id="roadmap-title">学习路线</h2><p>{stages.length} 个阶段 · {skills.length} 个技能 · 分步图解与视频</p></div>
-        <span className="route-icon"><Icon name="map" size={24} /></span>
+        <Link className="button secondary catalog-trigger" href="/recipes"><Icon name="utensils" size={17} />按菜系找菜</Link>
       </div>
 
       <div className="roadmap-grid">
