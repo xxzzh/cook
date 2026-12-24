@@ -2,7 +2,7 @@ import { OverviewHome } from "@/components/overview-home";
 import { challenges, recipeCategoriesById, recipes, recipesById, skillsById, stages } from "@/data";
 import { getRecipeIllustration, getSkillIllustration } from "@/data/tutorials";
 
-const curatedRecipeIds = ["gongbao-chicken", "mapo-tofu", "tomato-pasta", "blanched-choy-sum"] as const;
+const curatedRecipeIds = ["gongbao-chicken", "teriyaki-chicken", "tomato-pasta", "blanched-choy-sum"] as const;
 
 export default function Home() {
   const overviewStages = stages.map((stage) => {
@@ -49,6 +49,7 @@ export default function Home() {
 
   const chineseCount = recipes.filter((r) => r.categoryId === "chinese").length;
   const westernCount = recipes.filter((r) => r.categoryId === "western").length;
+  const japaneseCount = recipes.filter((r) => r.categoryId === "japanese").length;
 
   return (
     <OverviewHome
@@ -57,6 +58,7 @@ export default function Home() {
       allRecipeIds={recipes.map(({ id }) => id)}
       chineseCount={chineseCount}
       westernCount={westernCount}
+      japaneseCount={japaneseCount}
     />
   );
 }

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
+import { ImageLightbox } from "@/components/image-lightbox";
 import { StepTimer } from "@/components/step-timer";
 import type { GuideStep } from "@/data/recipe-guides";
 import { tutorialIllustration } from "@/data/tutorials";
@@ -172,28 +173,12 @@ export function RecipeSteps({ steps }: { steps: readonly GuideStep[] }) {
       </ol>
 
       {zoomed && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label="图解大图预览"
-          onClick={() => setZoomed(null)}
-        >
-          <div className="lightbox-dialog" onClick={(event) => event.stopPropagation()}>
-            <button
-              type="button"
-              className="icon-btn modal-close"
-              aria-label="关闭大图"
-              onClick={() => setZoomed(null)}
-            >
-              <Icon name="close" size={18} />
-            </button>
-            <div className="lightbox-photo">
-              <Image src={zoomed.src} alt={zoomed.caption} width={720} height={540} sizes="90vw" />
-            </div>
-            <p className="lightbox-caption">{zoomed.caption}</p>
-          </div>
-        </div>
+        <ImageLightbox
+          src={zoomed.src}
+          alt={zoomed.caption}
+          caption={zoomed.caption}
+          onClose={() => setZoomed(null)}
+        />
       )}
     </div>
   );

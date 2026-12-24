@@ -1,10 +1,11 @@
 import { cards, cardGroups } from "@/data/cards";
 import { orderedSkills, recipeCategoriesById, recipes, stagesById } from "@/data";
+import { pantryEntries } from "@/data/pantry-guide";
 import { safetyTopics } from "@/data/safety";
 
 export type SearchItem = {
   id: string;
-  kind: "recipe" | "skill" | "card" | "safety";
+  kind: "recipe" | "skill" | "card" | "pantry" | "safety";
   title: string;
   subtitle: string;
   href: string;
@@ -46,6 +47,15 @@ export function getGlobalSearchItems(): SearchItem[] {
     keywords: `${card.title} ${card.content} ${card.action} ${cardGroups[card.type].title}`.toLowerCase(),
   }));
 
+  const pantryItems: SearchItem[] = pantryEntries.map((entry) => ({
+    id: `pantry-${entry.id}`,
+    kind: "pantry",
+    title: entry.title,
+    subtitle: `厨房图鉴 · ${entry.subtitle}`,
+    href: `/pantry#${entry.id}`,
+    keywords: `${entry.title} ${entry.subtitle} ${entry.summary} ${entry.bestFor} ${entry.keyTip}`.toLowerCase(),
+  }));
+
   const safetyItems: SearchItem[] = safetyTopics.map((topic) => ({
     id: `safety-${topic.id}`,
     kind: "safety",
@@ -55,5 +65,5 @@ export function getGlobalSearchItems(): SearchItem[] {
     keywords: `${topic.title} ${topic.detail}`.toLowerCase(),
   }));
 
-  return [...recipeItems, ...skillItems, ...cardItems, ...safetyItems];
+  return [...recipeItems, ...skillItems, ...cardItems, ...pantryItems, ...safetyItems];
 }

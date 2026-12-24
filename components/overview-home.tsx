@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GoalRing } from "@/components/goal-ring";
 import { Icon, type IconName } from "@/components/icon";
 import { tutorialIllustration } from "@/data/tutorials";
@@ -86,18 +86,28 @@ export function OverviewHome({
   allRecipeIds,
   chineseCount,
   westernCount,
+  japaneseCount,
 }: {
   stages: OverviewStage[];
   featuredRecipes: FeaturedRecipe[];
   allRecipeIds: readonly string[];
   chineseCount: number;
   westernCount: number;
+  japaneseCount: number;
 }) {
   const {
     state: { progress, reviews, shopping },
   } = useKitchen();
 
-  const [tipIndex, setTipIndex] = useState(() => new Date().getDate() % kitchenTips.length);
+  const [tipIndex, setTipIndex] = useState(0);
+  const [greeting, setGreeting] = useState("你好");
+
+  useEffect(() => {
+    const now = new Date();
+    setTipIndex(now.getDate() % kitchenTips.length);
+    const hour = now.getHours();
+    setGreeting(hour < 11 ? "早上好" : hour < 14 ? "中午好" : hour < 18 ? "下午好" : "晚上好");
+  }, []);
 
   const allSkills = useMemo(() => stages.flatMap((stage) => stage.skills.map((skill) => ({ ...skill, stage }))), [stages]);
   const completedSkills = useMemo(() => new Set(progress.completedSkillIds), [progress.completedSkillIds]);
@@ -115,14 +125,6 @@ export function OverviewHome({
 
   const activeStage = nextSkill?.stage ?? stages[stages.length - 1];
   const recommendedRecipe = featuredRecipes.find((r) => !completedRecipes.has(r.id)) ?? featuredRecipes[0];
-
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 11) return "早上好";
-    if (hour < 14) return "中午好";
-    if (hour < 18) return "下午好";
-    return "晚上好";
-  }, []);
 
   const tip = kitchenTips[tipIndex % kitchenTips.length];
 
@@ -313,7 +315,7 @@ export function OverviewHome({
           <span className="eyebrow">THE FLAVORS OF HOME</span>
           <h2>你最想学会的家常菜，在这里。</h2>
           <p>
-            {chineseCount} 道中国家常菜与 {westernCount} 道西餐日常料理，从白灼菜心、番茄炒蛋到麻婆豆腐和宫保鸡丁，配有清晰分步图解、克重换算与火候信号。
+            {chineseCount} 道中国家常菜、{westernCount} 道西餐日常与 {japaneseCount} 道日餐料理，从白灼菜心、番茄炒蛋到照烧鸡腿和麻婆豆腐，配有清晰分步图解、克重换算与火候信号。
           </p>
         </div>
         <Link className="button dark" href="/recipes">
@@ -552,8 +554,8 @@ export function OverviewHome({
               <span>连续打卡</span>
             </div>
           </div>
-          <Link className="text-button" href="/reviews">
-            看看我的复盘与足迹
+          <Link className="text-button" href="/profile">
+            看看我的厨房档案与收藏
             <Icon name="arrow" size={14} />
           </Link>
         </section>

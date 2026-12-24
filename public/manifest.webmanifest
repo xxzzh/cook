@@ -1,0 +1,19 @@
+{
+  "name": "灶台进化 · 让下厨，成为日常",
+  "short_name": "灶台进化",
+  "description": "面向厨房小白的系统炒菜路线：中餐、西餐、日餐 47 道家常菜、灶台专注模式与厨房工具箱。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

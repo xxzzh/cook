@@ -33,11 +33,11 @@ const densityRules: DensityRule[] = [
   { match: /白糖|细砂糖|糖/, unit: "g", perTsp: 4 },
   { match: /淀粉/, unit: "g", perTsp: 3 },
   { match: /面粉/, unit: "g", perTsp: 2.7 },
-  { match: /豆瓣酱/, unit: "g", perTsp: 6 },
-  { match: /姜末|蒜末/, unit: "g", perTsp: 4 },
+  { match: /豆瓣酱|味噌/, unit: "g", perTsp: 6 },
+  { match: /姜末|姜泥|蒜末/, unit: "g", perTsp: 4 },
   { match: /芝麻/, unit: "g", perTsp: 3 },
   { match: /迷迭香|百里香|花椒粉|胡椒粉|肉桂粉/, unit: "g", perTsp: 2 },
-  { match: /油|生抽|老抽|酱油|醋|柠檬汁|水|蜂蜜|料酒|汤汁|淋汁/, unit: "mL", perTsp: 5 },
+  { match: /油|生抽|老抽|酱油|醋|柠檬汁|味淋|料酒|水|蜂蜜|汤汁|淋汁/, unit: "mL", perTsp: 5 },
 ];
 
 function convertSpoon(tspCount: number, contextHint: string): string {

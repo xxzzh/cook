@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { tutorialIllustration } from "@/data/tutorials";
+import { evaluateFridgeMatch, fridgePresets } from "@/lib/fridge";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient, RecipeCategoryId } from "@/lib/types";
 
@@ -29,18 +30,6 @@ export type ChooserChallenge = {
   dishes: { role: string; recipeId: string }[];
 };
 
-type CravingKey = "all" | "egg" | "tofu" | "meat" | "veg" | "staple" | "soup";
-
-const cravingOptions: { id: CravingKey; label: string; keywords: string[] }[] = [
-  { id: "all", label: "不限食材", keywords: [] },
-  { id: "egg", label: "鸡蛋", keywords: ["蛋"] },
-  { id: "tofu", label: "豆腐 / 豆制品", keywords: ["豆腐", "豆干"] },
-  { id: "meat", label: "鸡肉 / 猪肉 / 鱼", keywords: ["鸡", "肉", "鱼", "虾", "排", "鳕"] },
-  { id: "veg", label: "清脆时蔬", keywords: ["菜", "菠菜", "西兰花", "黄瓜", "茄子", "椒", "菇", "豆芽", "白菜", "冬瓜"] },
-  { id: "staple", label: "土豆 / 意面 / 主食", keywords: ["土豆", "面", "燕麦", "米", "粥", "吐司"] },
-  { id: "soup", label: "热汤", keywords: ["汤", "羹"] },
-];
-
 export function DishChooser({
   recipes,
   challenges,
@@ -58,29 +47,47 @@ export function DishChooser({
   const [timeLimit, setTimeLimit] = useState<number>(0);
   const [cuisine, setCuisine] = useState<"all" | RecipeCategoryId>("all");
   const [difficulty, setDifficulty] = useState<"all" | "入门" | "基础" | "进阶">("all");
-  const [craving, setCraving] = useState<CravingKey>("all");
+  const [fridgeSelected, setFridgeSelected] = useState<string[]>([]);
   const [onlyUnfinished, setOnlyUnfinished] = useState(false);
   const [mealIndex, setMealIndex] = useState(0);
   const [mealStatus, setMealStatus] = useState("");
+  const [missingNotice, setMissingNotice] = useState<Record<string, string>>({});
 
   const recipeMap = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const completedSet = useMemo(() => new Set(progress.completedRecipeIds), [progress.completedRecipeIds]);
   const favoriteSet = useMemo(() => new Set(progress.favoriteRecipeIds), [progress.favoriteRecipeIds]);
 
-  const matches = useMemo(() => {
-    const cravingMeta = cravingOptions.find((c) => c.id === craving);
-    return recipes.filter((recipe) => {
+  function toggleFridgeItem(id: string) {
+    setFridgeSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  }
+
+  const matchedRecipes = useMemo(() => {
+    const base = recipes.filter((recipe) => {
       if (timeLimit > 0 && recipe.timeMinutes > timeLimit) return false;
       if (cuisine !== "all" && recipe.categoryId !== cuisine) return false;
       if (difficulty !== "all" && recipe.difficulty !== difficulty) return false;
       if (onlyUnfinished && completedSet.has(recipe.id)) return false;
-      if (cravingMeta && cravingMeta.keywords.length > 0) {
-        const haystack = `${recipe.title} ${recipe.ingredients.map((i) => i.name).join(" ")}`;
-        if (!cravingMeta.keywords.some((kw) => haystack.includes(kw))) return false;
-      }
       return true;
     });
-  }, [recipes, timeLimit, cuisine, difficulty, craving, onlyUnfinished, completedSet]);
+
+    if (fridgeSelected.length === 0) {
+      return base.map((recipe) => ({ recipe, match: null }));
+    }
+
+    return base
+      .map((recipe) => ({
+        recipe,
+        match: evaluateFridgeMatch(recipe.ingredients, fridgeSelected),
+      }))
+      .filter((entry) => entry.match.matchedCore.length > 0)
+      .sort((a, b) => {
+        if (b.match.ratio !== a.match.ratio) return b.match.ratio - a.match.ratio;
+        if (a.match.missingCore.length !== b.match.missingCore.length) {
+          return a.match.missingCore.length - b.match.missingCore.length;
+        }
+        return a.recipe.timeMinutes - b.recipe.timeMinutes;
+      });
+  }, [recipes, timeLimit, cuisine, difficulty, fridgeSelected, onlyUnfinished, completedSet]);
 
   const currentMeal = challenges[mealIndex % challenges.length];
   const mealDishes = currentMeal.dishes
@@ -96,100 +103,126 @@ export function DishChooser({
     setMealStatus(totalAdded > 0 ? `已将本桌 ${totalAdded} 项食材加入购物清单。` : "本桌食材均已在购物清单中。");
   }
 
+  function addMissingToShopping(recipeId: string, missing: readonly Ingredient[]) {
+    const added = addIngredients(recipeId, missing);
+    if (added !== null) {
+      setMissingNotice((prev) => ({
+        ...prev,
+        [recipeId]: added > 0 ? `已加 ${added} 项缺料` : "缺料已在清单中",
+      }));
+    }
+  }
+
   return (
     <div className="chooser-page">
       <section className="chooser-hero">
-        <span className="eyebrow">TONIGHT&apos;S MENU · 30 SECONDS</span>
+        <span className="eyebrow">FRIDGE MATCHER &amp; TONIGHT&apos;S MENU</span>
         <h1>
-          先看手边有什么，再决定今晚炒哪道菜<span className="heading-dot">。</span>
+          冰箱里有什么，今晚就做什么<span className="heading-dot">。</span>
         </h1>
         <p>
-          按可支配时间、菜系、难度和手边食材即时筛选 {recipes.length} 道练习菜谱；或者直接一键生成「一荤一素一汤」菜单并导入购物清单。
+          多选你手边现有的食材，自动按匹配度排出「可直接开炒」与「只差 1 样」的菜谱，支持一键把缺的那样配料加入购物清单。
         </p>
         <div className="chooser-stats">
           <span>
-            <Icon name="utensils" size={15} /> {recipes.length} 道完整菜谱
+            <Icon name="utensils" size={15} /> {recipes.length} 道中/西/日菜谱
           </span>
           <span>
-            <Icon name="clock" size={15} /> 最快 9 分钟上桌
+            <Icon name="sparkles" size={15} /> 支持冰箱多选反查
           </span>
           <span>
-            <Icon name="bag" size={15} /> 支持一键生成采购清单
+            <Icon name="bag" size={15} /> 缺料一键导入清单
           </span>
         </div>
       </section>
 
-      <section className="panel chooser-filters" aria-label="选菜筛选条件">
+      <section className="panel chooser-filters" aria-label="选菜与冰箱反查条件">
         <div className="chooser-filter-group">
-          <span className="chooser-filter-label">预计耗时</span>
-          <div className="pill-options">
-            {[
-              { value: 0, label: "不限时间" },
-              { value: 12, label: "12 分钟极速" },
-              { value: 18, label: "18 分钟内" },
-              { value: 25, label: "25 分钟内" },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                className={timeLimit === opt.value ? "active" : ""}
-                onClick={() => setTimeLimit(opt.value)}
-              >
-                {opt.label}
+          <div className="fridge-head-row">
+            <span className="chooser-filter-label">
+              冰箱 / 手边现有食材（可多选，油盐酱醋默认常备）
+            </span>
+            {fridgeSelected.length > 0 && (
+              <button type="button" className="subtle-button" onClick={() => setFridgeSelected([])}>
+                清空已选 ({fridgeSelected.length})
               </button>
-            ))}
+            )}
+          </div>
+          <div className="pill-options fridge-options">
+            {fridgePresets.map((item) => {
+              const selected = fridgeSelected.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={selected ? "active" : ""}
+                  onClick={() => toggleFridgeItem(item.id)}
+                >
+                  {selected && <Icon name="check" size={13} />}
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="chooser-filter-group">
-          <span className="chooser-filter-label">菜系风味</span>
-          <div className="pill-options">
-            {[
-              { value: "all" as const, label: "中餐与西餐" },
-              { value: "chinese" as const, label: "中国家常菜" },
-              { value: "western" as const, label: "西餐日常料理" },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                className={cuisine === opt.value ? "active" : ""}
-                onClick={() => setCuisine(opt.value)}
-              >
-                {opt.label}
-              </button>
-            ))}
+        <div className="chooser-subfilters">
+          <div className="chooser-filter-group">
+            <span className="chooser-filter-label">预计耗时</span>
+            <div className="pill-options">
+              {[
+                { value: 0, label: "不限" },
+                { value: 12, label: "≤12 分钟" },
+                { value: 18, label: "≤18 分钟" },
+                { value: 25, label: "≤25 分钟" },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={timeLimit === opt.value ? "active" : ""}
+                  onClick={() => setTimeLimit(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div className="chooser-filter-group">
-          <span className="chooser-filter-label">练习难度</span>
-          <div className="pill-options">
-            {(["all", "入门", "基础", "进阶"] as const).map((level) => (
-              <button
-                key={level}
-                type="button"
-                className={difficulty === level ? "active" : ""}
-                onClick={() => setDifficulty(level)}
-              >
-                {level === "all" ? "全部难度" : level}
-              </button>
-            ))}
+          <div className="chooser-filter-group">
+            <span className="chooser-filter-label">菜系风味</span>
+            <div className="pill-options">
+              {[
+                { value: "all" as const, label: "全部菜系" },
+                { value: "chinese" as const, label: "中国家常菜" },
+                { value: "western" as const, label: "西餐日常" },
+                { value: "japanese" as const, label: "日餐日常" },
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={cuisine === opt.value ? "active" : ""}
+                  onClick={() => setCuisine(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
 
-        <div className="chooser-filter-group">
-          <span className="chooser-filter-label">想吃 / 手边食材</span>
-          <div className="pill-options">
-            {cravingOptions.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={craving === opt.id ? "active" : ""}
-                onClick={() => setCraving(opt.id)}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div className="chooser-filter-group">
+            <span className="chooser-filter-label">练习难度</span>
+            <div className="pill-options">
+              {(["all", "入门", "基础", "进阶"] as const).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  className={difficulty === level ? "active" : ""}
+                  onClick={() => setDifficulty(level)}
+                >
+                  {level === "all" ? "全部" : level}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -203,55 +236,83 @@ export function DishChooser({
             <span>只看还没做过的新菜</span>
           </label>
           <span className="chooser-match-count">
-            为你匹配到 <strong>{matches.length}</strong> 道菜谱
+            为你匹配到 <strong>{matchedRecipes.length}</strong> 道菜谱
+            {fridgeSelected.length > 0 && "（已按现有食材匹配度排序）"}
           </span>
         </div>
       </section>
 
-      {matches.length > 0 ? (
+      {matchedRecipes.length > 0 ? (
         <ul className="recipe-catalog-grid">
-          {matches.map((recipe) => {
+          {matchedRecipes.map(({ recipe, match }) => {
             const isDone = completedSet.has(recipe.id);
             const isFav = favoriteSet.has(recipe.id);
+            const readyToCook = match !== null && match.missingCore.length === 0;
+            const missingNames = match ? match.missingCore.map((i) => i.name).join("、") : "";
             return (
               <li key={recipe.id} className="catalog-card-wrap">
-                <Link className="catalog-card" href={`/recipes/${recipe.id}`}>
-                  <span className="catalog-card-photo">
-                    <Image
-                      src={tutorialIllustration(recipe.illustration)}
-                      alt={recipe.title}
-                      fill
-                      sizes="(max-width: 700px) 50vw, 310px"
-                    />
-                    <span className="cover-badge">{recipe.categoryTitle}</span>
-                    {isDone && (
-                      <span className="done-badge">
-                        <Icon name="check" size={12} /> 已掌握
+                <div className="catalog-card">
+                  <Link href={`/recipes/${recipe.id}`} className="catalog-card-main-link">
+                    <span className="catalog-card-photo">
+                      <Image
+                        src={tutorialIllustration(recipe.illustration)}
+                        alt={recipe.title}
+                        fill
+                        sizes="(max-width: 700px) 50vw, 310px"
+                      />
+                      <span className="cover-badge">{recipe.categoryTitle}</span>
+                      {isDone && (
+                        <span className="done-badge">
+                          <Icon name="check" size={12} /> 已掌握
+                        </span>
+                      )}
+                    </span>
+                    <span className="catalog-card-copy">
+                      <strong>{recipe.title}</strong>
+                      {match && (
+                        <span className={`fridge-match-tag${readyToCook ? " ready" : ""}`}>
+                          <Icon name={readyToCook ? "circleCheck" : "sparkles"} size={13} />
+                          {readyToCook
+                            ? "主料齐备 · 可直接开炒"
+                            : `还差 ${match.missingCore.length} 样：${missingNames}`}
+                        </span>
+                      )}
+                      <span className="catalog-skill">
+                        <Icon name="target" size={13} />
+                        {recipe.skillTitle}
                       </span>
-                    )}
-                  </span>
-                  <span className="catalog-card-copy">
-                    <strong>{recipe.title}</strong>
-                    <span className="catalog-skill">
-                      <Icon name="target" size={13} />
-                      {recipe.skillTitle}
-                    </span>
-                    <span className="catalog-ingredients">
-                      {recipe.ingredients
-                        .slice(0, 4)
-                        .map((i) => i.name)
-                        .join(" · ")}
-                    </span>
-                    <span className="catalog-card-meta">
-                      <span>
-                        <Icon name="clock" size={13} />
-                        {recipe.timeMinutes} 分钟
+                      <span className="catalog-ingredients">
+                        {recipe.ingredients
+                          .slice(0, 4)
+                          .map((i) => i.name)
+                          .join(" · ")}
                       </span>
-                      <span>{recipe.difficulty}</span>
-                      <span>{recipe.servings} 人份</span>
+                      <span className="catalog-card-meta">
+                        <span>
+                          <Icon name="clock" size={13} />
+                          {recipe.timeMinutes} 分钟
+                        </span>
+                        <span>{recipe.difficulty}</span>
+                        <span>{recipe.servings} 人份</span>
+                      </span>
                     </span>
-                  </span>
-                </Link>
+                  </Link>
+
+                  {match && match.missingCore.length > 0 && (
+                    <div className="fridge-missing-action">
+                      <button
+                        type="button"
+                        className="missing-add-btn"
+                        disabled={!ready}
+                        onClick={() => addMissingToShopping(recipe.id, match.missingCore)}
+                      >
+                        <Icon name="plus" size={13} />
+                        {missingNotice[recipe.id] ?? `把缺的 ${match.missingCore.length} 样加进清单`}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   className={`fav-float-btn${isFav ? " active" : ""}`}
@@ -268,8 +329,8 @@ export function DishChooser({
       ) : (
         <div className="panel chooser-empty">
           <Icon name="compass" size={28} />
-          <h3>当前组合太挑剔，没有刚好匹配的菜</h3>
-          <p>放宽耗时或换一个食材分类，就能看到更多顺手的家常菜。</p>
+          <h3>当前条件组合没有匹配的菜</h3>
+          <p>减少部分食材限制或放宽耗时，就能看到更多顺手的家常菜。</p>
           <button
             type="button"
             className="button outline"
@@ -277,7 +338,7 @@ export function DishChooser({
               setTimeLimit(0);
               setCuisine("all");
               setDifficulty("all");
-              setCraving("all");
+              setFridgeSelected([]);
               setOnlyUnfinished(false);
             }}
           >
@@ -290,7 +351,7 @@ export function DishChooser({
         <div className="meal-planner-head">
           <div>
             <span className="eyebrow">ONE-CLICK TABLE PLANNER</span>
-            <h2 id="meal-planner-title">想一次做一桌？试试「一荤一素一汤」搭配</h2>
+            <h2 id="meal-planner-title">想一次做一桌？试试「一桌三菜」经典搭配</h2>
             <p>
               当前搭配：<strong>{currentMeal.title}</strong> — {currentMeal.summary}
             </p>
@@ -313,24 +374,27 @@ export function DishChooser({
         </div>
 
         <ul className="challenge-dishes">
-          {mealDishes.map(({ role, recipe }) => (
-            <li key={role}>
-              <Link href={`/recipes/${recipe.id}`}>
-                <Image
-                  className="challenge-dish-photo"
-                  width={320}
-                  height={180}
-                  src={tutorialIllustration(recipe.illustration)}
-                  alt={recipe.title}
-                />
-                <span className="stage-number">{role}</span>
-                <strong>{recipe.title}</strong>
-                <small>
-                  {recipe.timeMinutes} 分钟 · {recipe.difficulty}
-                </small>
-              </Link>
-            </li>
-          ))}
+          {mealDishes.map(({ role, recipe }) => {
+            const displayRole = recipe.id === "fried-egg" && role === "荤菜" ? "主菜（蛋类）" : role;
+            return (
+              <li key={role}>
+                <Link href={`/recipes/${recipe.id}`}>
+                  <Image
+                    className="challenge-dish-photo"
+                    width={320}
+                    height={180}
+                    src={tutorialIllustration(recipe.illustration)}
+                    alt={recipe.title}
+                  />
+                  <span className="stage-number">{displayRole}</span>
+                  <strong>{recipe.title}</strong>
+                  <small>
+                    {recipe.timeMinutes} 分钟 · {recipe.difficulty}
+                  </small>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         <div className="meal-planner-foot">

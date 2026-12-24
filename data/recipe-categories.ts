@@ -17,8 +17,9 @@ export const recipeCategories: readonly RecipeCategory[] = [
   },
   {
     id: "japanese",
-    title: "日餐（筹备中）",
-    description: "规划玉子烧、味噌豆腐汤、照烧鸡腿饭等经典家常日料，将在后续更新中开放。",
+    title: "日餐日常",
+    description: "从玉子烧、味噌豆腐汤到照烧煎鸡腿、亲子丼、姜烧猪肉与土豆炖牛肉，温暖清爽又下饭。",
     theme: "amber",
+    coverRecipeId: "teriyaki-chicken",
   },
 ];

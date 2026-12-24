@@ -5,7 +5,7 @@ import type { Ingredient, Progress, Review, ShoppingItem } from "@/lib/types";
 
 const storageKey = "zaotai-evolution.v1";
 
-type KitchenState = {
+export type KitchenState = {
   progress: Progress;
   reviews: Review[];
   shopping: ShoppingItem[];
@@ -60,6 +60,26 @@ export function countRecentDays(dates: readonly string[], windowDays = 7): numbe
   return count;
 }
 
+function sanitizeState(saved: Partial<KitchenState> | null | undefined): KitchenState {
+  const progress = saved?.progress;
+  const weeklyGoal =
+    typeof progress?.weeklyGoal === "number" && progress.weeklyGoal >= 1 && progress.weeklyGoal <= 14
+      ? Math.round(progress.weeklyGoal)
+      : 3;
+  return {
+    progress: {
+      completedSkillIds: stringIds(progress?.completedSkillIds),
+      completedRecipeIds: stringIds(progress?.completedRecipeIds),
+      favoriteRecipeIds: stringIds(progress?.favoriteRecipeIds),
+      activityDates: stringIds(progress?.activityDates),
+      weeklyGoal,
+      updatedAt: typeof progress?.updatedAt === "string" ? progress.updatedAt : null,
+    },
+    reviews: Array.isArray(saved?.reviews) ? saved.reviews.filter(isReview) : [],
+    shopping: Array.isArray(saved?.shopping) ? saved.shopping.filter(isShoppingItem) : [],
+  };
+}
+
 function readState(): KitchenState {
   try {
     const raw = window.localStorage.getItem(storageKey);
@@ -70,22 +90,7 @@ function readState(): KitchenState {
       return initialState;
     }
     const saved = JSON.parse(raw) as Partial<KitchenState> | null;
-    const progress = saved?.progress;
-    const weeklyGoal = typeof progress?.weeklyGoal === "number" && progress.weeklyGoal >= 1 && progress.weeklyGoal <= 14
-      ? Math.round(progress.weeklyGoal)
-      : 3;
-    const state: KitchenState = {
-      progress: {
-        completedSkillIds: stringIds(progress?.completedSkillIds),
-        completedRecipeIds: stringIds(progress?.completedRecipeIds),
-        favoriteRecipeIds: stringIds(progress?.favoriteRecipeIds),
-        activityDates: stringIds(progress?.activityDates),
-        weeklyGoal,
-        updatedAt: typeof progress?.updatedAt === "string" ? progress.updatedAt : null,
-      },
-      reviews: Array.isArray(saved?.reviews) ? saved.reviews.filter(isReview) : [],
-      shopping: Array.isArray(saved?.shopping) ? saved.shopping.filter(isShoppingItem) : [],
-    };
+    const state = sanitizeState(saved);
     snapshot = { state, ready: true, error: "" };
     return state;
   } catch {
@@ -108,15 +113,22 @@ function withTodayActivity(dates: readonly string[]): string[] {
 function isReview(value: unknown): value is Review {
   if (!value || typeof value !== "object") return false;
   const review = value as Record<string, unknown>;
-  return ["id", "date", "recipeId", "whatWentWell", "problem", "nextAction"].every((key) => typeof review[key] === "string")
-    && Number.isFinite(Date.parse(review.date as string));
+  return (
+    ["id", "date", "recipeId", "whatWentWell", "problem", "nextAction"].every((key) => typeof review[key] === "string") &&
+    Number.isFinite(Date.parse(review.date as string))
+  );
 }
 
 function isShoppingItem(value: unknown): value is ShoppingItem {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
-  return typeof item.id === "string" && typeof item.name === "string" && typeof item.amount === "string" && typeof item.checked === "boolean"
-    && (item.sourceRecipeId === undefined || typeof item.sourceRecipeId === "string");
+  return (
+    typeof item.id === "string" &&
+    typeof item.name === "string" &&
+    typeof item.amount === "string" &&
+    typeof item.checked === "boolean" &&
+    (item.sourceRecipeId === undefined || typeof item.sourceRecipeId === "string")
+  );
 }
 
 function notify() {
@@ -204,6 +216,45 @@ const actions = {
       },
     }));
   },
+  exportBackup(): string {
+    const current = readState();
+    return JSON.stringify(
+      {
+        app: "zaotai-evolution",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: current,
+      },
+      null,
+      2,
+    );
+  },
+  importBackup(rawJson: string): { ok: boolean; message: string } {
+    try {
+      const parsed = JSON.parse(rawJson) as Record<string, unknown>;
+      const payload =
+        parsed && typeof parsed === "object" && "data" in parsed
+          ? (parsed.data as Partial<KitchenState>)
+          : (parsed as Partial<KitchenState>);
+      if (!payload || typeof payload !== "object" || !payload.progress) {
+        return { ok: false, message: "备份文件格式不正确，请选择从灶台进化导出的 JSON 文件。" };
+      }
+      const nextState = sanitizeState(payload);
+      const saved = update(() => ({
+        ...nextState,
+        progress: { ...nextState.progress, updatedAt: new Date().toISOString() },
+      }));
+      if (!saved) {
+        return { ok: false, message: "写入浏览器本地存储失败，请检查存储权限。" };
+      }
+      return {
+        ok: true,
+        message: `已恢复 ${nextState.progress.completedSkillIds.length} 个关卡、${nextState.progress.completedRecipeIds.length} 道菜谱、${nextState.reviews.length} 篇复盘与 ${nextState.shopping.length} 项清单。`,
+      };
+    } catch {
+      return { ok: false, message: "无法解析 JSON 文件，请确认文件内容完整。" };
+    }
+  },
   saveReview(draft: Omit<Review, "id" | "date">) {
     return update((state) => ({
       ...state,
@@ -245,7 +296,10 @@ const actions = {
     }));
   },
   toggleItem(id: string) {
-    return update((state) => ({ ...state, shopping: state.shopping.map((item) => item.id === id ? { ...item, checked: !item.checked } : item) }));
+    return update((state) => ({
+      ...state,
+      shopping: state.shopping.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)),
+    }));
   },
   removeItem(id: string) {
     return update((state) => ({ ...state, shopping: state.shopping.filter((item) => item.id !== id) }));
@@ -263,10 +317,16 @@ const KitchenContext = createContext({ ...serverSnapshot, ...actions });
 
 export function KitchenProvider({ children }: { children: ReactNode }) {
   const current = useSyncExternalStore(subscribe, () => snapshot, () => serverSnapshot);
-  return <KitchenContext.Provider value={{ ...current, ...actions }}>
-    {current.error && <div className="storage-error" role="alert">{current.error}</div>}
-    {children}
-  </KitchenContext.Provider>;
+  return (
+    <KitchenContext.Provider value={{ ...current, ...actions }}>
+      {current.error && (
+        <div className="storage-error" role="alert">
+          {current.error}
+        </div>
+      )}
+      {children}
+    </KitchenContext.Provider>
+  );
 }
 
 export function useKitchen() {

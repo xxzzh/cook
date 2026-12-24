@@ -31,9 +31,11 @@ const navItems: NavItem[] = [
   },
   { href: "/choose", label: "今晚做什么", icon: "compass", match: (p) => p === "/choose" },
   { href: "/tools", label: "厨房工具箱", icon: "sliders", match: (p) => p === "/tools" },
+  { href: "/pantry", label: "厨房图鉴", icon: "book", match: (p) => p === "/pantry" },
   { href: "/cards", label: "速查卡", icon: "cards", match: (p) => p === "/cards" },
   { href: "/reviews", label: "复盘记录", icon: "journal", match: (p) => p === "/reviews" },
   { href: "/shopping", label: "购物清单", icon: "bag", match: (p) => p === "/shopping" },
+  { href: "/profile", label: "厨房档案", icon: "chart", match: (p) => p === "/profile" },
   { href: "/safety", label: "厨房安全", icon: "shield", match: (p) => p === "/safety" },
 ];
 
@@ -48,7 +50,7 @@ const mobileNavItems: NavItem[] = [
 const quickTracks: { href: string; label: string; dot: string }[] = [
   { href: "/recipes/category/chinese", label: "中国家常菜", dot: "terracotta" },
   { href: "/recipes/category/western", label: "西餐日常料理", dot: "sage" },
-  { href: "/roadmap#survival", label: "L0 厨房生存入门", dot: "sand" },
+  { href: "/recipes/category/japanese", label: "日餐温暖家常", dot: "sand" },
   { href: "/roadmap#meal", label: "L4 一荤一素一汤", dot: "lavender" },
 ];
 
@@ -56,6 +58,7 @@ const kindLabels: Record<SearchItem["kind"], string> = {
   recipe: "菜谱",
   skill: "关卡",
   card: "速查",
+  pantry: "图鉴",
   safety: "安全",
 };
 
@@ -68,9 +71,11 @@ const pageTitleMap: { test: (p: string) => boolean; title: string }[] = [
   { test: (p) => p.startsWith("/recipes/"), title: "练习菜谱" },
   { test: (p) => p === "/choose", title: "今晚做什么" },
   { test: (p) => p === "/tools", title: "厨房工具箱" },
+  { test: (p) => p === "/pantry", title: "厨房基础图鉴" },
   { test: (p) => p === "/cards", title: "厨房速查卡" },
   { test: (p) => p === "/reviews", title: "复盘记录" },
   { test: (p) => p === "/shopping", title: "购物清单" },
+  { test: (p) => p === "/profile", title: "我的厨房档案" },
   { test: (p) => p === "/safety", title: "厨房安全指南" },
 ];
 
@@ -149,15 +154,16 @@ export function AppShell({
     };
   }, []);
 
-  const todayLabel = useMemo(
-    () =>
+  const [todayLabel, setTodayLabel] = useState("");
+  useEffect(() => {
+    setTodayLabel(
       new Intl.DateTimeFormat("zh-CN", {
         month: "long",
         day: "numeric",
         weekday: "long",
       }).format(new Date()),
-    [],
-  );
+    );
+  }, []);
 
   return (
     <div className="app-layout">

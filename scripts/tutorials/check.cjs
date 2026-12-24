@@ -35,6 +35,8 @@ function verifyWebp(filePath, label) {
 }
 
 verifyWebp(path.join(root, "public", "stir-fry.webp"), "首页主图 stir-fry.webp");
+referenced.add("wok-oil-photo");
+referenced.add("wok-oil-guide");
 
 for (const recipe of recipes) {
   referenced.add(getRecipeIllustration(recipe.id));

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CookModeTrigger } from "@/components/cook-mode";
 import { Icon } from "@/components/icon";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
 import { CompletionButton, FavoriteRecipeButton, RecipeShoppingButton } from "@/components/recipe-actions";
@@ -68,6 +69,14 @@ export default async function RecipePage({ params }: Props) {
               <span>核心看点：{keyStep.keyFocus}</span>
             </div>
           )}
+          <div className="recipe-hero-actions">
+            <CookModeTrigger
+              recipeId={recipe.id}
+              title={recipe.title}
+              ingredients={recipe.ingredients}
+              steps={guideSteps}
+            />
+          </div>
         </div>
         <div className="recipe-hero-photo">
           <Image src={coverSrc} alt={`${recipe.title}成品参考`} fill sizes="(max-width: 800px) 100vw, 360px" priority />

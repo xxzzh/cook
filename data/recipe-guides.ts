@@ -1,4 +1,5 @@
 import { recipes } from "./index";
+import { recipeGuidesJapanese } from "./recipe-guides-japanese";
 import { recipeGuidesPart1, type GuideStep, type StepVisual } from "./recipe-guides-part1";
 import { recipeGuidesPart2 } from "./recipe-guides-part2";
 
@@ -7,6 +8,7 @@ export type { GuideStep, StepVisual };
 const allGuides: Record<string, readonly GuideStep[]> = {
   ...recipeGuidesPart1,
   ...recipeGuidesPart2,
+  ...recipeGuidesJapanese,
 };
 
 for (const recipe of recipes) {
