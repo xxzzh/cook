@@ -62,6 +62,9 @@ export type Recipe = {
 export type Progress = {
   completedSkillIds: string[];
   completedRecipeIds: string[];
+  favoriteRecipeIds: string[];
+  activityDates: string[];
+  weeklyGoal: number;
   updatedAt: string | null;
 };
 

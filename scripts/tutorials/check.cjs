@@ -1,50 +1,72 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { lessons } = require("./lesson-scripts.cjs");
-const manifest = require("../../data/tutorial-videos.json");
+const ts = require("typescript");
 
-const root = path.resolve(__dirname, "../../public/tutorials");
-const illustrations = new Set();
-let videos = 0;
-
-assert.equal(Object.keys(manifest).length, lessons.length, "媒体清单与课程数量不一致");
-
-for (const lesson of lessons) {
-  const entry = manifest[lesson.id];
-  assert.ok(entry, `缺少教程 ${lesson.id}`);
-  assert.equal(entry.illustration, lesson.illustration, `封面配图未更新 ${lesson.id}`);
-  assert.equal(entry.chapters.length, lesson.scenes.length, `章节数不一致 ${lesson.id}`);
-  illustrations.add(entry.illustration);
-
-  entry.chapters.forEach((chapter, index) => {
-    const expected = lesson.scenes[index];
-    assert.equal(chapter.text, expected.text, `图解文字未更新 ${lesson.id} ${index + 1}`);
-    assert.equal(chapter.label, expected.label, `章节标题未更新 ${lesson.id} ${index + 1}`);
-    assert.equal(chapter.picture.illustration, expected.picture?.illustration ?? lesson.illustration, `步骤配图未更新 ${lesson.id} ${index + 1}`);
-    assert.ok(chapter.picture.alt.trim(), `步骤配图缺少描述 ${lesson.id} ${index + 1}`);
-    if (entry.durationSeconds !== null) {
-      assert.ok(Number.isFinite(chapter.startSeconds) && (index === 0 ? chapter.startSeconds === 0 : chapter.startSeconds > entry.chapters[index - 1].startSeconds), `章节时间无效 ${lesson.id}`);
-    }
-    illustrations.add(chapter.picture.illustration);
+require.extensions[".ts"] = (module, filename) => {
+  const source = fs.readFileSync(filename, "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   });
+  module._compile(outputText, filename);
+};
 
-  if (entry.durationSeconds === null) continue;
-  assert.ok(Number.isInteger(entry.durationSeconds) && entry.durationSeconds > entry.chapters.at(-1).startSeconds, `视频时长有误 ${lesson.id}`);
-  const mp4 = fs.readFileSync(path.join(root, "videos", `${lesson.id}.mp4`));
-  assert.equal(mp4.toString("ascii", 4, 8), "ftyp", `视频文件格式有误 ${lesson.id}`);
-  const vtt = fs.readFileSync(path.join(root, "videos", `${lesson.id}.vtt`), "utf8");
-  assert.ok(/^WEBVTT\r?\n/.test(vtt) && vtt.includes(" --> "), `字幕文件格式有误 ${lesson.id}`);
-  assert.ok(vtt.includes(`${lesson.title}。${lesson.scenes[0].text}`), `字幕开头与课程标题不一致 ${lesson.id}`);
-  for (const { text, signal } of lesson.scenes) {
-    assert.ok(vtt.includes(text) && (!signal || vtt.includes(signal)), `字幕与课程不一致 ${lesson.id}`);
+const root = path.resolve(__dirname, "../..");
+const illustrationsDir = path.join(root, "public", "tutorials", "illustrations");
+
+const { recipes, orderedSkills } = require(path.join(root, "data/index.ts"));
+const { getRecipeGuide } = require(path.join(root, "data/recipe-guides.ts"));
+const { skillVerifiedVisuals } = require(path.join(root, "data/skill-visuals.ts"));
+const { cards } = require(path.join(root, "data/cards.ts"));
+const { safetyTopics } = require(path.join(root, "data/safety.ts"));
+const {
+  getRecipeIllustration,
+  getSkillIllustration,
+  getCardIllustration,
+  getSafetyIllustration,
+} = require(path.join(root, "data/tutorials.ts"));
+
+const referenced = new Set();
+
+function verifyWebp(filePath, label) {
+  assert.ok(fs.existsSync(filePath), `缺少配图文件：${label} (${filePath})`);
+  const buf = fs.readFileSync(filePath);
+  assert.equal(buf.toString("ascii", 8, 12), "WEBP", `配图文件不是有效 WEBP：${label}`);
+}
+
+verifyWebp(path.join(root, "public", "stir-fry.webp"), "首页主图 stir-fry.webp");
+
+for (const recipe of recipes) {
+  referenced.add(getRecipeIllustration(recipe.id));
+  const steps = getRecipeGuide(recipe.id);
+  assert.ok(steps.length >= 3, `菜谱 ${recipe.id} 步骤不完整`);
+  for (const step of steps) {
+    if (step.visual) {
+      referenced.add(step.visual.illustration);
+    }
   }
-  videos++;
 }
 
-for (const illustration of illustrations) {
-  const file = fs.readFileSync(path.join(root, "illustrations", `${illustration}.webp`));
-  assert.equal(file.toString("ascii", 8, 12), "WEBP", `配图文件格式有误 ${illustration}`);
+for (const skill of orderedSkills) {
+  referenced.add(getSkillIllustration(skill.id, skill.recipeIds[0]));
+  const visuals = skillVerifiedVisuals[skill.id] ?? {};
+  for (const item of Object.values(visuals)) {
+    referenced.add(item.illustration);
+  }
 }
 
-console.log(`已核对 ${lessons.length} 个教程、${videos} 段 MP4 与字幕、${illustrations.size} 张已引用的配图。`);
+for (const card of cards) {
+  referenced.add(getCardIllustration(card.id));
+}
+
+for (const topic of safetyTopics) {
+  referenced.add(getSafetyIllustration(topic.id));
+}
+
+for (const name of referenced) {
+  verifyWebp(path.join(illustrationsDir, `${name}.webp`), name);
+}
+
+console.log(
+  `已核对 ${recipes.length} 道菜谱分步指南、${orderedSkills.length} 个技能关卡、${cards.length} 张速查卡、${safetyTopics.length} 项安全指南与 ${referenced.size} 张高清 WebP 配图（全部校验通过）。`,
+);

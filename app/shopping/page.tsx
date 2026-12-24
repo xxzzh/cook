@@ -6,7 +6,16 @@ import { recipes } from "@/data";
 export const metadata: Metadata = { title: "购物清单" };
 
 export default function ShoppingPage() {
-  return <div className="container inner-page"><PageHeader icon="bag" title="购物清单" description="按菜谱备齐食材，买到一项就勾一项。" theme="sage" />
-    <ShoppingList titles={Object.fromEntries(recipes.map(({ id, title }) => [id, title]))} />
-  </div>;
+  return (
+    <div className="inner-page">
+      <PageHeader
+        icon="bag"
+        eyebrow="MARKET CHECKLIST"
+        title="购物清单"
+        description="按菜谱一键备齐食材，也可随时手动补充，买到一项就勾一项。"
+        theme="sage"
+      />
+      <ShoppingList titles={Object.fromEntries(recipes.map(({ id, title }) => [id, title]))} />
+    </div>
+  );
 }

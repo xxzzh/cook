@@ -11,12 +11,54 @@ type KitchenState = {
   shopping: ShoppingItem[];
 };
 
-const emptyProgress: Progress = { completedSkillIds: [], completedRecipeIds: [], updatedAt: null };
+const emptyProgress: Progress = {
+  completedSkillIds: [],
+  completedRecipeIds: [],
+  favoriteRecipeIds: [],
+  activityDates: [],
+  weeklyGoal: 3,
+  updatedAt: null,
+};
+
 const initialState: KitchenState = { progress: emptyProgress, reviews: [], shopping: [] };
 const serverSnapshot = { state: initialState, ready: false, error: "" };
 let snapshot = serverSnapshot;
 let cachedRaw: string | null | undefined;
 const subscribers = new Set<() => void>();
+
+export function localDateKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function computeStreak(dates: readonly string[]): number {
+  if (!dates.length) return 0;
+  const set = new Set(dates);
+  const cursor = new Date();
+  if (!set.has(localDateKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  let count = 0;
+  while (set.has(localDateKey(cursor))) {
+    count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
+
+export function countRecentDays(dates: readonly string[], windowDays = 7): number {
+  if (!dates.length) return 0;
+  const set = new Set(dates);
+  let count = 0;
+  const cursor = new Date();
+  for (let offset = 0; offset < windowDays; offset++) {
+    if (set.has(localDateKey(cursor))) count++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
 
 function readState(): KitchenState {
   try {
@@ -29,10 +71,16 @@ function readState(): KitchenState {
     }
     const saved = JSON.parse(raw) as Partial<KitchenState> | null;
     const progress = saved?.progress;
+    const weeklyGoal = typeof progress?.weeklyGoal === "number" && progress.weeklyGoal >= 1 && progress.weeklyGoal <= 14
+      ? Math.round(progress.weeklyGoal)
+      : 3;
     const state: KitchenState = {
       progress: {
         completedSkillIds: stringIds(progress?.completedSkillIds),
         completedRecipeIds: stringIds(progress?.completedRecipeIds),
+        favoriteRecipeIds: stringIds(progress?.favoriteRecipeIds),
+        activityDates: stringIds(progress?.activityDates),
+        weeklyGoal,
         updatedAt: typeof progress?.updatedAt === "string" ? progress.updatedAt : null,
       },
       reviews: Array.isArray(saved?.reviews) ? saved.reviews.filter(isReview) : [],
@@ -50,6 +98,11 @@ function readState(): KitchenState {
 
 function stringIds(value: unknown): string[] {
   return Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === "string"))] : [];
+}
+
+function withTodayActivity(dates: readonly string[]): string[] {
+  const today = localDateKey();
+  return dates.includes(today) ? [...dates] : [...dates, today].slice(-90);
 }
 
 function isReview(value: unknown): value is Review {
@@ -108,14 +161,59 @@ const actions = {
     const key = type === "skill" ? "completedSkillIds" : "completedRecipeIds";
     return update((state) => {
       const ids = state.progress[key];
-      return { ...state, progress: { ...state.progress, [key]: ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id], updatedAt: new Date().toISOString() } };
+      const adding = !ids.includes(id);
+      return {
+        ...state,
+        progress: {
+          ...state.progress,
+          [key]: adding ? [...ids, id] : ids.filter((item) => item !== id),
+          activityDates: adding ? withTodayActivity(state.progress.activityDates) : state.progress.activityDates,
+          updatedAt: new Date().toISOString(),
+        },
+      };
     });
   },
+  toggleFavorite(recipeId: string) {
+    return update((state) => {
+      const ids = state.progress.favoriteRecipeIds;
+      return {
+        ...state,
+        progress: {
+          ...state.progress,
+          favoriteRecipeIds: ids.includes(recipeId) ? ids.filter((item) => item !== recipeId) : [...ids, recipeId],
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    });
+  },
+  setWeeklyGoal(goal: number) {
+    const clamped = Math.min(14, Math.max(1, Math.round(goal)));
+    return update((state) => ({
+      ...state,
+      progress: { ...state.progress, weeklyGoal: clamped, updatedAt: new Date().toISOString() },
+    }));
+  },
   resetProgress() {
-    return update((state) => ({ ...state, progress: { ...emptyProgress, updatedAt: new Date().toISOString() } }));
+    return update((state) => ({
+      ...state,
+      progress: {
+        ...emptyProgress,
+        favoriteRecipeIds: state.progress.favoriteRecipeIds,
+        weeklyGoal: state.progress.weeklyGoal,
+        updatedAt: new Date().toISOString(),
+      },
+    }));
   },
   saveReview(draft: Omit<Review, "id" | "date">) {
-    return update((state) => ({ ...state, reviews: [{ ...draft, id: localId(), date: new Date().toISOString() }, ...state.reviews] }));
+    return update((state) => ({
+      ...state,
+      progress: {
+        ...state.progress,
+        activityDates: withTodayActivity(state.progress.activityDates),
+        updatedAt: new Date().toISOString(),
+      },
+      reviews: [{ ...draft, id: localId(), date: new Date().toISOString() }, ...state.reviews],
+    }));
   },
   deleteReview(id: string) {
     return update((state) => ({ ...state, reviews: state.reviews.filter((review) => review.id !== id) }));
@@ -133,6 +231,18 @@ const actions = {
       return { ...state, shopping: [...all.values()] };
     });
     return saved ? added : null;
+  },
+  addCustomItem(name: string, amount: string) {
+    const trimmedName = name.trim();
+    const trimmedAmount = amount.trim() || "适量";
+    if (!trimmedName) return false;
+    return update((state) => ({
+      ...state,
+      shopping: [
+        { id: `custom-${localId()}`, name: trimmedName, amount: trimmedAmount, checked: false },
+        ...state.shopping,
+      ],
+    }));
   },
   toggleItem(id: string) {
     return update((state) => ({ ...state, shopping: state.shopping.map((item) => item.id === id ? { ...item, checked: !item.checked } : item) }));

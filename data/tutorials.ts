@@ -1,29 +1,45 @@
-import manifest from "./tutorial-videos.json";
-
-export type TutorialKind = "skill" | "recipe" | "challenge" | "card" | "safety";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export type TutorialPicture = { illustration: string; alt: string };
 
-type TutorialChapter = { label: string; text: string; picture: TutorialPicture; startSeconds?: number };
+const skillCoverOverrides: Record<string, string> = {
+  stove: "safety-heat-protection",
+  separate: "safety-separate-food",
+  cleanup: "safety-storage",
+  knife: "safety-knife-care",
+};
 
-type TutorialEntry = { illustration: string; durationSeconds: number | null; chapters: readonly TutorialChapter[] };
+export const cardIllustrations: Record<string, string> = {
+  oil: "action-thin-oil",
+  "wok-aroma": "pepper-chicken",
+  color: "bok-choy",
+  sound: "stir-fried-zucchini",
+  savory: "soy-glazed-tofu",
+  "sweet-sour": "sweet-sour-tofu",
+  braise: "scallion-braised-tofu",
+  simple: "action-measure",
+  garlic: "action-aromatics",
+  vinegar: "lemon-broccoli",
+  protein: "poached-chicken",
+  "firm-tofu": "pan-fried-tofu",
+};
 
-export type Tutorial = TutorialEntry & { id: string };
-
-const tutorials: Readonly<Record<string, TutorialEntry | undefined>> = manifest;
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-
-export function getTutorial(kind: TutorialKind, lessonId: string): Tutorial {
-  const id = `${kind}-${lessonId}`;
-  const entry = tutorials[id];
-  if (!entry) throw new Error(`缺少视频教程 ${id}。请先生成对应的媒体。`);
-  return { id, ...entry };
-}
-
-export function tutorialIllustration(illustration: string) {
+export function tutorialIllustration(illustration: string): string {
   return `${basePath}/tutorials/illustrations/${illustration}.webp`;
 }
 
-export function tutorialFile(id: string, extension: "mp4" | "vtt") {
-  return `${basePath}/tutorials/videos/${id}.${extension}`;
+export function getRecipeIllustration(recipeId: string): string {
+  return recipeId;
+}
+
+export function getSkillIllustration(skillId: string, primaryRecipeId: string): string {
+  return skillCoverOverrides[skillId] ?? primaryRecipeId;
+}
+
+export function getCardIllustration(cardId: string): string {
+  return cardIllustrations[cardId] ?? "action-measure";
+}
+
+export function getSafetyIllustration(safetyId: string): string {
+  return `safety-${safetyId}`;
 }

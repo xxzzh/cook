@@ -9,8 +9,14 @@ import { skills } from "./skills";
 import { stages } from "./stages";
 import type { Challenge, Recipe, Skill, Stage } from "@/lib/types";
 
+// 柠檬汁焯西兰花使用柠檬汁与橄榄油调味，归入西餐日常更合理。
+const westernOverrideIds = new Set<string>(["lemon-broccoli"]);
+
 const recipes: readonly Recipe[] = [
-  ...[...traditionalRecipes, ...foundationRecipes, ...cookingRecipes, ...mealRecipes].map((recipe) => ({ ...recipe, categoryId: "chinese" as const })),
+  ...[...traditionalRecipes, ...foundationRecipes, ...cookingRecipes, ...mealRecipes].map((recipe) => ({
+    ...recipe,
+    categoryId: westernOverrideIds.has(recipe.id) ? ("western" as const) : ("chinese" as const),
+  })),
   ...westernRecipes.map((recipe) => ({ ...recipe, categoryId: "western" as const })),
 ];
 

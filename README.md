@@ -1,8 +1,8 @@
 # 灶台进化
 
-面向厨房小白的炒菜技能路线。从安全开火开始，每关集中练习一个动作，通过成功信号判断结果，最后独立完成一荤一素一汤并记录下次的改进。现有 **5 个阶段、21 个技能关卡、41 道菜、5 个毕业挑战、12 张速查卡**。菜谱分类包含 31 道中国传统家常菜和 10 道西餐，日餐预留给后续更新。
+面向厨房小白的炒菜技能路线。从安全开火开始，每关集中练习一个动作，通过观察信号判断结果，最后独立完成一桌三菜并记录下次的改进。现有 **5 个阶段、21 个技能关卡、41 道菜、5 个毕业挑战、12 张速查卡**。菜谱分类包含 30 道中国家常菜和 11 道西餐，日餐预留给后续更新。
 
-关卡、菜谱、挑战、速查卡和安全条目合计有 **85 段中文配音图解视频**，每段带可切换的简体中文字幕。菜谱步骤和技能练习旁有动作示意图，挑战、速查卡和安全条目可展开分步图解。配图、视频和字幕都随站点一起发布。
+全部菜谱均配有核验的高清成品图、分步图文要点、关键步骤高亮标注、步骤倒计时以及茶匙/汤匙对应的 `g / mL` 克重换算说明，零冗余视频包袱，加载轻快。
 
 ## 启动
 
@@ -29,17 +29,20 @@ npm run start
 
 ```text
 app/
-  page.tsx                   首页、现有进度和下一关推荐
-  skills/[id]/page.tsx        关卡详情
-  recipes/page.tsx           菜谱分类入口
+  page.tsx                   学习概览首页、今日目标、快捷工具与成长足迹
+  roadmap/page.tsx           5 阶段学习路线、筛选与进度追踪
+  skills/[id]/page.tsx       关卡详情与动作视频
+  recipes/page.tsx           菜谱分类入口（支持搜索、难度、耗时与收藏筛选）
   recipes/category/[id]/     按菜系浏览菜谱
-  recipes/[id]/page.tsx       菜谱详情、计时器入口
-  challenges/[id]/page.tsx    阶段毕业挑战与评分表
+  recipes/[id]/page.tsx      菜谱详情、收藏、食材导入与分步计时器
+  choose/page.tsx            30 秒选菜向导与「一荤一素一汤」整桌搭配
+  tools/page.tsx             厨房工具箱（多灶头计时、调味换算、份量缩放、安全温度）
+  challenges/[id]/page.tsx   阶段毕业挑战与评分表
   cards/                     火候、调味和替代食材速查
   reviews/                   写复盘、查历史、删除
-  shopping/                  带勾选状态的购物清单
+  shopping/                  带勾选与自定义添加的购物清单
   safety/                    厨房安全指南
-  globals.css                Tailwind 入口、主题及响应式布局
+  globals.css                Tailwind 入口、温润书卷风主题及响应式布局
 components/                  页面组件与客户端交互
 data/
   stages.ts                  阶段和关卡顺序
@@ -83,18 +86,13 @@ scripts/tutorials/            生成、更新与校验教程素材
 
 已有 `japanese` 分类。加入日餐时，在菜谱数据和媒体清单中登记，并为新菜谱赋予 `categoryId: "japanese"`。分类页会自动显示菜谱，封面和介绍在 `data/recipe-categories.ts` 更新。
 
-## 更新图解和视频
+## 校验图文与配图资源
 
-动作图与步骤的关联在 `data/action-illustrations.ts`。同一个图示可以解释同一种动作，菜谱成品图按菜谱 ID 放在 `public/tutorials/illustrations/`。修改课程文字或图示后，可在带离线普通话语音的 Windows 环境重渲染。以下命令只更新指定的一道菜，省略 `--only` 则生成全部教程。
+菜谱的详细分步指南与关键步骤配图维护在 `data/recipe-guides-part1.ts` 和 `data/recipe-guides-part2.ts`，技能关卡的核验配图维护在 `data/skill-visuals.ts`，所有高清成品图与动作图存放在 `public/tutorials/illustrations/`。修改菜谱步骤或配图后，运行以下命令即可自动核验全部配图与文件格式：
 
-```powershell
-python -m venv .venv-media
-.venv-media\Scripts\python -m pip install Pillow imageio-ffmpeg
-.venv-media\Scripts\python scripts/tutorials/render.py --only recipe-bok-choy
+```bash
 npm run check:media
 ```
-
-常规构建和部署直接使用已生成的媒体。只有分步图片的条目可以在媒体清单中填写 `durationSeconds: null`，页面会直接展开图解。
 
 ## 当前 MVP 范围
 
