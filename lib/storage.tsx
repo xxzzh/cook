@@ -499,3 +499,11 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
 export function useKitchen() {
   return useContext(KitchenContext);
 }
+
+export function useKitchenSelector<T>(selector: (state: KitchenState) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => selector(snapshot.state),
+    () => selector(serverSnapshot.state),
+  );
+}
