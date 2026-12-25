@@ -6039,9 +6039,175 @@ ol {
 }
 
 /* Weekly Meal Planner */
+.smart-planner-panel {
+  display: grid;
+  gap: 18px;
+  background: linear-gradient(180deg, #fbfbf7 0%, #f5f7f0 100%);
+  border-color: #dce4d3;
+}
+
+.smart-planner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.smart-planner-head h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 5px 0 6px;
+  color: var(--ink);
+}
+
+.smart-pool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid #d5e0cd;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.smart-pool-badge strong {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: var(--green-dark);
+}
+
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.series-pill-card {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  align-content: start;
+  transition: all 0.16s;
+}
+
+.series-pill-card:hover {
+  border-color: #a9bca0;
+  transform: translateY(-1px);
+}
+
+.series-pill-card.active {
+  border-color: var(--green);
+  background: #edf3ea;
+  box-shadow: 0 0 0 2px rgba(69, 99, 79, 0.14);
+}
+
+.series-pill-badge {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--green-dark);
+  background: var(--green-pale);
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.series-pill-card.active .series-pill-badge {
+  background: var(--green);
+  color: #fff;
+}
+
+.series-pill-card strong {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.series-pill-card small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.48;
+}
+
+.smart-controls-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(48, 59, 51, 0.08);
+}
+
+.smart-control-group {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+
+.smart-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(48, 59, 51, 0.08);
+}
+
+.smart-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.template-section-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .planner-toolbar {
   display: grid;
+  gap: 14px;
+}
+
+.planner-toolbar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 16px;
+}
+
+.day-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-dish-copy {
+  min-width: 0;
+}
+
+.picker-filter-pills {
+  margin-bottom: 12px;
+}
+
+.picker-filter-pills button {
+  padding: 5px 11px;
+  font-size: 12.5px;
 }
 
 .planner-summary h2 {
@@ -6641,10 +6807,12 @@ ol {
 
 @media (max-width: 1024px) {
   .v2-feature-strip,
-  .collection-tabs-grid {
+  .collection-tabs-grid,
+  .series-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .planner-templates {
+  .planner-templates,
+  .smart-controls-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -6663,7 +6831,8 @@ ol {
 
 @media (max-width: 600px) {
   .v2-feature-strip,
-  .collection-tabs-grid {
+  .collection-tabs-grid,
+  .series-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .dynamic-ing-row,

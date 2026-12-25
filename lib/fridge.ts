@@ -8,19 +8,20 @@ export type FridgePreset = {
 
 export const fridgePresets: readonly FridgePreset[] = [
   { id: "egg", label: "鸡蛋", keywords: ["鸡蛋"] },
-  { id: "tomato", label: "番茄", keywords: ["番茄"] },
+  { id: "tomato", label: "番茄", keywords: ["番茄", "圣女果"] },
   { id: "tofu", label: "豆腐", keywords: ["豆腐", "豆干"] },
-  { id: "chicken", label: "鸡肉", keywords: ["鸡腿", "鸡胸", "鸡肉"] },
-  { id: "pork-beef", label: "猪肉 / 牛肉", keywords: ["猪", "牛", "肉丸", "绞肉"] },
-  { id: "fish", label: "鱼片 / 鳕鱼", keywords: ["鱼"] },
+  { id: "chicken", label: "鸡肉 / 鸡翅", keywords: ["鸡腿", "鸡胸", "鸡肉", "鸡翅"] },
+  { id: "pork-beef", label: "猪肉 / 牛肉", keywords: ["猪", "牛", "肉丸", "绞肉", "肥牛"] },
+  { id: "shrimp", label: "虾仁 / 海鲜", keywords: ["虾"] },
+  { id: "fish", label: "三文鱼 / 青花鱼 / 鳕鱼", keywords: ["鱼"] },
   { id: "potato", label: "土豆", keywords: ["土豆"] },
   { id: "onion", label: "洋葱", keywords: ["洋葱"] },
-  { id: "greens", label: "青菜 / 菠菜 / 菜心", keywords: ["小白菜", "菠菜", "菜心"] },
+  { id: "greens", label: "青菜 / 菠菜 / 菜心 / 沙拉叶", keywords: ["小白菜", "菠菜", "菜心", "沙拉"] },
   { id: "cabbage", label: "卷心菜 / 大白菜", keywords: ["卷心菜", "大白菜"] },
   { id: "broccoli", label: "西兰花", keywords: ["西兰花"] },
-  { id: "mushroom", label: "蘑菇 / 香菇", keywords: ["蘑菇", "香菇"] },
-  { id: "cucumber-zucchini", label: "黄瓜 / 西葫芦", keywords: ["黄瓜", "西葫芦"] },
-  { id: "carrot-radish", label: "胡萝卜 / 白萝卜", keywords: ["胡萝卜", "白萝卜", "莲藕"] },
+  { id: "mushroom", label: "蘑菇 / 香菇 / 木耳", keywords: ["蘑菇", "香菇", "木耳"] },
+  { id: "cucumber-zucchini", label: "黄瓜 / 西葫芦 / 西芹", keywords: ["黄瓜", "西葫芦", "西芹"] },
+  { id: "carrot-radish", label: "胡萝卜 / 白萝卜 / 茄子", keywords: ["胡萝卜", "白萝卜", "莲藕", "茄子"] },
   { id: "noodle-rice", label: "面条 / 意面 / 米饭 / 燕麦", keywords: ["面", "米饭", "粉条", "燕麦", "吐司"] },
 ];
 

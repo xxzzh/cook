@@ -10,10 +10,10 @@ const { pantryEntries } = loadFromRoot("data/pantry-guide.ts");
 
 test("cuisine categories cover all 3 active cuisines with expected counts", () => {
   assert.equal(recipeCategories.length, 3);
-  assert.equal(recipes.filter((r) => r.categoryId === "chinese").length, 30);
-  assert.equal(recipes.filter((r) => r.categoryId === "western").length, 11);
-  assert.equal(recipes.filter((r) => r.categoryId === "japanese").length, 6);
-  assert.equal(recipes.length, 47);
+  assert.equal(recipes.filter((r) => r.categoryId === "chinese").length, 37);
+  assert.equal(recipes.filter((r) => r.categoryId === "western").length, 13);
+  assert.equal(recipes.filter((r) => r.categoryId === "japanese").length, 11);
+  assert.equal(recipes.length, 61);
 });
 
 test("every recipe has a complete guide with at least 1 key step and verified images", () => {

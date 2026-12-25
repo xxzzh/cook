@@ -23,6 +23,8 @@ export const recipeCollections: readonly RecipeCollection[] = [
     tips: "建议搭配：1 道快炒或蛋类主菜 + 1 碗 10 分钟快手汤（如紫菜蛋花汤或味噌豆腐汤）。",
     recipeIds: [
       "tomato-eggs",
+      "scrambled-egg-shrimp",
+      "gyudon-beef-bowl",
       "blanched-choy-sum",
       "bok-choy",
       "garlic-cabbage",
@@ -33,6 +35,7 @@ export const recipeCollections: readonly RecipeCollection[] = [
       "butter-spinach",
       "tomato-cheese-toast",
       "scallion-oil-noodles",
+      "cold-tofu-hiyayakko",
     ],
   },
   {
@@ -47,8 +50,12 @@ export const recipeCollections: readonly RecipeCollection[] = [
     recipeIds: [
       "blanched-choy-sum",
       "steamed-egg-custard",
+      "chawanmushi-shrimp",
       "steamed-fish",
       "poached-chicken",
+      "cold-shredded-chicken",
+      "cold-tofu-hiyayakko",
+      "avocado-egg-salad",
       "tomato-tofu-soup",
       "miso-tofu-soup",
       "cucumber-salad",
@@ -68,6 +75,13 @@ export const recipeCollections: readonly RecipeCollection[] = [
     theme: "blue",
     tips: "控油小贴士：用 32 cm 铁锅时参考「润锅倒回法」，10–15 mL（2 茶匙–1 汤匙）油就足够嫩煎不粘。",
     recipeIds: [
+      "garlic-herb-salmon",
+      "salt-grilled-mackerel",
+      "garlic-broccoli-shrimp",
+      "celery-lily-shrimp",
+      "cold-shredded-chicken",
+      "avocado-egg-salad",
+      "scrambled-egg-shrimp",
       "lemon-pan-chicken",
       "pan-seared-cod",
       "poached-chicken",
@@ -78,7 +92,6 @@ export const recipeCollections: readonly RecipeCollection[] = [
       "lemon-broccoli",
       "mushroom-broccoli",
       "garden-salad",
-      "cheese-omelette",
     ],
   },
   {
@@ -91,6 +104,10 @@ export const recipeCollections: readonly RecipeCollection[] = [
     theme: "amber",
     tips: "招待客人建议：提前 15 分钟把调料碗和葱姜蒜全部备好，下锅后只需专注看火候收汁。",
     recipeIds: [
+      "cola-chicken-wings",
+      "green-pepper-pork",
+      "braised-eggplant-mince",
+      "japanese-curry-chicken",
       "gongbao-chicken",
       "mapo-tofu",
       "three-earth-vegetables",
@@ -101,7 +118,6 @@ export const recipeCollections: readonly RecipeCollection[] = [
       "radish-meatball-soup",
       "tomato-pasta",
       "herbed-skillet-potatoes",
-      "napa-vermicelli",
     ],
   },
 ];

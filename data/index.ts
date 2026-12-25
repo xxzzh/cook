@@ -1,6 +1,7 @@
 import { challenges } from "./challenges";
 import { recipeCategories } from "./recipe-categories";
 import { cookingRecipes } from "./recipes-cooking";
+import { expandedChineseRecipes, expandedJapaneseRecipes, expandedWesternRecipes } from "./recipes-expanded";
 import { foundationRecipes } from "./recipes-foundation";
 import { japaneseRecipes } from "./recipes-japanese";
 import { mealRecipes } from "./recipes-meal";
@@ -14,12 +15,12 @@ import type { Challenge, Recipe, Skill, Stage } from "@/lib/types";
 const westernOverrideIds = new Set<string>(["lemon-broccoli"]);
 
 const recipes: readonly Recipe[] = [
-  ...[...traditionalRecipes, ...foundationRecipes, ...cookingRecipes, ...mealRecipes].map((recipe) => ({
+  ...[...traditionalRecipes, ...foundationRecipes, ...cookingRecipes, ...mealRecipes, ...expandedChineseRecipes].map((recipe) => ({
     ...recipe,
     categoryId: westernOverrideIds.has(recipe.id) ? ("western" as const) : ("chinese" as const),
   })),
-  ...westernRecipes.map((recipe) => ({ ...recipe, categoryId: "western" as const })),
-  ...japaneseRecipes.map((recipe) => ({ ...recipe, categoryId: "japanese" as const })),
+  ...[...westernRecipes, ...expandedWesternRecipes].map((recipe) => ({ ...recipe, categoryId: "western" as const })),
+  ...[...japaneseRecipes, ...expandedJapaneseRecipes].map((recipe) => ({ ...recipe, categoryId: "japanese" as const })),
 ];
 
 function indexById<T extends { id: string }>(items: readonly T[]) {

@@ -5,8 +5,14 @@ const { loadFromRoot } = require("./ts-loader.cjs");
 const { classifyAisle, combineAmounts, mergeShoppingItems } = loadFromRoot("lib/shopping-merge.ts");
 const { rescueCases, rescueCategories } = loadFromRoot("data/rescue-guide.ts");
 const { recipeCollections } = loadFromRoot("data/collections.ts");
-const { recipesById } = loadFromRoot("data/index.ts");
+const { recipes, recipesById } = loadFromRoot("data/index.ts");
 const { getGlobalSearchItems } = loadFromRoot("lib/search-index.ts");
+const {
+  curatedWeekTemplates,
+  generateSmartWeeklyPlan,
+  isSpicyRecipe,
+  rerollSingleDayPlan,
+} = loadFromRoot("lib/meal-planner-engine.ts");
 
 test("combineAmounts sums countable, gram, and spoon/volume quantities cleanly", () => {
   assert.equal(combineAmounts(["2 个", "3 个"]), "5 个");
@@ -76,4 +82,59 @@ test("global search index includes rescue cases and scenario collections", () =>
   const items = getGlobalSearchItems();
   assert.ok(items.some((item) => item.kind === "rescue"));
   assert.ok(items.some((item) => item.kind === "collection"));
+});
+
+test("all 6 curated weekly planner templates reference valid recipes", () => {
+  assert.equal(curatedWeekTemplates.length, 6);
+  for (const tpl of curatedWeekTemplates) {
+    const days = Object.values(tpl.plan);
+    assert.equal(days.length, 7);
+    for (const dayDishes of days) {
+      assert.ok(dayDishes.length >= 1);
+      for (const id of dayDishes) {
+        assert.ok(recipesById.has(id), `Template ${tpl.id} references unknown recipe ${id}`);
+      }
+    }
+  }
+});
+
+test("smart weekly planner generates balanced non-empty 7-day menus across series and respects avoidSpicy", () => {
+  const candidates = recipes.map((r) => ({
+    id: r.id,
+    title: r.title,
+    categoryId: r.categoryId,
+    timeMinutes: r.timeMinutes,
+    difficulty: r.difficulty,
+    ingredientNames: r.ingredients.map((i) => i.name),
+  }));
+
+  const fatLoss = generateSmartWeeklyPlan(candidates, {
+    seriesId: "fat-loss",
+    cuisineFilter: "all",
+    dishesPerDay: 2,
+    maxTimeMinutes: 0,
+    avoidSpicy: true,
+    includeCustom: false,
+    seed: 3,
+  });
+
+  assert.ok(fatLoss.matchedPoolCount >= 20);
+  const candidateMap = new Map(candidates.map((c) => [c.id, c]));
+  for (const ids of Object.values(fatLoss.plan)) {
+    assert.equal(ids.length, 2);
+    for (const id of ids) {
+      assert.equal(isSpicyRecipe(candidateMap.get(id)), false);
+    }
+  }
+
+  const rerolled = rerollSingleDayPlan("wed", fatLoss.plan, candidates, {
+    seriesId: "fat-loss",
+    cuisineFilter: "all",
+    dishesPerDay: 2,
+    maxTimeMinutes: 0,
+    avoidSpicy: true,
+    includeCustom: false,
+    seed: 9,
+  });
+  assert.equal(rerolled.length, 2);
 });
