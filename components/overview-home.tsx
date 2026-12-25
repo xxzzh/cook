@@ -438,6 +438,66 @@ export function OverviewHome({
         </div>
       </section>
 
+      <section className="section-block" aria-labelledby="daily-workflow-title">
+        <div className="section-title">
+          <div>
+            <h2 id="daily-workflow-title">把每天买菜、做饭和记录串成顺手闭环</h2>
+            <p>一周排菜自动合并清单、生活场景直接挑菜、炒翻车 10 秒急救，还能收藏自己的私房菜谱。</p>
+          </div>
+          <Link className="text-button" href="/planner">
+            去排本周菜单
+            <Icon name="arrow" size={14} />
+          </Link>
+        </div>
+        <div className="v2-feature-strip">
+          {[
+            {
+              href: "/planner",
+              title: "一周菜单与清单合并",
+              desc: "排好周一到周日菜单，一键合并鸡蛋、葱姜、番茄并按超市分区采购",
+              icon: "calendar" as IconName,
+              tone: "sage",
+              badge: "买菜省一半时间",
+            },
+            {
+              href: "/collections",
+              title: "4 大场景专题菜谱",
+              desc: "下班 15 分钟快手菜、租房少油烟、高蛋白减脂轻食与周末硬菜",
+              icon: "sparkles" as IconName,
+              tone: "peach",
+              badge: "按场景秒选",
+            },
+            {
+              href: "/cards#rescue",
+              title: "翻车急救箱（12 症状）",
+              desc: "炒太咸、铁锅粘底、青菜出水、豆腐炒碎？10 秒看第一行立刻救场",
+              icon: "warning" as IconName,
+              tone: "sand",
+              badge: "灶台边救命卡",
+            },
+            {
+              href: "/my-recipes",
+              title: "我的私房菜谱本",
+              desc: "录入家里常做的拿手菜，同样支持全屏灶台专注模式与 JSON 备份",
+              icon: "journal" as IconName,
+              tone: "teal",
+              badge: "沉淀个人配方",
+            },
+          ].map((item) => (
+            <Link key={item.href} href={item.href} className="v2-feature-card">
+              <div className="v2-feature-top">
+                <span className={`tool-icon ${item.tone}`}>
+                  <Icon name={item.icon} size={20} />
+                </span>
+                <span className="v2-feature-badge">{item.badge}</span>
+              </div>
+              <strong>{item.title}</strong>
+              <p>{item.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section className="section-block" aria-labelledby="tools-section-title">
         <div className="section-title">
           <div>

@@ -6,6 +6,7 @@ import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { GoalRing } from "@/components/goal-ring";
 import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/page-ui";
+import { ShareCardButton } from "@/components/share-card";
 import { tutorialIllustration } from "@/data/tutorials";
 import { computeStreak, countRecentDays, localDateKey, useKitchen } from "@/lib/storage";
 import type { Stage } from "@/lib/types";
@@ -124,6 +125,24 @@ export function KitchenProfile({
             <p className="muted">
               本周已下厨 {recentWeek} 天（目标 {progress.weeklyGoal} 天/周）· 连续打卡 {streakDays} 天
             </p>
+            <div style={{ marginTop: 10 }}>
+              <ShareCardButton
+                label="生成足迹分享图"
+                variant="small"
+                data={{
+                  kind: "profile",
+                  completedSkills: completedSkills.size,
+                  totalSkills,
+                  completedRecipes: completedRecipes.size,
+                  totalRecipes: recipes.length,
+                  reviewsCount: reviews.length,
+                  streakDays,
+                  recentWeekDays: recentWeek,
+                  weeklyGoal: progress.weeklyGoal,
+                  heatmap: calendarDays,
+                }}
+              />
+            </div>
           </div>
         </div>
         <div className="mini-stats profile-stats">

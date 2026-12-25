@@ -1,14 +1,18 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
-import type { Ingredient, Progress, Review, ShoppingItem } from "@/lib/types";
+import type { CustomRecipe, DayKey, Ingredient, Progress, Review, ShoppingItem, WeeklyPlan } from "@/lib/types";
 
 const storageKey = "zaotai-evolution.v1";
+
+export const dayKeys: readonly DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export type KitchenState = {
   progress: Progress;
   reviews: Review[];
   shopping: ShoppingItem[];
+  weeklyPlan: WeeklyPlan;
+  customRecipes: CustomRecipe[];
 };
 
 const emptyProgress: Progress = {
@@ -20,7 +24,24 @@ const emptyProgress: Progress = {
   updatedAt: null,
 };
 
-const initialState: KitchenState = { progress: emptyProgress, reviews: [], shopping: [] };
+const emptyWeeklyPlan: WeeklyPlan = {
+  mon: [],
+  tue: [],
+  wed: [],
+  thu: [],
+  fri: [],
+  sat: [],
+  sun: [],
+};
+
+const initialState: KitchenState = {
+  progress: emptyProgress,
+  reviews: [],
+  shopping: [],
+  weeklyPlan: emptyWeeklyPlan,
+  customRecipes: [],
+};
+
 const serverSnapshot = { state: initialState, ready: false, error: "" };
 let snapshot = serverSnapshot;
 let cachedRaw: string | null | undefined;
@@ -60,6 +81,32 @@ export function countRecentDays(dates: readonly string[], windowDays = 7): numbe
   return count;
 }
 
+function sanitizeWeeklyPlan(raw: unknown): WeeklyPlan {
+  const result: WeeklyPlan = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+  if (!raw || typeof raw !== "object") return result;
+  const obj = raw as Record<string, unknown>;
+  for (const key of dayKeys) {
+    result[key] = stringIds(obj[key]);
+  }
+  return result;
+}
+
+function isCustomRecipe(value: unknown): value is CustomRecipe {
+  if (!value || typeof value !== "object") return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.id === "string" &&
+    typeof r.title === "string" &&
+    typeof r.tag === "string" &&
+    typeof r.timeMinutes === "number" &&
+    typeof r.servings === "number" &&
+    typeof r.notes === "string" &&
+    typeof r.createdAt === "string" &&
+    Array.isArray(r.ingredients) &&
+    Array.isArray(r.steps)
+  );
+}
+
 function sanitizeState(saved: Partial<KitchenState> | null | undefined): KitchenState {
   const progress = saved?.progress;
   const weeklyGoal =
@@ -77,6 +124,8 @@ function sanitizeState(saved: Partial<KitchenState> | null | undefined): Kitchen
     },
     reviews: Array.isArray(saved?.reviews) ? saved.reviews.filter(isReview) : [],
     shopping: Array.isArray(saved?.shopping) ? saved.shopping.filter(isShoppingItem) : [],
+    weeklyPlan: sanitizeWeeklyPlan(saved?.weeklyPlan),
+    customRecipes: Array.isArray(saved?.customRecipes) ? saved.customRecipes.filter(isCustomRecipe) : [],
   };
 }
 
@@ -216,12 +265,67 @@ const actions = {
       },
     }));
   },
+  addRecipeToDay(day: DayKey, recipeId: string) {
+    return update((state) => {
+      const current = state.weeklyPlan[day];
+      if (current.includes(recipeId)) return state;
+      return {
+        ...state,
+        weeklyPlan: { ...state.weeklyPlan, [day]: [...current, recipeId] },
+      };
+    });
+  },
+  removeRecipeFromDay(day: DayKey, recipeId: string) {
+    return update((state) => ({
+      ...state,
+      weeklyPlan: {
+        ...state.weeklyPlan,
+        [day]: state.weeklyPlan[day].filter((id) => id !== recipeId),
+      },
+    }));
+  },
+  setWeeklyPlan(plan: WeeklyPlan) {
+    return update((state) => ({
+      ...state,
+      weeklyPlan: sanitizeWeeklyPlan(plan),
+    }));
+  },
+  clearWeeklyPlan() {
+    return update((state) => ({ ...state, weeklyPlan: emptyWeeklyPlan }));
+  },
+  saveCustomRecipe(draft: Omit<CustomRecipe, "id" | "createdAt"> & { id?: string }) {
+    return update((state) => {
+      if (draft.id) {
+        return {
+          ...state,
+          customRecipes: state.customRecipes.map((r) =>
+            r.id === draft.id ? { ...r, ...draft, id: r.id } : r,
+          ),
+        };
+      }
+      const created: CustomRecipe = {
+        ...draft,
+        id: `custom-${localId()}`,
+        createdAt: new Date().toISOString(),
+      };
+      return {
+        ...state,
+        customRecipes: [created, ...state.customRecipes],
+      };
+    });
+  },
+  deleteCustomRecipe(id: string) {
+    return update((state) => ({
+      ...state,
+      customRecipes: state.customRecipes.filter((r) => r.id !== id),
+    }));
+  },
   exportBackup(): string {
     const current = readState();
     return JSON.stringify(
       {
         app: "zaotai-evolution",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         data: current,
       },
@@ -249,7 +353,7 @@ const actions = {
       }
       return {
         ok: true,
-        message: `已恢复 ${nextState.progress.completedSkillIds.length} 个关卡、${nextState.progress.completedRecipeIds.length} 道菜谱、${nextState.reviews.length} 篇复盘与 ${nextState.shopping.length} 项清单。`,
+        message: `已恢复 ${nextState.progress.completedSkillIds.length} 个关卡、${nextState.progress.completedRecipeIds.length} 道菜谱、${nextState.customRecipes.length} 道私房菜与 ${nextState.reviews.length} 篇复盘。`,
       };
     } catch {
       return { ok: false, message: "无法解析 JSON 文件，请确认文件内容完整。" };
@@ -301,8 +405,19 @@ const actions = {
       shopping: state.shopping.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)),
     }));
   },
+  toggleItemsBatch(ids: readonly string[], checked: boolean) {
+    const idSet = new Set(ids);
+    return update((state) => ({
+      ...state,
+      shopping: state.shopping.map((item) => (idSet.has(item.id) ? { ...item, checked } : item)),
+    }));
+  },
   removeItem(id: string) {
     return update((state) => ({ ...state, shopping: state.shopping.filter((item) => item.id !== id) }));
+  },
+  removeItemsBatch(ids: readonly string[]) {
+    const idSet = new Set(ids);
+    return update((state) => ({ ...state, shopping: state.shopping.filter((item) => !idSet.has(item.id)) }));
   },
   clearChecked() {
     return update((state) => ({ ...state, shopping: state.shopping.filter((item) => !item.checked) }));

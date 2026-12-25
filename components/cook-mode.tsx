@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { ImageLightbox } from "@/components/image-lightbox";
+import { ShareCardButton } from "@/components/share-card";
 import { StepTimer } from "@/components/step-timer";
 import type { GuideStep } from "@/data/recipe-guides";
+import { rescueCases, rescueCategories } from "@/data/rescue-guide";
 import { tutorialIllustration } from "@/data/tutorials";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient } from "@/lib/types";
@@ -22,12 +24,20 @@ export function CookModeTrigger({
   ingredients,
   steps,
   variant = "hero",
+  categoryTitle = "私房家常",
+  timeMinutes = 15,
+  difficulty = "家常",
+  coverSrc,
 }: {
   recipeId: string;
   title: string;
   ingredients: readonly Ingredient[];
   steps: readonly GuideStep[];
   variant?: "hero" | "subtle";
+  categoryTitle?: string;
+  timeMinutes?: number;
+  difficulty?: string;
+  coverSrc?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -48,6 +58,10 @@ export function CookModeTrigger({
           title={title}
           ingredients={ingredients}
           steps={steps}
+          categoryTitle={categoryTitle}
+          timeMinutes={timeMinutes}
+          difficulty={difficulty}
+          coverSrc={coverSrc}
           onClose={() => setOpen(false)}
         />
       )}
@@ -60,12 +74,20 @@ function CookModeOverlay({
   title,
   ingredients,
   steps,
+  categoryTitle,
+  timeMinutes,
+  difficulty,
+  coverSrc,
   onClose,
 }: {
   recipeId: string;
   title: string;
   ingredients: readonly Ingredient[];
   steps: readonly GuideStep[];
+  categoryTitle: string;
+  timeMinutes: number;
+  difficulty: string;
+  coverSrc?: string;
   onClose: () => void;
 }) {
   const {
@@ -77,10 +99,12 @@ function CookModeOverlay({
   const [stepIndex, setStepIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   const [showIngredients, setShowIngredients] = useState(false);
+  const [showRescue, setShowRescue] = useState(false);
   const [zoomedVisual, setZoomedVisual] = useState<{ src: string; caption: string } | null>(null);
   const [wakeSupported, setWakeSupported] = useState(false);
   const [wakeActive, setWakeActive] = useState(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const isCompleted = progress.completedRecipeIds.includes(recipeId);
   const currentStep = steps[stepIndex];
@@ -101,18 +125,20 @@ function CookModeOverlay({
       if (event.key === "Escape") {
         if (showIngredients) {
           setShowIngredients(false);
+        } else if (showRescue) {
+          setShowRescue(false);
         } else {
           onClose();
         }
-      } else if (!finished && !showIngredients && event.key === "ArrowRight") {
+      } else if (!finished && !showIngredients && !showRescue && event.key === "ArrowRight") {
         if (stepIndex < steps.length - 1) setStepIndex((i) => i + 1);
-      } else if (!finished && !showIngredients && event.key === "ArrowLeft") {
+      } else if (!finished && !showIngredients && !showRescue && event.key === "ArrowLeft") {
         if (stepIndex > 0) setStepIndex((i) => i - 1);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stepIndex, steps.length, finished, showIngredients, onClose]);
+  }, [stepIndex, steps.length, finished, showIngredients, showRescue, onClose]);
 
   // Screen Wake Lock API (auto-enable if supported, release cleanly on unmount)
   async function enableWakeLock() {
@@ -181,8 +207,22 @@ function CookModeOverlay({
           )}
           <button
             type="button"
+            className={`cook-ctrl-btn${showRescue ? " active" : ""}`}
+            onClick={() => {
+              setShowRescue((v) => !v);
+              setShowIngredients(false);
+            }}
+          >
+            <Icon name="warning" size={14} />
+            <span>翻车急救</span>
+          </button>
+          <button
+            type="button"
             className={`cook-ctrl-btn${showIngredients ? " active" : ""}`}
-            onClick={() => setShowIngredients((v) => !v)}
+            onClick={() => {
+              setShowIngredients((v) => !v);
+              setShowRescue(false);
+            }}
           >
             <Icon name="bag" size={15} />
             <span>食材速查 ({ingredients.length})</span>
@@ -210,9 +250,21 @@ function CookModeOverlay({
             </h2>
             <p>已为你自动记录到「已掌握菜谱」。趁热品尝后，不妨顺手记下一句今天的火候或调味观察。</p>
             <div className="cook-done-actions">
+              <ShareCardButton
+                label="生成今日出锅打卡图"
+                variant="dark"
+                data={{
+                  kind: "dish",
+                  title,
+                  categoryTitle,
+                  timeMinutes,
+                  difficulty,
+                  imageSrc: coverSrc,
+                }}
+              />
               <Link
                 href={`/reviews?recipe=${encodeURIComponent(recipeId)}`}
-                className="button dark"
+                className="button outline"
                 onClick={onClose}
               >
                 <Icon name="journal" size={16} /> 去写 1 分钟复盘
@@ -233,7 +285,30 @@ function CookModeOverlay({
             </div>
           </div>
         ) : (
-          <div className="cook-stage">
+          <div
+            className="cook-stage"
+            onTouchStart={(event) => {
+              if (event.touches.length === 1) {
+                touchStartRef.current = {
+                  x: event.touches[0].clientX,
+                  y: event.touches[0].clientY,
+                };
+              }
+            }}
+            onTouchEnd={(event) => {
+              const start = touchStartRef.current;
+              touchStartRef.current = null;
+              if (!start || event.changedTouches.length !== 1) return;
+              const dx = event.changedTouches[0].clientX - start.x;
+              const dy = event.changedTouches[0].clientY - start.y;
+              if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+              if (dx < 0 && stepIndex < steps.length - 1) {
+                setStepIndex((i) => i + 1);
+              } else if (dx > 0 && stepIndex > 0) {
+                setStepIndex((i) => i - 1);
+              }
+            }}
+          >
             <div className="cook-step-dots" role="tablist" aria-label="步骤切换">
               {steps.map((step, idx) => (
                 <button
@@ -370,6 +445,33 @@ function CookModeOverlay({
             </dl>
           </aside>
         )}
+        {showRescue && (
+          <aside className="cook-ingredients-drawer" aria-label="灶台翻车急救速查">
+            <div className="cook-drawer-head">
+              <h3>
+                <Icon name="warning" size={17} /> 10 秒翻车急救
+              </h3>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="收起翻车急救"
+                onClick={() => setShowRescue(false)}
+              >
+                <Icon name="close" size={17} />
+              </button>
+            </div>
+            <p className="unit-legend-note">不用退出当前步骤，直接看对应症状救场：</p>
+            <ul className="cook-rescue-list">
+              {rescueCases.map((item) => (
+                <li key={item.id}>
+                  <span className="rescue-cat-tag">{rescueCategories[item.category]}</span>
+                  <strong>{item.symptom}</strong>
+                  <p>{item.immediateFix}</p>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
       </div>
 
       {!finished && (
@@ -383,7 +485,7 @@ function CookModeOverlay({
             <Icon name="back" size={17} /> 上一步
           </button>
 
-          <span className="cook-kbd-hint">支持键盘 ← / → 翻步</span>
+          <span className="cook-kbd-hint">手机左右滑动 / 键盘 ← → 翻步</span>
 
           {stepIndex < steps.length - 1 ? (
             <button

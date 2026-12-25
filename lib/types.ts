@@ -59,6 +59,29 @@ export type Recipe = {
   substitutions: readonly Substitution[];
 };
 
+export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+
+export type WeeklyPlan = Record<DayKey, string[]>;
+
+export type CustomRecipeStep = {
+  phase: string;
+  text: string;
+  successSignal: string;
+  timerSeconds?: number;
+};
+
+export type CustomRecipe = {
+  id: string;
+  title: string;
+  tag: string;
+  timeMinutes: number;
+  servings: number;
+  notes: string;
+  ingredients: Ingredient[];
+  steps: CustomRecipeStep[];
+  createdAt: string;
+};
+
 export type Progress = {
   completedSkillIds: string[];
   completedRecipeIds: string[];

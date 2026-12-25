@@ -1,35 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/page-ui";
+import { aisleOrder, mergeShoppingItems, type SupermarketAisle } from "@/lib/shopping-merge";
 import { useKitchen } from "@/lib/storage";
 import type { ShoppingItem } from "@/lib/types";
+import { explainIngredientUnit } from "@/lib/units";
 
 export function ShoppingList({ titles }: { titles: Record<string, string> }) {
   const {
-    state: { shopping },
+    state: { shopping, customRecipes },
     ready,
     toggleItem,
+    toggleItemsBatch,
     removeItem,
+    removeItemsBatch,
     clearChecked,
     addCustomItem,
   } = useKitchen();
 
+  const [viewMode, setViewMode] = useState<"merged" | "byRecipe">("merged");
   const [status, setStatus] = useState("");
   const [itemName, setItemName] = useState("");
   const [itemAmount, setItemAmount] = useState("");
 
-  const checked = shopping.filter((item) => item.checked).length;
-  const groups = new Map<string, ShoppingItem[]>();
+  const allTitles = useMemo(() => {
+    const map: Record<string, string> = { ...titles };
+    for (const r of customRecipes) {
+      map[r.id] = `${r.title}（私房菜）`;
+    }
+    return map;
+  }, [titles, customRecipes]);
 
-  for (const item of shopping) {
-    const key = item.sourceRecipeId ?? "";
-    const group = groups.get(key) ?? [];
-    group.push(item);
-    groups.set(key, group);
-  }
+  const checked = shopping.filter((item) => item.checked).length;
+
+  const byRecipeGroups = useMemo(() => {
+    const groups = new Map<string, ShoppingItem[]>();
+    for (const item of shopping) {
+      const key = item.sourceRecipeId ?? "";
+      const group = groups.get(key) ?? [];
+      group.push(item);
+      groups.set(key, group);
+    }
+    return [...groups];
+  }, [shopping]);
+
+  const mergedByAisle = useMemo(() => {
+    const merged = mergeShoppingItems(shopping);
+    const aisleMap = new Map<SupermarketAisle, typeof merged>();
+    for (const aisle of aisleOrder) {
+      const list = merged.filter((m) => m.aisle === aisle);
+      if (list.length > 0) aisleMap.set(aisle, list);
+    }
+    return { totalUnique: merged.length, groups: [...aisleMap] };
+  }, [shopping]);
 
   function handleCustomAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,38 +95,123 @@ export function ShoppingList({ titles }: { titles: Record<string, string> }) {
         <div className="shopping-head">
           <h2 className="panel-title" id="list-title">
             <Icon name="bag" size={19} />
-            采购项目 <span className="muted">({checked}/{shopping.length})</span>
+            采购清单{" "}
+            <span className="muted">
+              ({checked}/{shopping.length}
+              {viewMode === "merged" && shopping.length > mergedByAisle.totalUnique
+                ? ` · 已合并为 ${mergedByAisle.totalUnique} 种`
+                : ""}
+              )
+            </span>
           </h2>
-          {shopping.length > 0 && (
-            <button
-              className="button outline small"
-              type="button"
-              disabled={!checked}
-              onClick={() => {
-                if (clearChecked()) setStatus("已移除勾选的项目。");
-              }}
-            >
-              移除已购
-            </button>
-          )}
+
+          <div className="row-actions">
+            {shopping.length > 0 && (
+              <div className="segmented shopping-mode-toggle" role="tablist" aria-label="清单视图切换">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "merged"}
+                  className={viewMode === "merged" ? "selected" : ""}
+                  onClick={() => setViewMode("merged")}
+                >
+                  按超市分区合并
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === "byRecipe"}
+                  className={viewMode === "byRecipe" ? "selected" : ""}
+                  onClick={() => setViewMode("byRecipe")}
+                >
+                  按菜谱分组
+                </button>
+              </div>
+            )}
+            {shopping.length > 0 && (
+              <button
+                className="button outline small"
+                type="button"
+                disabled={!checked}
+                onClick={() => {
+                  if (clearChecked()) setStatus("已移除勾选的项目。");
+                }}
+              >
+                移除已购
+              </button>
+            )}
+          </div>
         </div>
+
         {!ready ? (
           <p className="muted">正在读取购物清单…</p>
         ) : shopping.length === 0 ? (
           <EmptyState
             icon="bag"
             title="购物清单还空着"
-            description="打开任意练习菜谱一键导入食材，或直接在上方手动补充。"
-            href="/choose"
-            action="去选今晚的菜"
+            description="去「一周菜单」一键导入整周食材，或打开任意菜谱加入采购清单。"
+            href="/planner"
+            action="去排一周菜单"
           />
+        ) : viewMode === "merged" ? (
+          mergedByAisle.groups.map(([aisle, items]) => (
+            <section className="shopping-group" key={aisle}>
+              <h3 className="aisle-heading">
+                <span>{aisle}</span>
+                <small>{items.length} 种</small>
+              </h3>
+              <ul>
+                {items.map((item) => {
+                  const unitHint = explainIngredientUnit(item.name, item.displayAmount);
+                  const sources = item.sourceRecipeIds
+                    .map((id) => allTitles[id])
+                    .filter(Boolean);
+                  return (
+                    <li key={item.key} className={`shopping-row${item.allChecked ? " checked" : ""}`}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={item.allChecked}
+                          onChange={() => toggleItemsBatch(item.itemIds, !item.allChecked)}
+                        />
+                        <span className="shopping-item-main">
+                          <strong>{item.name}</strong>
+                          {sources.length > 0 && (
+                            <em className="shopping-sources">用于：{sources.join("、")}</em>
+                          )}
+                        </span>
+                        <small className="shopping-amount-col">
+                          {item.displayAmount}
+                          {unitHint && <em>{unitHint}</em>}
+                        </small>
+                      </label>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`移除${item.name}`}
+                        onClick={() => {
+                          if (removeItemsBatch(item.itemIds)) setStatus(`已移除${item.name}。`);
+                        }}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))
         ) : (
-          [...groups].map(([key, group]) => (
+          byRecipeGroups.map(([key, group]) => (
             <section className="shopping-group" key={key}>
               <h3>
                 {titles[key] ? (
                   <Link className="text-link" href={`/recipes/${key}`}>
                     {titles[key]}
+                  </Link>
+                ) : allTitles[key] ? (
+                  <Link className="text-link" href="/my-recipes">
+                    {allTitles[key]}
                   </Link>
                 ) : (
                   "手动添加的食材"

@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
 import { CompletionButton, FavoriteRecipeButton, RecipeShoppingButton } from "@/components/recipe-actions";
 import { RecipeSteps } from "@/components/recipe-steps";
+import { ShareCardButton } from "@/components/share-card";
 import { recipeCategoriesById, recipes, recipesById, skillsById } from "@/data";
 import { getRecipeGuide } from "@/data/recipe-guides";
 import { getRecipeIllustration, tutorialIllustration } from "@/data/tutorials";
@@ -75,6 +76,10 @@ export default async function RecipePage({ params }: Props) {
               title={recipe.title}
               ingredients={recipe.ingredients}
               steps={guideSteps}
+              categoryTitle={category.title}
+              timeMinutes={recipe.timeMinutes}
+              difficulty={recipe.difficulty}
+              coverSrc={coverSrc}
             />
           </div>
         </div>
@@ -147,6 +152,17 @@ export default async function RecipePage({ params }: Props) {
         <div className="row-actions">
           <CompletionButton type="recipe" id={recipe.id} />
           <FavoriteRecipeButton id={recipe.id} />
+          <ShareCardButton
+            label="生成打卡图"
+            data={{
+              kind: "dish",
+              title: recipe.title,
+              categoryTitle: category.title,
+              timeMinutes: recipe.timeMinutes,
+              difficulty: recipe.difficulty,
+              imageSrc: coverSrc,
+            }}
+          />
         </div>
         <Link className="button outline" href={`/reviews?recipe=${encodeURIComponent(recipe.id)}`}>
           <Icon name="journal" size={17} />

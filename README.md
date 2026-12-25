@@ -29,20 +29,23 @@ npm run start
 
 ```text
 app/
-  page.tsx                   学习概览首页、今日目标、快捷工具与成长足迹
+  page.tsx                   学习概览首页、今日目标、v2.0 厨房闭环入口与成长足迹
   roadmap/page.tsx           5 阶段学习路线、筛选与进度追踪
-  skills/[id]/page.tsx       关卡详情与动作视频
+  skills/[id]/page.tsx       关卡详情与动作要点
   recipes/page.tsx           菜谱分类入口（支持搜索、难度、耗时与收藏筛选）
   recipes/category/[id]/     按菜系浏览菜谱
-  recipes/[id]/page.tsx      菜谱详情、收藏、食材导入、克重换算与灶台专注做菜模式
+  recipes/[id]/page.tsx      菜谱详情、收藏、食材导入、克重换算、灶台专注模式与打卡分享图
+  collections/page.tsx       4 大生活场景专题菜谱（快手菜、少油烟、高蛋白、周末硬菜）
   choose/page.tsx            冰箱现有食材反查选菜、缺料加购与「一桌三菜」搭配
-  tools/page.tsx             厨房工具箱（多灶头计时、调味换算、份量缩放、安全温度）
+  planner/page.tsx           一周菜单计划（Mon–Sun 排菜、一键模板、导入合并购物清单）
+  my-recipes/page.tsx        我的私房菜谱本（支持自建菜谱、专注做菜模式与 JSON 备份）
+  tools/page.tsx             厨房工具箱（多灶头计时、调味换算、份量缩放、安全温度与铁锅油量对照）
   pantry/page.tsx            厨房基础图鉴（锅具养护、基础调味品与备料保鲜）
-  profile/page.tsx           我的厨房档案（28 天足迹热力图、徽章、收藏与 JSON 备份恢复）
+  profile/page.tsx           我的厨房档案（28 天足迹热力图、徽章、收藏、足迹分享图与 JSON 备份恢复）
   challenges/[id]/page.tsx   阶段毕业挑战与评分表
-  cards/                     火候、调味和替代食材速查
+  cards/                     火候、调味、替代食材速查卡 + 12 症状翻车急救箱
   reviews/                   写复盘、查历史、删除
-  shopping/                  带勾选与自定义添加的购物清单
+  shopping/                  按超市分区智能合并食材 / 按菜谱分组双视图购物清单
   safety/                    厨房安全指南
   globals.css                Tailwind 入口、温润书卷风主题及响应式布局
 components/                  页面组件与客户端交互

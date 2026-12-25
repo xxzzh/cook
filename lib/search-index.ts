@@ -1,11 +1,13 @@
 import { cards, cardGroups } from "@/data/cards";
+import { recipeCollections } from "@/data/collections";
 import { orderedSkills, recipeCategoriesById, recipes, stagesById } from "@/data";
 import { pantryEntries } from "@/data/pantry-guide";
+import { rescueCases, rescueCategories } from "@/data/rescue-guide";
 import { safetyTopics } from "@/data/safety";
 
 export type SearchItem = {
   id: string;
-  kind: "recipe" | "skill" | "card" | "pantry" | "safety";
+  kind: "recipe" | "skill" | "card" | "pantry" | "safety" | "rescue" | "collection";
   title: string;
   subtitle: string;
   href: string;
@@ -65,5 +67,31 @@ export function getGlobalSearchItems(): SearchItem[] {
     keywords: `${topic.title} ${topic.detail}`.toLowerCase(),
   }));
 
-  return [...recipeItems, ...skillItems, ...cardItems, ...pantryItems, ...safetyItems];
+  const rescueItems: SearchItem[] = rescueCases.map((item) => ({
+    id: `rescue-${item.id}`,
+    kind: "rescue",
+    title: item.symptom,
+    subtitle: `翻车急救箱 · ${rescueCategories[item.category]}`,
+    href: `/cards#rescue-${item.id}`,
+    keywords: `${item.symptom} ${item.immediateFix} ${item.why} ${item.nextTime} 翻车 急救 补救`.toLowerCase(),
+  }));
+
+  const collectionItems: SearchItem[] = recipeCollections.map((col) => ({
+    id: `collection-${col.id}`,
+    kind: "collection",
+    title: col.title,
+    subtitle: `场景专题 · ${col.recipeIds.length} 道精选菜谱`,
+    href: "/collections",
+    keywords: `${col.title} ${col.subtitle} ${col.description} ${col.tips} 专题 场景`.toLowerCase(),
+  }));
+
+  return [
+    ...recipeItems,
+    ...skillItems,
+    ...rescueItems,
+    ...collectionItems,
+    ...cardItems,
+    ...pantryItems,
+    ...safetyItems,
+  ];
 }
