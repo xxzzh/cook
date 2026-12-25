@@ -17,8 +17,10 @@ export default function PlannerPage() {
     categoryTitle: recipeCategoriesById.get(recipe.categoryId)?.title ?? "家常菜",
     timeMinutes: recipe.timeMinutes,
     difficulty: recipe.difficulty,
+    servings: recipe.servings,
     illustration: getRecipeIllustration(recipe.id),
     ingredients: recipe.ingredients,
+    tools: recipe.tools,
   }));
 
   return (

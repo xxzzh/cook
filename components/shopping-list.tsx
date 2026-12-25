@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icon";
+import { KitchenEquipmentBar } from "@/components/kitchen-equipment";
 import { EmptyState } from "@/components/page-ui";
-import { aisleOrder, mergeShoppingItems, type SupermarketAisle } from "@/lib/shopping-merge";
+import { aisleOrder, mergeShoppingItems, scaleAmount, type SupermarketAisle } from "@/lib/shopping-merge";
 import { useKitchen } from "@/lib/storage";
 import type { ShoppingItem } from "@/lib/types";
 import { explainIngredientUnit } from "@/lib/units";
 
 export function ShoppingList({ titles }: { titles: Record<string, string> }) {
   const {
-    state: { shopping, customRecipes },
+    state: { shopping, customRecipes, equipment },
     ready,
     toggleItem,
     toggleItemsBatch,
@@ -19,12 +20,15 @@ export function ShoppingList({ titles }: { titles: Record<string, string> }) {
     removeItemsBatch,
     clearChecked,
     addCustomItem,
+    setServingsScale,
   } = useKitchen();
 
   const [viewMode, setViewMode] = useState<"merged" | "byRecipe">("merged");
   const [status, setStatus] = useState("");
   const [itemName, setItemName] = useState("");
   const [itemAmount, setItemAmount] = useState("");
+
+  const scaleFactor = (equipment.servingsScale || 2) / 2;
 
   const allTitles = useMemo(() => {
     const map: Record<string, string> = { ...titles };
@@ -48,14 +52,14 @@ export function ShoppingList({ titles }: { titles: Record<string, string> }) {
   }, [shopping]);
 
   const mergedByAisle = useMemo(() => {
-    const merged = mergeShoppingItems(shopping);
+    const merged = mergeShoppingItems(shopping, scaleFactor);
     const aisleMap = new Map<SupermarketAisle, typeof merged>();
     for (const aisle of aisleOrder) {
       const list = merged.filter((m) => m.aisle === aisle);
       if (list.length > 0) aisleMap.set(aisle, list);
     }
     return { totalUnique: merged.length, groups: [...aisleMap] };
-  }, [shopping]);
+  }, [shopping, scaleFactor]);
 
   function handleCustomAdd(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +73,29 @@ export function ShoppingList({ titles }: { titles: Record<string, string> }) {
 
   return (
     <div className="detail-stack">
+      <KitchenEquipmentBar title="买菜前核对我的锅具与工具" />
+
+      <section className="panel shopping-scale-bar" aria-label="按用餐人数自动缩放采购克重">
+        <div>
+          <strong>按用餐人数自动换算采购分量</strong>
+          <small className="muted">
+            默认菜谱按 2 人份计算，切换人数后下方清单克重、个数与勺量会实时等比缩放。
+          </small>
+        </div>
+        <div className="pill-options">
+          {[1, 2, 3, 4].map((num) => (
+            <button
+              key={num}
+              type="button"
+              className={equipment.servingsScale === num ? "active" : ""}
+              onClick={() => setServingsScale(num)}
+            >
+              {num} 人份{num === 2 ? "（标准）" : ""}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="panel" aria-label="快捷添加自定义食材">
         <form className="custom-shopping-form" onSubmit={handleCustomAdd}>
           <input
@@ -218,25 +245,28 @@ export function ShoppingList({ titles }: { titles: Record<string, string> }) {
                 )}
               </h3>
               <ul>
-                {group.map((item) => (
-                  <li key={item.id} className={`shopping-row${item.checked ? " checked" : ""}`}>
-                    <label>
-                      <input type="checkbox" checked={item.checked} onChange={() => toggleItem(item.id)} />
-                      <span>{item.name}</span>
-                      <small>{item.amount}</small>
-                    </label>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={`移除${item.name}`}
-                      onClick={() => {
-                        if (removeItem(item.id)) setStatus(`已移除${item.name}。`);
-                      }}
-                    >
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </li>
-                ))}
+                {group.map((item) => {
+                  const scaled = scaleAmount(item.amount, scaleFactor);
+                  return (
+                    <li key={item.id} className={`shopping-row${item.checked ? " checked" : ""}`}>
+                      <label>
+                        <input type="checkbox" checked={item.checked} onChange={() => toggleItem(item.id)} />
+                        <span>{item.name}</span>
+                        <small>{scaled}</small>
+                      </label>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        aria-label={`移除${item.name}`}
+                        onClick={() => {
+                          if (removeItem(item.id)) setStatus(`已移除${item.name}。`);
+                        }}
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))

@@ -4,8 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
+import { EquipmentConfirmModal } from "@/components/kitchen-equipment";
 import type { RecipeCollection } from "@/data/collections";
 import { tutorialIllustration } from "@/data/tutorials";
+import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { useKitchen } from "@/lib/storage";
 import type { DayKey, Ingredient } from "@/lib/types";
 
@@ -17,6 +19,7 @@ export type CollectionRecipeCard = {
   difficulty: string;
   illustration: string;
   ingredients: readonly Ingredient[];
+  tools: readonly string[];
 };
 
 const dayPickerItems: { key: DayKey; label: string }[] = [
@@ -37,7 +40,7 @@ export function CollectionsView({
   recipeMap: Record<string, CollectionRecipeCard>;
 }) {
   const {
-    state: { progress },
+    state: { progress, equipment },
     ready,
     addRecipeToDay,
     addIngredients,
@@ -46,6 +49,11 @@ export function CollectionsView({
   const [activeId, setActiveId] = useState<string>(collections[0]?.id ?? "");
   const [targetDay, setTargetDay] = useState<DayKey>("mon");
   const [notice, setNotice] = useState("");
+  const [pendingAction, setPendingAction] = useState<
+    | { kind: "planner"; recipe: CollectionRecipeCard }
+    | { kind: "shopping"; recipe: CollectionRecipeCard }
+    | null
+  >(null);
 
   const completedSet = new Set(progress.completedRecipeIds);
   const current = collections.find((c) => c.id === activeId) ?? collections[0];
@@ -158,6 +166,11 @@ export function CollectionsView({
                   className="subtle-button"
                   disabled={!ready}
                   onClick={() => {
+                    const check = evaluateRecipeEquipment(recipe, equipment);
+                    if (!equipment.configured || !check.compatible) {
+                      setPendingAction({ kind: "planner", recipe });
+                      return;
+                    }
                     addRecipeToDay(targetDay, recipe.id);
                     const dayLabel = dayPickerItems.find((d) => d.key === targetDay)?.label ?? "";
                     setNotice(`已把「${recipe.title}」加入${dayLabel}菜单。`);
@@ -170,6 +183,11 @@ export function CollectionsView({
                   className="subtle-button"
                   disabled={!ready}
                   onClick={() => {
+                    const check = evaluateRecipeEquipment(recipe, equipment);
+                    if (!equipment.configured || !check.compatible) {
+                      setPendingAction({ kind: "shopping", recipe });
+                      return;
+                    }
                     const added = addIngredients(recipe.id, recipe.ingredients);
                     if (added !== null) {
                       setNotice(
@@ -187,6 +205,40 @@ export function CollectionsView({
           );
         })}
       </ul>
+
+      <EquipmentConfirmModal
+        open={pendingAction !== null}
+        actionTitle={
+          pendingAction?.kind === "shopping"
+            ? "加入购物清单前，先确认你的锅具与工具"
+            : "加入一周菜单前，先确认你的锅具与工具"
+        }
+        dishes={
+          pendingAction
+            ? [{ id: pendingAction.recipe.id, title: pendingAction.recipe.title, tools: pendingAction.recipe.tools }]
+            : []
+        }
+        onClose={() => setPendingAction(null)}
+        onConfirm={(compatibleIds) => {
+          const action = pendingAction;
+          setPendingAction(null);
+          if (!action || !compatibleIds.includes(action.recipe.id)) return;
+          if (action.kind === "planner") {
+            addRecipeToDay(targetDay, action.recipe.id);
+            const dayLabel = dayPickerItems.find((d) => d.key === targetDay)?.label ?? "";
+            setNotice(`已把「${action.recipe.title}」加入${dayLabel}菜单。`);
+          } else {
+            const added = addIngredients(action.recipe.id, action.recipe.ingredients);
+            if (added !== null) {
+              setNotice(
+                added > 0
+                  ? `已把「${action.recipe.title}」的 ${added} 项食材加入购物清单。`
+                  : `「${action.recipe.title}」的食材已在购物清单中。`,
+              );
+            }
+          }
+        }}
+      />
     </div>
   );
 }

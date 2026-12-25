@@ -1,4 +1,5 @@
-import type { DayKey, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
+import { evaluateRecipeEquipment } from "@/lib/equipment";
+import type { DayKey, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
 
 export type MealRole = "main" | "veggie" | "soup" | "staple";
 
@@ -97,6 +98,7 @@ export type SmartPlannerCandidate = {
   timeMinutes: number;
   difficulty: string;
   ingredientNames: readonly string[];
+  tools?: readonly string[];
 };
 
 const soupIds = new Set([
@@ -256,6 +258,8 @@ export type SmartPlanOptions = {
   avoidSpicy: boolean;
   includeCustom: boolean;
   seed: number;
+  equipment?: KitchenEquipment;
+  onlyDoableWithEquipment?: boolean;
 };
 
 const orderedDays: readonly DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -277,6 +281,15 @@ export function filterCandidatesForOptions(
 ): SmartPlannerCandidate[] {
   return candidates.filter((item) => {
     if (!options.includeCustom && item.categoryId === "custom") return false;
+    if (
+      options.onlyDoableWithEquipment &&
+      options.equipment &&
+      item.tools &&
+      item.tools.length > 0 &&
+      !evaluateRecipeEquipment({ id: item.id, title: item.title, tools: item.tools }, options.equipment).compatible
+    ) {
+      return false;
+    }
     if (options.cuisineFilter !== "all" && item.categoryId !== options.cuisineFilter && item.categoryId !== "custom") {
       return false;
     }
@@ -368,10 +381,26 @@ export function generateSmartWeeklyPlan(
   options: SmartPlanOptions,
 ): { plan: WeeklyPlan; matchedPoolCount: number } {
   const filtered = filterCandidatesForOptions(allCandidates, options);
+  const equipmentSafeFallback = allCandidates.filter((c) => {
+    if (!options.includeCustom && c.categoryId === "custom") return false;
+    if (options.avoidSpicy && isSpicyRecipe(c)) return false;
+    if (
+      options.onlyDoableWithEquipment &&
+      options.equipment &&
+      c.tools &&
+      c.tools.length > 0 &&
+      !evaluateRecipeEquipment({ id: c.id, title: c.title, tools: c.tools }, options.equipment).compatible
+    ) {
+      return false;
+    }
+    return true;
+  });
   const effectivePool =
     filtered.length >= 4
       ? filtered
-      : allCandidates.filter((c) => (!options.avoidSpicy || !isSpicyRecipe(c)) && (options.includeCustom || c.categoryId !== "custom"));
+      : equipmentSafeFallback.length > 0
+        ? equipmentSafeFallback
+        : filtered;
 
   const shuffled = deterministicShuffle(effectivePool, options.seed + 17);
   const usedGlobal = new Set<string>();
@@ -391,7 +420,24 @@ export function rerollSingleDayPlan(
   options: SmartPlanOptions,
 ): string[] {
   const filtered = filterCandidatesForOptions(allCandidates, options);
-  const effectivePool = filtered.length >= options.dishesPerDay ? filtered : allCandidates;
+  const equipmentSafe = allCandidates.filter((c) => {
+    if (
+      options.onlyDoableWithEquipment &&
+      options.equipment &&
+      c.tools &&
+      c.tools.length > 0 &&
+      !evaluateRecipeEquipment({ id: c.id, title: c.title, tools: c.tools }, options.equipment).compatible
+    ) {
+      return false;
+    }
+    return true;
+  });
+  const effectivePool =
+    filtered.length >= options.dishesPerDay
+      ? filtered
+      : equipmentSafe.length > 0
+        ? equipmentSafe
+        : filtered;
   const shuffled = deterministicShuffle(effectivePool, options.seed * 31 + orderedDays.indexOf(day) + 7);
   const usedOtherDays = new Set<string>();
   for (const d of orderedDays) {

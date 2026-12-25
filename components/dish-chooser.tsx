@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
+import { EquipmentConfirmModal, KitchenEquipmentBar } from "@/components/kitchen-equipment";
 import { tutorialIllustration } from "@/data/tutorials";
+import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { evaluateFridgeMatch, fridgePresets } from "@/lib/fridge";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient, RecipeCategoryId } from "@/lib/types";
@@ -38,7 +40,7 @@ export function DishChooser({
   challenges: readonly ChooserChallenge[];
 }) {
   const {
-    state: { progress },
+    state: { progress, equipment },
     addIngredients,
     toggleFavorite,
     ready,
@@ -49,9 +51,20 @@ export function DishChooser({
   const [difficulty, setDifficulty] = useState<"all" | "入门" | "基础" | "进阶">("all");
   const [fridgeSelected, setFridgeSelected] = useState<string[]>([]);
   const [onlyUnfinished, setOnlyUnfinished] = useState(false);
+  const [onlyDoable, setOnlyDoable] = useState(true);
   const [mealIndex, setMealIndex] = useState(0);
   const [mealStatus, setMealStatus] = useState("");
   const [missingNotice, setMissingNotice] = useState<Record<string, string>>({});
+  const [pendingShop, setPendingShop] = useState<
+    | { kind: "meal" }
+    | { kind: "missing"; recipe: ChooserRecipe; missing: readonly Ingredient[] }
+    | null
+  >(null);
+
+  const compatibleCount = useMemo(
+    () => recipes.filter((r) => evaluateRecipeEquipment(r, equipment).compatible).length,
+    [recipes, equipment],
+  );
 
   const recipeMap = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const completedSet = useMemo(() => new Set(progress.completedRecipeIds), [progress.completedRecipeIds]);
@@ -63,6 +76,7 @@ export function DishChooser({
 
   const matchedRecipes = useMemo(() => {
     const base = recipes.filter((recipe) => {
+      if (onlyDoable && !evaluateRecipeEquipment(recipe, equipment).compatible) return false;
       if (timeLimit > 0 && recipe.timeMinutes > timeLimit) return false;
       if (cuisine !== "all" && recipe.categoryId !== cuisine) return false;
       if (difficulty !== "all" && recipe.difficulty !== difficulty) return false;
@@ -87,23 +101,34 @@ export function DishChooser({
         }
         return a.recipe.timeMinutes - b.recipe.timeMinutes;
       });
-  }, [recipes, timeLimit, cuisine, difficulty, fridgeSelected, onlyUnfinished, completedSet]);
+  }, [recipes, timeLimit, cuisine, difficulty, fridgeSelected, onlyUnfinished, onlyDoable, equipment, completedSet]);
 
   const currentMeal = challenges[mealIndex % challenges.length];
   const mealDishes = currentMeal.dishes
     .map((dish) => ({ ...dish, recipe: recipeMap.get(dish.recipeId) }))
     .filter((item): item is { role: string; recipeId: string; recipe: ChooserRecipe } => Boolean(item.recipe));
 
-  function addWholeMealToShopping() {
+  function executeAddWholeMeal(allowedIds?: string[]) {
+    const allowedSet = allowedIds ? new Set(allowedIds) : null;
     let totalAdded = 0;
     for (const item of mealDishes) {
+      if (allowedSet && !allowedSet.has(item.recipe.id)) continue;
       const added = addIngredients(item.recipe.id, item.recipe.ingredients);
       if (added !== null) totalAdded += added;
     }
-    setMealStatus(totalAdded > 0 ? `已将本桌 ${totalAdded} 项食材加入购物清单。` : "本桌食材均已在购物清单中。");
+    setMealStatus(totalAdded > 0 ? `已将可做菜谱共 ${totalAdded} 项食材加入购物清单。` : "本桌食材均已在购物清单中。");
   }
 
-  function addMissingToShopping(recipeId: string, missing: readonly Ingredient[]) {
+  function addWholeMealToShopping() {
+    const hasIncompat = mealDishes.some((d) => !evaluateRecipeEquipment(d.recipe, equipment).compatible);
+    if (!equipment.configured || hasIncompat) {
+      setPendingShop({ kind: "meal" });
+      return;
+    }
+    executeAddWholeMeal();
+  }
+
+  function executeAddMissing(recipeId: string, missing: readonly Ingredient[]) {
     const added = addIngredients(recipeId, missing);
     if (added !== null) {
       setMissingNotice((prev) => ({
@@ -111,6 +136,14 @@ export function DishChooser({
         [recipeId]: added > 0 ? `已加 ${added} 项缺料` : "缺料已在清单中",
       }));
     }
+  }
+
+  function addMissingToShopping(recipe: ChooserRecipe, missing: readonly Ingredient[]) {
+    if (!equipment.configured || !evaluateRecipeEquipment(recipe, equipment).compatible) {
+      setPendingShop({ kind: "missing", recipe, missing });
+      return;
+    }
+    executeAddMissing(recipe.id, missing);
   }
 
   return (
@@ -135,6 +168,16 @@ export function DishChooser({
           </span>
         </div>
       </section>
+
+      <div style={{ marginBottom: 20 }}>
+        <KitchenEquipmentBar
+          title="先确认我的锅具与工具（确保推荐的菜当前做得出来）"
+          compatibleCount={compatibleCount}
+          totalCount={recipes.length}
+          strictOnly={onlyDoable}
+          onToggleStrict={setOnlyDoable}
+        />
+      </div>
 
       <section className="panel chooser-filters" aria-label="选菜与冰箱反查条件">
         <div className="chooser-filter-group">
@@ -304,7 +347,7 @@ export function DishChooser({
                         type="button"
                         className="missing-add-btn"
                         disabled={!ready}
-                        onClick={() => addMissingToShopping(recipe.id, match.missingCore)}
+                        onClick={() => addMissingToShopping(recipe, match.missingCore)}
                       >
                         <Icon name="plus" size={13} />
                         {missingNotice[recipe.id] ?? `把缺的 ${match.missingCore.length} 样加进清单`}
@@ -411,6 +454,29 @@ export function DishChooser({
           )}
         </div>
       </section>
+
+      <EquipmentConfirmModal
+        open={pendingShop !== null}
+        actionTitle="加入购物清单前，先确认你的锅具与工具"
+        dishes={
+          pendingShop?.kind === "meal"
+            ? mealDishes.map((d) => ({ id: d.recipe.id, title: d.recipe.title, tools: d.recipe.tools }))
+            : pendingShop?.kind === "missing"
+              ? [{ id: pendingShop.recipe.id, title: pendingShop.recipe.title, tools: pendingShop.recipe.tools }]
+              : []
+        }
+        onClose={() => setPendingShop(null)}
+        onConfirm={(compatibleIds) => {
+          const action = pendingShop;
+          setPendingShop(null);
+          if (!action) return;
+          if (action.kind === "meal") {
+            executeAddWholeMeal(compatibleIds);
+          } else if (compatibleIds.includes(action.recipe.id)) {
+            executeAddMissing(action.recipe.id, action.missing);
+          }
+        }}
+      />
     </div>
   );
 }

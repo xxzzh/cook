@@ -1,7 +1,19 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
-import type { CustomRecipe, DayKey, Ingredient, Progress, Review, ShoppingItem, WeeklyPlan } from "@/lib/types";
+import { defaultEquipment } from "@/lib/equipment";
+import type {
+  CookwareId,
+  CustomRecipe,
+  DayKey,
+  Ingredient,
+  KitchenEquipment,
+  KitchenToolId,
+  Progress,
+  Review,
+  ShoppingItem,
+  WeeklyPlan,
+} from "@/lib/types";
 
 const storageKey = "zaotai-evolution.v1";
 
@@ -13,6 +25,7 @@ export type KitchenState = {
   shopping: ShoppingItem[];
   weeklyPlan: WeeklyPlan;
   customRecipes: CustomRecipe[];
+  equipment: KitchenEquipment;
 };
 
 const emptyProgress: Progress = {
@@ -40,6 +53,7 @@ const initialState: KitchenState = {
   shopping: [],
   weeklyPlan: emptyWeeklyPlan,
   customRecipes: [],
+  equipment: defaultEquipment,
 };
 
 const serverSnapshot = { state: initialState, ready: false, error: "" };
@@ -107,6 +121,30 @@ function isCustomRecipe(value: unknown): value is CustomRecipe {
   );
 }
 
+const validCookware = new Set<CookwareId>(["wok-28", "wok-32", "wok-36", "nonstick-pan", "soup-pot"]);
+const validTools = new Set<KitchenToolId>(["steamer", "thermometer", "strainer", "measuring-spoons", "single-burner"]);
+
+function sanitizeEquipment(raw: unknown): KitchenEquipment {
+  if (!raw || typeof raw !== "object") return defaultEquipment;
+  const obj = raw as Record<string, unknown>;
+  const cookware = Array.isArray(obj.cookware)
+    ? [...new Set(obj.cookware.filter((c): c is CookwareId => typeof c === "string" && validCookware.has(c as CookwareId)))]
+    : defaultEquipment.cookware;
+  const tools = Array.isArray(obj.tools)
+    ? [...new Set(obj.tools.filter((t): t is KitchenToolId => typeof t === "string" && validTools.has(t as KitchenToolId)))]
+    : defaultEquipment.tools;
+  const servingsScale =
+    typeof obj.servingsScale === "number" && obj.servingsScale >= 1 && obj.servingsScale <= 6
+      ? Math.round(obj.servingsScale)
+      : 2;
+  return {
+    configured: Boolean(obj.configured),
+    cookware,
+    tools,
+    servingsScale,
+  };
+}
+
 function sanitizeState(saved: Partial<KitchenState> | null | undefined): KitchenState {
   const progress = saved?.progress;
   const weeklyGoal =
@@ -126,6 +164,7 @@ function sanitizeState(saved: Partial<KitchenState> | null | undefined): Kitchen
     shopping: Array.isArray(saved?.shopping) ? saved.shopping.filter(isShoppingItem) : [],
     weeklyPlan: sanitizeWeeklyPlan(saved?.weeklyPlan),
     customRecipes: Array.isArray(saved?.customRecipes) ? saved.customRecipes.filter(isCustomRecipe) : [],
+    equipment: sanitizeEquipment(saved?.equipment),
   };
 }
 
@@ -292,6 +331,19 @@ const actions = {
   },
   clearWeeklyPlan() {
     return update((state) => ({ ...state, weeklyPlan: emptyWeeklyPlan }));
+  },
+  setEquipment(next: KitchenEquipment) {
+    return update((state) => ({
+      ...state,
+      equipment: sanitizeEquipment({ ...next, configured: true }),
+    }));
+  },
+  setServingsScale(servings: number) {
+    const clamped = Math.min(6, Math.max(1, Math.round(servings)));
+    return update((state) => ({
+      ...state,
+      equipment: { ...state.equipment, servingsScale: clamped },
+    }));
   },
   saveCustomRecipe(draft: Omit<CustomRecipe, "id" | "createdAt"> & { id?: string }) {
     return update((state) => {

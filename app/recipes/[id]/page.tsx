@@ -5,12 +5,13 @@ import { notFound } from "next/navigation";
 import { CookModeTrigger } from "@/components/cook-mode";
 import { Icon } from "@/components/icon";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
-import { CompletionButton, FavoriteRecipeButton, RecipeShoppingButton } from "@/components/recipe-actions";
+import { CompletionButton, FavoriteRecipeButton, RecipeEquipmentBanner, RecipeShoppingButton } from "@/components/recipe-actions";
 import { RecipeSteps } from "@/components/recipe-steps";
 import { ShareCardButton } from "@/components/share-card";
 import { recipeCategoriesById, recipes, recipesById, skillsById } from "@/data";
 import { getRecipeGuide } from "@/data/recipe-guides";
 import { getRecipeIllustration, tutorialIllustration } from "@/data/tutorials";
+import { estimateRecipeNutrition } from "@/lib/nutrition";
 import { explainIngredientUnit } from "@/lib/units";
 
 type Props = { params: Promise<{ id: string }> };
@@ -29,6 +30,7 @@ export default async function RecipePage({ params }: Props) {
   const guideSteps = getRecipeGuide(recipe.id);
   const coverSrc = tutorialIllustration(getRecipeIllustration(recipe.id));
   const keyStep = guideSteps.find((s) => s.isKeyStep);
+  const nutrition = estimateRecipeNutrition(recipe.ingredients, recipe.servings);
 
   return (
     <div className="inner-page">
@@ -88,6 +90,14 @@ export default async function RecipePage({ params }: Props) {
         </div>
       </header>
 
+      <RecipeEquipmentBanner
+        id={recipe.id}
+        title={recipe.title}
+        tools={recipe.tools}
+        perServingKcal={nutrition.perServingKcal}
+        perServingProteinG={nutrition.perServingProteinG}
+      />
+
       <div className="recipe-grid">
         <div className="detail-stack recipe-prep">
           <Panel title="食材清单" icon="bag">
@@ -108,7 +118,12 @@ export default async function RecipePage({ params }: Props) {
                 );
               })}
             </dl>
-            <RecipeShoppingButton id={recipe.id} ingredients={recipe.ingredients} />
+            <RecipeShoppingButton
+              id={recipe.id}
+              title={recipe.title}
+              tools={recipe.tools}
+              ingredients={recipe.ingredients}
+            />
           </Panel>
           <Panel title="所需工具" icon="utensils">
             <ul className="tag-list">

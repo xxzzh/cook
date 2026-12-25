@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
+import { EquipmentConfirmModal, KitchenEquipmentBar } from "@/components/kitchen-equipment";
 import { tutorialIllustration } from "@/data/tutorials";
+import { evaluateRecipeEquipment } from "@/lib/equipment";
 import {
   curatedWeekTemplates,
   filterCandidatesForOptions,
@@ -12,13 +14,15 @@ import {
   getDietaryTags,
   plannerSeriesList,
   rerollSingleDayPlan,
+  type CuratedWeekTemplate,
   type DietaryTag,
   type PlannerSeriesId,
   type SmartPlanOptions,
   type SmartPlannerCandidate,
 } from "@/lib/meal-planner-engine";
+import { estimateRecipeNutrition } from "@/lib/nutrition";
 import { dayKeys, useKitchen } from "@/lib/storage";
-import type { DayKey, Ingredient, RecipeCategoryId } from "@/lib/types";
+import type { DayKey, Ingredient, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
 
 export type PlannerRecipe = {
   id: string;
@@ -27,8 +31,10 @@ export type PlannerRecipe = {
   categoryTitle: string;
   timeMinutes: number;
   difficulty: string;
+  servings: number;
   illustration: string;
   ingredients: readonly Ingredient[];
+  tools: readonly string[];
 };
 
 const dayLabels: Record<DayKey, { short: string; full: string; sub: string }> = {
@@ -60,9 +66,15 @@ const tagBadges: Partial<Record<DietaryTag, string>> = {
   "weight-control": "控体重",
 };
 
+type PendingAction =
+  | { type: "smart-generate" }
+  | { type: "apply-template"; template: CuratedWeekTemplate }
+  | { type: "export-shopping" }
+  | null;
+
 export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }) {
   const {
-    state: { weeklyPlan, customRecipes },
+    state: { weeklyPlan, customRecipes, equipment },
     ready,
     addRecipeToDay,
     removeRecipeFromDay,
@@ -71,24 +83,41 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
     addIngredients,
   } = useKitchen();
 
-  // Smart generator state
   const [seriesId, setSeriesId] = useState<PlannerSeriesId>("fat-loss");
   const [cuisineFilter, setCuisineFilter] = useState<"all" | RecipeCategoryId>("all");
   const [dishesPerDay, setDishesPerDay] = useState<1 | 2 | 3>(2);
   const [maxTimeMinutes, setMaxTimeMinutes] = useState<0 | 15 | 20 | 30>(0);
   const [avoidSpicy, setAvoidSpicy] = useState(false);
   const [includeCustom, setIncludeCustom] = useState(true);
+  const [onlyDoable, setOnlyDoable] = useState(true);
   const [seed, setSeed] = useState(1);
   const [showTemplates, setShowTemplates] = useState(true);
 
-  // Manual picker state
   const [pickingDay, setPickingDay] = useState<DayKey | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [pickerFilter, setPickerFilter] = useState<PickerFilter>("all");
   const [status, setStatus] = useState("");
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
   const builtInMap = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const customMap = useMemo(() => new Map(customRecipes.map((r) => [r.id, r])), [customRecipes]);
+
+  const nutritionMap = useMemo(() => {
+    const map = new Map<string, { perServingKcal: number; perServingProteinG: number }>();
+    for (const r of recipes) {
+      map.set(r.id, estimateRecipeNutrition(r.ingredients, r.servings));
+    }
+    for (const c of customRecipes) {
+      map.set(c.id, estimateRecipeNutrition(c.ingredients, c.servings));
+    }
+    return map;
+  }, [recipes, customRecipes]);
+
+  const compatibleBuiltInCount = useMemo(
+    () =>
+      recipes.filter((r) => evaluateRecipeEquipment(r, equipment).compatible).length,
+    [recipes, equipment],
+  );
 
   const allCandidates = useMemo<SmartPlannerCandidate[]>(() => {
     const builtIns: SmartPlannerCandidate[] = recipes.map((r) => ({
@@ -98,6 +127,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       timeMinutes: r.timeMinutes,
       difficulty: r.difficulty,
       ingredientNames: r.ingredients.map((ing) => ing.name),
+      tools: r.tools,
     }));
     const customs: SmartPlannerCandidate[] = customRecipes.map((r) => ({
       id: r.id,
@@ -106,6 +136,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       timeMinutes: r.timeMinutes,
       difficulty: r.tag,
       ingredientNames: r.ingredients.map((ing) => ing.name),
+      tools: [],
     }));
     return [...builtIns, ...customs];
   }, [recipes, customRecipes]);
@@ -124,8 +155,10 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       avoidSpicy,
       includeCustom,
       seed,
+      equipment,
+      onlyDoableWithEquipment: onlyDoable,
     }),
-    [seriesId, cuisineFilter, dishesPerDay, maxTimeMinutes, avoidSpicy, includeCustom, seed],
+    [seriesId, cuisineFilter, dishesPerDay, maxTimeMinutes, avoidSpicy, includeCustom, seed, equipment, onlyDoable],
   );
 
   const matchedPoolCount = useMemo(
@@ -147,11 +180,15 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
     const list = allCandidates.map((c) => {
       const builtIn = builtInMap.get(c.id);
       const tags = getDietaryTags(c);
+      const equipCheck = builtIn
+        ? evaluateRecipeEquipment(builtIn, equipment)
+        : { compatible: true, missingRequired: [], tips: [] };
       return {
         id: c.id,
         title: c.categoryId === "custom" ? `${c.title}（私房菜）` : c.title,
         categoryId: c.categoryId,
         tags,
+        equipCheck,
         meta: builtIn
           ? `${builtIn.categoryTitle} · ${builtIn.timeMinutes} 分钟 · ${builtIn.difficulty}`
           : `${c.difficulty} · ${c.timeMinutes} 分钟`,
@@ -160,6 +197,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
     });
 
     return list.filter((item) => {
+      if (onlyDoable && !item.equipCheck.compatible) return false;
       if (pickerFilter === "chinese" && item.categoryId !== "chinese") return false;
       if (pickerFilter === "western" && item.categoryId !== "western") return false;
       if (pickerFilter === "japanese" && item.categoryId !== "japanese") return false;
@@ -173,19 +211,117 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       if (!q) return true;
       return `${item.title} ${item.meta}`.toLowerCase().includes(q);
     });
-  }, [allCandidates, builtInMap, pickerFilter, searchQuery]);
+  }, [allCandidates, builtInMap, equipment, onlyDoable, pickerFilter, searchQuery]);
 
-  function handleSmartGenerate() {
+  function runSmartGenerate(activeEquipment: KitchenEquipment) {
     const nextSeed = seed + 1;
     setSeed(nextSeed);
     const { plan, matchedPoolCount: poolSize } = generateSmartWeeklyPlan(allCandidates, {
       ...smartOptions,
+      equipment: activeEquipment,
       seed: nextSeed,
     });
     setWeeklyPlan(plan);
     setStatus(
-      `已按「${activeSeriesMeta.title}」为你智能排好周一到周日菜单（候选池 ${poolSize} 道，每天 ${dishesPerDay} 道，尽量不重样）。不合胃口可随时再点「换一套」或单天微调！`,
+      `已按「${activeSeriesMeta.title}」结合你的锅具智能排好一周菜单（候选池 ${poolSize} 道，每天 ${dishesPerDay} 道，全部当前做得出来）。`,
     );
+  }
+
+  function runApplyTemplate(tpl: CuratedWeekTemplate, activeEquipment: KitchenEquipment) {
+    if (!onlyDoable) {
+      setWeeklyPlan(tpl.plan);
+      setStatus(`已套用「${tpl.title}」，你可以继续自由调整任意一天。`);
+      return;
+    }
+    const nextPlan: WeeklyPlan = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+    let swapped = 0;
+    const used = new Set<string>();
+    const doablePool = allCandidates.filter((c) => {
+      const b = builtInMap.get(c.id);
+      return !b || evaluateRecipeEquipment(b, activeEquipment).compatible;
+    });
+
+    for (const day of dayKeys) {
+      const dayList: string[] = [];
+      for (const id of tpl.plan[day]) {
+        const b = builtInMap.get(id);
+        if (!b || evaluateRecipeEquipment(b, activeEquipment).compatible) {
+          dayList.push(id);
+          used.add(id);
+        } else {
+          const replacement = doablePool.find((cand) => !used.has(cand.id) && !dayList.includes(cand.id));
+          if (replacement) {
+            dayList.push(replacement.id);
+            used.add(replacement.id);
+            swapped++;
+          }
+        }
+      }
+      nextPlan[day] = dayList;
+    }
+
+    setWeeklyPlan(nextPlan);
+    setStatus(
+      swapped > 0
+        ? `已套用「${tpl.title}」，并自动将其中 ${swapped} 道缺锅具的菜替换为当前可做的菜谱。`
+        : `已套用「${tpl.title}」，全部菜谱用你的当前锅具都能做出来。`,
+    );
+  }
+
+  function runExportShopping(allowedIds?: string[]) {
+    const allowedSet = allowedIds ? new Set(allowedIds) : null;
+    let addedTotal = 0;
+    let exportedDishCount = 0;
+    for (const id of allPlannedIds) {
+      if (allowedSet && !allowedSet.has(id)) continue;
+      const builtIn = builtInMap.get(id);
+      if (builtIn) {
+        const added = addIngredients(builtIn.id, builtIn.ingredients);
+        if (added !== null) addedTotal += added;
+        exportedDishCount++;
+        continue;
+      }
+      const custom = customMap.get(id);
+      if (custom) {
+        const added = addIngredients(custom.id, custom.ingredients);
+        if (added !== null) addedTotal += added;
+        exportedDishCount++;
+      }
+    }
+    setStatus(
+      addedTotal > 0
+        ? `已把 ${exportedDishCount} 道菜共 ${addedTotal} 项食材导入购物清单（支持按人数缩放与超市分区自动合并）。`
+        : "选中菜谱的食材均已在购物清单中。",
+    );
+  }
+
+  function handleSmartClick() {
+    if (!equipment.configured) {
+      setPendingAction({ type: "smart-generate" });
+      return;
+    }
+    runSmartGenerate(equipment);
+  }
+
+  function handleTemplateClick(tpl: CuratedWeekTemplate) {
+    if (!equipment.configured) {
+      setPendingAction({ type: "apply-template", template: tpl });
+      return;
+    }
+    runApplyTemplate(tpl, equipment);
+  }
+
+  function handleExportClick() {
+    const plannedBuiltIns = [...new Set(allPlannedIds)]
+      .map((id) => builtInMap.get(id))
+      .filter((r): r is PlannerRecipe => Boolean(r));
+    const hasIncompatible = plannedBuiltIns.some((r) => !evaluateRecipeEquipment(r, equipment).compatible);
+
+    if (!equipment.configured || hasIncompatible) {
+      setPendingAction({ type: "export-shopping" });
+      return;
+    }
+    runExportShopping();
   }
 
   function handleRerollDay(day: DayKey) {
@@ -196,33 +332,37 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       seed: nextSeed,
     });
     setWeeklyPlan({ ...weeklyPlan, [day]: nextIds });
-    setStatus(`已按当前偏好重新为${dayLabels[day].full}换了一组菜。`);
+    setStatus(`已按当前偏好和锅具为${dayLabels[day].full}换了一组做得出来的菜。`);
   }
 
-  function exportWeekToShopping() {
-    let addedTotal = 0;
-    for (const id of allPlannedIds) {
-      const builtIn = builtInMap.get(id);
-      if (builtIn) {
-        const added = addIngredients(builtIn.id, builtIn.ingredients);
-        if (added !== null) addedTotal += added;
-        continue;
-      }
-      const custom = customMap.get(id);
-      if (custom) {
-        const added = addIngredients(custom.id, custom.ingredients);
-        if (added !== null) addedTotal += added;
-      }
+  const modalDishes = useMemo(() => {
+    if (!pendingAction) return [];
+    if (pendingAction.type === "export-shopping") {
+      return [...new Set(allPlannedIds)]
+        .map((id) => builtInMap.get(id))
+        .filter((r): r is PlannerRecipe => Boolean(r))
+        .map((r) => ({ id: r.id, title: r.title, tools: r.tools }));
     }
-    setStatus(
-      addedTotal > 0
-        ? `已把本周 ${allPlannedIds.length} 道菜共 ${addedTotal} 项食材导入购物清单（已自动按超市分区合并同类食材）。`
-        : "本周计划的菜谱食材均已在购物清单中。",
-    );
-  }
+    if (pendingAction.type === "apply-template") {
+      const ids = [...new Set(dayKeys.flatMap((d) => pendingAction.template.plan[d]))];
+      return ids
+        .map((id) => builtInMap.get(id))
+        .filter((r): r is PlannerRecipe => Boolean(r))
+        .map((r) => ({ id: r.id, title: r.title, tools: r.tools }));
+    }
+    return [];
+  }, [pendingAction, allPlannedIds, builtInMap]);
 
   return (
     <div className="planner-page detail-stack">
+      <KitchenEquipmentBar
+        title="第一步：先确认你的锅具与工具（大锅 / 铁锅 / 平底锅 / 蒸锅）"
+        compatibleCount={compatibleBuiltInCount}
+        totalCount={recipes.length}
+        strictOnly={onlyDoable}
+        onToggleStrict={setOnlyDoable}
+      />
+
       {/* Smart Series Generator Studio */}
       <section className="panel smart-planner-panel" aria-labelledby="smart-planner-heading">
         <div className="smart-planner-head">
@@ -230,11 +370,11 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
             <span className="eyebrow">SMART MEAL GENERATOR · 8 SERIES</span>
             <h2 id="smart-planner-heading">智能排菜工作台（选系列 + 偏好，一键排满一周）</h2>
             <p className="muted">
-              先选你这周想走的饮食系列，再叠加菜系、每日几道与耗时限制；排完后每一天都还能自由增删或手动替换。
+              先选饮食系列，再叠加菜系、每日几道与耗时限制；系统会自动结合你勾选的锅具排菜，排完后每天都能手动微调。
             </p>
           </div>
           <span className="smart-pool-badge">
-            当前匹配 <strong>{matchedPoolCount}</strong> 道菜
+            当前可做匹配 <strong>{matchedPoolCount}</strong> 道菜
           </span>
         </div>
 
@@ -361,7 +501,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
               type="button"
               className="button dark"
               disabled={!ready}
-              onClick={handleSmartGenerate}
+              onClick={handleSmartClick}
             >
               <Icon name="shuffle" size={16} /> 智能排一周（{activeSeriesMeta.shortTitle}）
             </button>
@@ -381,7 +521,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
         <section aria-label="一键套用精选主题周模板">
           <div className="section-top" style={{ marginBottom: 10 }}>
             <h3 className="template-section-heading">
-              <Icon name="sparkles" size={16} /> 6 套营养师思路现成主题周（一键套用）
+              <Icon name="sparkles" size={16} /> 6 套精选主题周（自动按你的锅具替换不可做的菜）
             </h3>
             <span className="muted" style={{ fontSize: 12.5 }}>
               套用后依然可以对任意一天增删或单天重抽
@@ -394,10 +534,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
                 type="button"
                 className="template-card"
                 disabled={!ready}
-                onClick={() => {
-                  setWeeklyPlan(tpl.plan);
-                  setStatus(`已套用「${tpl.title}」，你可以继续按口味自由调整任意一天。`);
-                }}
+                onClick={() => handleTemplateClick(tpl)}
               >
                 <span className="template-tag">{tpl.seriesLabel}</span>
                 <strong>{tpl.title}</strong>
@@ -418,7 +555,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
               {uniqueRecipeCount > 0 && <small>（{uniqueRecipeCount} 个不重样菜谱）</small>}
             </h2>
             <p className="muted">
-              每一天都可以点「+ 自选」自己挑菜，或点「换这天」只重抽这一天。排好后一键汇总进超市分区购物清单。
+              每天都附有单人热量与蛋白质参考。排好后一键汇总到购物清单（加入前会再次核对你的锅具）。
             </p>
           </div>
 
@@ -427,7 +564,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
               type="button"
               className="button dark"
               disabled={!ready || allPlannedIds.length === 0}
-              onClick={exportWeekToShopping}
+              onClick={handleExportClick}
             >
               <Icon name="bag" size={16} /> 一键汇总本周食材到清单
             </button>
@@ -462,19 +599,27 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
         {dayKeys.map((day) => {
           const dayIds = weeklyPlan[day];
           const meta = dayLabels[day];
+          const dayKcal = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingKcal ?? 0), 0);
+          const dayProtein = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingProteinG ?? 0), 0);
+
           return (
             <section key={day} className="panel day-card" aria-label={meta.full}>
               <div className="day-card-head">
                 <div>
                   <strong>{meta.short}</strong>
                   <small>{meta.sub}</small>
+                  {dayIds.length > 0 && (
+                    <span className="day-nutrition-pill">
+                      约 {dayKcal} kcal · 蛋白 {dayProtein}g/人
+                    </span>
+                  )}
                 </div>
                 <div className="day-head-actions">
                   <button
                     type="button"
                     className="subtle-button"
                     disabled={!ready}
-                    title={`按当前系列为${meta.short}智能换一组菜`}
+                    title={`按当前系列和锅具为${meta.short}智能换一组菜`}
                     onClick={() => handleRerollDay(day)}
                   >
                     <Icon name="shuffle" size={13} /> 换这天
@@ -505,6 +650,8 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
                     const title = builtIn?.title ?? custom?.title ?? "已移除菜谱";
                     const time = builtIn?.timeMinutes ?? custom?.timeMinutes ?? 15;
                     const href = builtIn ? `/recipes/${id}` : "/my-recipes";
+                    const equipCheck = builtIn ? evaluateRecipeEquipment(builtIn, equipment) : null;
+                    const nut = nutritionMap.get(id);
                     const tags = candidate
                       ? getDietaryTags(candidate)
                           .map((t) => tagBadges[t])
@@ -533,8 +680,14 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
                             <strong>{title}</strong>
                             <small>
                               {builtIn ? builtIn.categoryTitle : "私房菜"} · {time} 分钟
+                              {nut && ` · ${nut.perServingKcal} kcal`}
                               {tags.length > 0 && ` · ${tags.join("/")}`}
                             </small>
+                            {equipCheck && !equipCheck.compatible && (
+                              <span className="equip-missing-inline">
+                                <Icon name="warning" size={11} /> 缺 {equipCheck.missingRequired.join("、")}
+                              </span>
+                            )}
                           </span>
                         </Link>
                         <button
@@ -603,7 +756,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
             <ul className="picker-list">
               {pickerOptions.length === 0 ? (
                 <li className="day-empty" style={{ textAlign: "center" }}>
-                  当前筛选下暂无匹配菜谱，换个标签或关键词试试。
+                  当前筛选或锅具条件下暂无匹配菜谱，可放宽条件或修改锅具设置。
                 </li>
               ) : (
                 pickerOptions.map((item) => {
@@ -647,6 +800,11 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
                             {item.meta}
                             {badges.length > 0 && ` · ${badges.join(" / ")}`}
                           </small>
+                          {!item.equipCheck.compatible && (
+                            <span className="equip-missing-inline">
+                              <Icon name="warning" size={11} /> 缺 {item.equipCheck.missingRequired.join("、")}
+                            </span>
+                          )}
                         </span>
                         <span className="picker-row-action">
                           {alreadyAdded ? (
@@ -668,6 +826,29 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
           </div>
         </div>
       )}
+
+      <EquipmentConfirmModal
+        open={pendingAction !== null}
+        actionTitle={
+          pendingAction?.type === "export-shopping"
+            ? "加入购物清单前，先核对你的锅具与工具"
+            : "生成一周做菜清单前，先确认你的锅具与工具"
+        }
+        dishes={modalDishes}
+        onClose={() => setPendingAction(null)}
+        onConfirm={(compatibleIds, nextEquipment) => {
+          const action = pendingAction;
+          setPendingAction(null);
+          if (!action) return;
+          if (action.type === "smart-generate") {
+            runSmartGenerate(nextEquipment);
+          } else if (action.type === "apply-template") {
+            runApplyTemplate(action.template, nextEquipment);
+          } else if (action.type === "export-shopping") {
+            runExportShopping(compatibleIds);
+          }
+        }}
+      />
     </div>
   );
 }

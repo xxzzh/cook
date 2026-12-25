@@ -2,11 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { loadFromRoot } = require("./ts-loader.cjs");
 
-const { classifyAisle, combineAmounts, mergeShoppingItems } = loadFromRoot("lib/shopping-merge.ts");
+const { classifyAisle, combineAmounts, mergeShoppingItems, scaleAmount } = loadFromRoot("lib/shopping-merge.ts");
 const { rescueCases, rescueCategories } = loadFromRoot("data/rescue-guide.ts");
 const { recipeCollections } = loadFromRoot("data/collections.ts");
 const { recipes, recipesById } = loadFromRoot("data/index.ts");
 const { getGlobalSearchItems } = loadFromRoot("lib/search-index.ts");
+const { evaluateRecipeEquipment } = loadFromRoot("lib/equipment.ts");
+const { estimateRecipeNutrition } = loadFromRoot("lib/nutrition.ts");
 const {
   curatedWeekTemplates,
   generateSmartWeeklyPlan,
@@ -137,4 +139,73 @@ test("smart weekly planner generates balanced non-empty 7-day menus across serie
     seed: 9,
   });
   assert.equal(rerolled.length, 2);
+});
+
+test("equipment check filters steamed dishes when user lacks a steamer and stir-fries when user only has a soup pot", () => {
+  const noSteamer = {
+    configured: true,
+    cookware: ["wok-32", "soup-pot"],
+    tools: ["strainer"],
+    servingsScale: 2,
+  };
+  const steamedFish = recipesById.get("steamed-fish");
+  const tomatoEggs = recipesById.get("tomato-eggs");
+
+  const fishCheck = evaluateRecipeEquipment(steamedFish, noSteamer);
+  assert.equal(fishCheck.compatible, false);
+  assert.ok(fishCheck.missingRequired.some((m) => m.includes("蒸锅")));
+
+  const eggCheck = evaluateRecipeEquipment(tomatoEggs, noSteamer);
+  assert.equal(eggCheck.compatible, true);
+  assert.ok(eggCheck.tips.some((t) => t.includes("32 cm")));
+
+  const soupPotOnly = {
+    configured: true,
+    cookware: ["soup-pot"],
+    tools: ["strainer", "single-burner"],
+    servingsScale: 1,
+  };
+  assert.equal(evaluateRecipeEquipment(tomatoEggs, soupPotOnly).compatible, false);
+  assert.equal(evaluateRecipeEquipment(recipesById.get("blanched-choy-sum"), soupPotOnly).compatible, true);
+
+  const candidates = recipes.map((r) => ({
+    id: r.id,
+    title: r.title,
+    categoryId: r.categoryId,
+    timeMinutes: r.timeMinutes,
+    difficulty: r.difficulty,
+    ingredientNames: r.ingredients.map((i) => i.name),
+    tools: r.tools,
+  }));
+
+  const safePlan = generateSmartWeeklyPlan(candidates, {
+    seriesId: "low-oil",
+    cuisineFilter: "all",
+    dishesPerDay: 2,
+    maxTimeMinutes: 0,
+    avoidSpicy: false,
+    includeCustom: false,
+    seed: 5,
+    equipment: noSteamer,
+    onlyDoableWithEquipment: true,
+  });
+
+  for (const ids of Object.values(safePlan.plan)) {
+    for (const id of ids) {
+      const r = recipesById.get(id);
+      assert.equal(evaluateRecipeEquipment(r, noSteamer).compatible, true, `Incompatible recipe ${id} slipped into plan`);
+    }
+  }
+});
+
+test("shopping scaling and per-serving nutrition estimates produce valid values across all 61 recipes", () => {
+  assert.equal(scaleAmount("200 g", 0.5), "100 g");
+  assert.equal(scaleAmount("2 个", 1.5), "3 个");
+  assert.equal(combineAmounts(["200 g", "100 g"], 2), "600 g");
+
+  for (const r of recipes) {
+    const nut = estimateRecipeNutrition(r.ingredients, r.servings);
+    assert.ok(nut.perServingKcal >= 40 && nut.perServingKcal <= 1500, `Unexpected kcal for ${r.id}: ${nut.perServingKcal}`);
+    assert.ok(nut.perServingProteinG >= 2 && nut.perServingProteinG <= 120, `Unexpected protein for ${r.id}: ${nut.perServingProteinG}`);
+  }
 });

@@ -21,6 +21,7 @@ export default function CollectionsPage() {
       difficulty: r.difficulty,
       illustration: getRecipeIllustration(r.id),
       ingredients: r.ingredients,
+      tools: r.tools,
     };
   }
 

@@ -63,6 +63,22 @@ export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 export type WeeklyPlan = Record<DayKey, string[]>;
 
+export type CookwareId = "wok-28" | "wok-32" | "wok-36" | "nonstick-pan" | "soup-pot";
+
+export type KitchenToolId =
+  | "steamer"
+  | "thermometer"
+  | "strainer"
+  | "measuring-spoons"
+  | "single-burner";
+
+export type KitchenEquipment = {
+  configured: boolean;
+  cookware: CookwareId[];
+  tools: KitchenToolId[];
+  servingsScale: number;
+};
+
 export type CustomRecipeStep = {
   phase: string;
   text: string;
