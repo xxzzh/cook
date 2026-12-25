@@ -52,6 +52,7 @@ export function DishChooser({
   const [fridgeSelected, setFridgeSelected] = useState<string[]>([]);
   const [onlyUnfinished, setOnlyUnfinished] = useState(false);
   const [onlyDoable, setOnlyDoable] = useState(true);
+  const [visibleLimit, setVisibleLimit] = useState(12);
   const [mealIndex, setMealIndex] = useState(0);
   const [mealStatus, setMealStatus] = useState("");
   const [missingNotice, setMissingNotice] = useState<Record<string, string>>({});
@@ -286,8 +287,9 @@ export function DishChooser({
       </section>
 
       {matchedRecipes.length > 0 ? (
-        <ul className="recipe-catalog-grid">
-          {matchedRecipes.map(({ recipe, match }) => {
+        <>
+          <ul className="recipe-catalog-grid">
+            {matchedRecipes.slice(0, visibleLimit).map(({ recipe, match }) => {
             const isDone = completedSet.has(recipe.id);
             const isFav = favoriteSet.has(recipe.id);
             const readyToCook = match !== null && match.missingCore.length === 0;
@@ -368,7 +370,19 @@ export function DishChooser({
               </li>
             );
           })}
-        </ul>
+          </ul>
+          {matchedRecipes.length > visibleLimit && (
+            <div className="chooser-load-more">
+              <button
+                type="button"
+                className="button outline"
+                onClick={() => setVisibleLimit((n) => n + 18)}
+              >
+                展开更多匹配菜谱（还剩 {matchedRecipes.length - visibleLimit} 道）
+              </button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="panel chooser-empty">
           <Icon name="compass" size={28} />

@@ -7251,3 +7251,424 @@ ol {
     margin-top: 4px;
   }
 }
+
+/* ==================== PHASE 1+2 UX POLISH (TOPBAR PILL / GROUPED SIDEBAR / DECK / COOKMODE DOCK / BASKET) ==================== */
+
+.sidebar-sections {
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+  padding-bottom: 10px;
+}
+
+.sidebar-group {
+  display: grid;
+  gap: 2px;
+}
+
+.topbar-equip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid #d5e0cd;
+  background: #f1f6ee;
+  color: var(--green-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.topbar-equip-pill:hover {
+  border-color: var(--green);
+  background: #e7f0e2;
+}
+
+.topbar-equip-pill.unconfigured {
+  border-color: #e4bfae;
+  background: #fdf0e9;
+  color: var(--terracotta-dark);
+}
+
+.mobile-nav-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.mobile-nav-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--terracotta);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.intro-rescue-pill {
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.intro-rescue-pill:hover {
+  background: var(--terracotta-pale);
+  border-color: #e2b8a5;
+  color: var(--terracotta-dark);
+}
+
+.home-action-deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.home-deck-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.home-deck-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: #b7c9b0;
+}
+
+.home-deck-card.primary-deck {
+  background: linear-gradient(135deg, #eef4ea 0%, #f9f7ef 100%);
+  border-color: #cde0c6;
+}
+
+.home-deck-card > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.home-deck-card strong {
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.home-deck-card small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.home-deck-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-deck-icon.sage {
+  background: var(--green-pale);
+  color: var(--green-dark);
+}
+
+.home-deck-icon.peach {
+  background: var(--terracotta-pale);
+  color: var(--terracotta-dark);
+}
+
+.home-deck-icon.sand {
+  background: #f3ead8;
+  color: #7d5b2d;
+}
+
+.home-deck-icon.teal {
+  background: #e4f1ef;
+  color: #2f665f;
+}
+
+/* Cook Mode Persistent Multi-Timer Dock & Step Ingredients */
+.cook-floating-timers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 20px;
+  background: #f0f4eb;
+  border-bottom: 1px solid #d9e4d1;
+}
+
+.cook-float-timer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid #c9dac0;
+  font-size: 12.5px;
+}
+
+.cook-float-timer-chip.ended {
+  background: #fdece6;
+  border-color: #e4a993;
+  color: var(--terracotta-dark);
+}
+
+.cook-float-timer-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.cook-float-timer-jump strong {
+  font-family: Georgia, serif;
+  font-size: 14px;
+  color: var(--green-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.cook-float-timer-chip.ended .cook-float-timer-jump strong {
+  color: var(--terracotta-dark);
+}
+
+.cook-float-timer-btn {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--green-pale);
+  color: var(--green-dark);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.cook-card-top-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cook-step-ing-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f6f7f1;
+  border: 1px solid #e4e8db;
+}
+
+.cook-step-ing-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.cook-step-ing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.cook-step-ing-chip strong {
+  color: var(--ink);
+}
+
+.cook-step-ing-chip em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Recipe Quick Plan Popover & Live Servings Scaler */
+.quick-plan-wrap {
+  position: relative;
+}
+
+.button.plan-active {
+  border-color: var(--green);
+  background: #eef4eb;
+  color: var(--green-dark);
+}
+
+.quick-plan-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 25;
+  width: min(320px, 85vw);
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: 0 14px 32px rgba(38, 48, 36, 0.14);
+  display: grid;
+  gap: 10px;
+}
+
+.quick-plan-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-plan-days button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: #fafaf6;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.quick-plan-days button.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  font-weight: 600;
+}
+
+.quick-plan-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.recipe-servings-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.recipe-servings-bar .pill-options button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Shopping List Staples Filter & Collapsible Basket */
+.shopping-staples-bar {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f5f7f0;
+  border: 1px solid #e2e8d9;
+}
+
+.shopping-all-done {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: #eef4eb;
+  border: 1px solid #d4e3ce;
+  color: var(--green-dark);
+}
+
+.shopping-all-done strong {
+  display: block;
+  font-size: 15px;
+}
+
+.shopping-basket-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.shopping-basket-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7f6f1;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.shopping-basket-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.shopping-basket-toggle .rotated {
+  transform: rotate(90deg);
+}
+
+.shopping-basket-list {
+  margin-top: 8px;
+  opacity: 0.78;
+}
+
+.chooser-load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 1120px) {
+  .home-action-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .topbar-equip-pill span {
+    max-width: 105px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cook-nav-btn {
+    min-height: 50px;
+  }
+}
+
+@media (max-width: 600px) {
+  .home-action-deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

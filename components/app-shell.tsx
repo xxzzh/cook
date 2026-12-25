@@ -2,59 +2,81 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GoalRing } from "@/components/goal-ring";
 import { BrandMark, Icon, type IconName } from "@/components/icon";
+import { EquipmentConfirmModal } from "@/components/kitchen-equipment";
+import { cookwareCatalog } from "@/lib/equipment";
 import type { SearchItem } from "@/lib/search-index";
 import { computeStreak, countRecentDays, useKitchen } from "@/lib/storage";
 
 type NavItem = {
   href: string;
   label: string;
+  mobileLabel?: string;
   icon: IconName;
   match?: (pathname: string) => boolean;
 };
 
-const navItems: NavItem[] = [
-  { href: "/", label: "学习概览", icon: "dashboard", match: (p) => p === "/" },
+type NavSection = {
+  title: string;
+  items: NavItem[];
+};
+
+const navSections: NavSection[] = [
   {
-    href: "/roadmap",
-    label: "学习路线",
-    icon: "map",
-    match: (p) => p === "/roadmap" || p.startsWith("/skills/") || p.startsWith("/challenges/"),
+    title: "选菜排餐",
+    items: [
+      { href: "/", label: "今天吃什么", mobileLabel: "首页", icon: "dashboard", match: (p) => p === "/" },
+      { href: "/choose", label: "冰箱选菜", mobileLabel: "选菜", icon: "compass", match: (p) => p === "/choose" },
+      { href: "/planner", label: "一周智能排菜", mobileLabel: "周计划", icon: "calendar", match: (p) => p === "/planner" },
+      {
+        href: "/recipes",
+        label: "全部菜谱",
+        mobileLabel: "菜谱",
+        icon: "utensils",
+        match: (p) => p === "/recipes" || p.startsWith("/recipes/"),
+      },
+      { href: "/collections", label: "场景专题", icon: "sparkles", match: (p) => p === "/collections" },
+    ],
   },
   {
-    href: "/recipes",
-    label: "菜谱分类",
-    icon: "utensils",
-    match: (p) => p === "/recipes" || p.startsWith("/recipes/"),
+    title: "买菜备料",
+    items: [
+      { href: "/shopping", label: "购物清单", mobileLabel: "买菜", icon: "bag", match: (p) => p === "/shopping" },
+    ],
   },
-  { href: "/collections", label: "场景专题", icon: "sparkles", match: (p) => p === "/collections" },
-  { href: "/choose", label: "今晚做什么", icon: "compass", match: (p) => p === "/choose" },
-  { href: "/planner", label: "一周菜单", icon: "calendar", match: (p) => p === "/planner" },
-  { href: "/shopping", label: "购物清单", icon: "bag", match: (p) => p === "/shopping" },
-  { href: "/my-recipes", label: "私房菜谱", icon: "journal", match: (p) => p === "/my-recipes" },
-  { href: "/tools", label: "厨房工具箱", icon: "sliders", match: (p) => p === "/tools" },
-  { href: "/pantry", label: "厨房图鉴", icon: "book", match: (p) => p === "/pantry" },
-  { href: "/cards", label: "速查与急救", icon: "cards", match: (p) => p === "/cards" },
-  { href: "/reviews", label: "复盘记录", icon: "layers", match: (p) => p === "/reviews" },
-  { href: "/profile", label: "厨房档案", icon: "chart", match: (p) => p === "/profile" },
-  { href: "/safety", label: "厨房安全", icon: "shield", match: (p) => p === "/safety" },
+  {
+    title: "新手成长",
+    items: [
+      {
+        href: "/roadmap",
+        label: "5 阶段学炒菜",
+        icon: "map",
+        match: (p) => p === "/roadmap" || p.startsWith("/skills/") || p.startsWith("/challenges/"),
+      },
+      { href: "/cards", label: "速查与翻车急救", icon: "cards", match: (p) => p === "/cards" },
+      { href: "/tools", label: "厨房工具箱", icon: "sliders", match: (p) => p === "/tools" },
+    ],
+  },
+  {
+    title: "我的厨房",
+    items: [
+      { href: "/my-recipes", label: "私房菜谱", icon: "journal", match: (p) => p === "/my-recipes" },
+      { href: "/reviews", label: "复盘记录", icon: "layers", match: (p) => p === "/reviews" },
+      { href: "/profile", label: "厨房档案与备份", icon: "chart", match: (p) => p === "/profile" },
+      { href: "/pantry", label: "厨房图鉴", icon: "book", match: (p) => p === "/pantry" },
+      { href: "/safety", label: "厨房安全", icon: "shield", match: (p) => p === "/safety" },
+    ],
+  },
 ];
 
 const mobileNavItems: NavItem[] = [
-  navItems[0],
-  navItems[1],
-  navItems[2],
-  navItems[4],
-  navItems[5],
-];
-
-const quickTracks: { href: string; label: string; dot: string }[] = [
-  { href: "/recipes/category/chinese", label: "中国家常菜", dot: "terracotta" },
-  { href: "/recipes/category/western", label: "西餐日常料理", dot: "sage" },
-  { href: "/recipes/category/japanese", label: "日餐温暖家常", dot: "sand" },
-  { href: "/cards#rescue", label: "翻车急救箱", dot: "lavender" },
+  navSections[0].items[0], // 首页
+  navSections[0].items[1], // 选菜
+  navSections[0].items[2], // 周计划
+  navSections[1].items[0], // 买菜
+  navSections[0].items[3], // 菜谱
 ];
 
 const kindLabels: Record<SearchItem["kind"], string> = {
@@ -68,40 +90,59 @@ const kindLabels: Record<SearchItem["kind"], string> = {
 };
 
 const pageTitleMap: { test: (p: string) => boolean; title: string }[] = [
-  { test: (p) => p === "/", title: "学习概览" },
-  { test: (p) => p === "/roadmap", title: "学习路线" },
+  { test: (p) => p === "/", title: "今天吃什么" },
+  { test: (p) => p === "/roadmap", title: "5 阶段学炒菜" },
   { test: (p) => p.startsWith("/skills/"), title: "技能关卡" },
   { test: (p) => p.startsWith("/challenges/"), title: "阶段毕业挑战" },
-  { test: (p) => p === "/recipes" || p.startsWith("/recipes/category/"), title: "菜谱分类" },
-  { test: (p) => p.startsWith("/recipes/"), title: "练习菜谱" },
+  { test: (p) => p === "/recipes" || p.startsWith("/recipes/category/"), title: "全部菜谱" },
+  { test: (p) => p.startsWith("/recipes/"), title: "菜谱做法" },
   { test: (p) => p === "/collections", title: "场景专题菜谱" },
-  { test: (p) => p === "/choose", title: "今晚做什么" },
-  { test: (p) => p === "/planner", title: "一周菜单计划" },
+  { test: (p) => p === "/choose", title: "冰箱选菜" },
+  { test: (p) => p === "/planner", title: "一周智能排菜" },
   { test: (p) => p === "/my-recipes", title: "我的私房菜谱" },
   { test: (p) => p === "/tools", title: "厨房工具箱" },
   { test: (p) => p === "/pantry", title: "厨房基础图鉴" },
-  { test: (p) => p === "/cards", title: "厨房速查与急救" },
+  { test: (p) => p === "/cards", title: "速查与翻车急救" },
   { test: (p) => p === "/reviews", title: "复盘记录" },
   { test: (p) => p === "/shopping", title: "购物清单" },
   { test: (p) => p === "/profile", title: "我的厨房档案" },
   { test: (p) => p === "/safety", title: "厨房安全指南" },
 ];
 
+// Module-level cache so search-index.json is fetched at most once across route navigations
+let cachedSearchIndex: SearchItem[] | null = null;
+let searchIndexPromise: Promise<SearchItem[]> | null = null;
+
+function loadSearchIndex(): Promise<SearchItem[]> {
+  if (cachedSearchIndex) return Promise.resolve(cachedSearchIndex);
+  if (searchIndexPromise) return searchIndexPromise;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  searchIndexPromise = fetch(`${basePath}/search-index.json`)
+    .then((res) => (res.ok ? (res.json() as Promise<SearchItem[]>) : []))
+    .then((data) => {
+      cachedSearchIndex = Array.isArray(data) ? data : [];
+      return cachedSearchIndex;
+    })
+    .catch(() => {
+      searchIndexPromise = null;
+      return [];
+    });
+  return searchIndexPromise;
+}
+
 export function AppShell({
   children,
-  searchItems,
   totalSkills,
   totalRecipes,
 }: {
   children: ReactNode;
-  searchItems: SearchItem[];
   totalSkills: number;
   totalRecipes: number;
 }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const router = useRouter();
   const {
-    state: { progress, shopping, reviews },
+    state: { progress, shopping, reviews, equipment },
     ready,
     setWeeklyGoal,
     resetProgress,
@@ -109,12 +150,27 @@ export function AppShell({
 
   const [mobileMenu, setMobileMenu] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [equipmentModalOpen, setEquipmentModalOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetMessage, setResetMessage] = useState("");
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [searchItems, setSearchItems] = useState<SearchItem[]>(() => cachedSearchIndex ?? []);
+  const [searchLoading, setSearchLoading] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const ensureSearchLoaded = useCallback(() => {
+    if (cachedSearchIndex) {
+      if (searchItems.length === 0) setSearchItems(cachedSearchIndex);
+      return;
+    }
+    setSearchLoading(true);
+    void loadSearchIndex().then((items) => {
+      setSearchItems(items);
+      setSearchLoading(false);
+    });
+  }, [searchItems.length]);
 
   const pageTitle = pageTitleMap.find((entry) => entry.test(pathname))?.title ?? "灶台进化";
   const pendingShopping = shopping.filter((item) => !item.checked).length;
@@ -122,6 +178,13 @@ export function AppShell({
   const recentDays = countRecentDays(progress.activityDates, 7);
   const weeklyPercent = Math.min(100, Math.round((recentDays / Math.max(1, progress.weeklyGoal)) * 100));
   const streakDays = computeStreak(progress.activityDates);
+
+  const primaryPotLabel = useMemo(() => {
+    const first = equipment.cookware[0];
+    const short = cookwareCatalog.find((c) => c.id === first)?.short ?? "未选锅具";
+    const extra = equipment.cookware.length > 1 ? `+${equipment.cookware.length - 1}` : "";
+    return `${short}${extra}`;
+  }, [equipment.cookware]);
 
   const searchResults = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
@@ -146,6 +209,7 @@ export function AppShell({
     function handleKey(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        ensureSearchLoaded();
         searchInputRef.current?.focus();
         setSearchFocused(true);
       } else if (event.key === "Escape") {
@@ -160,7 +224,7 @@ export function AppShell({
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleKey);
     };
-  }, []);
+  }, [ensureSearchLoaded]);
 
   const [todayLabel, setTodayLabel] = useState("");
   useEffect(() => {
@@ -208,56 +272,37 @@ export function AppShell({
           </button>
         </div>
 
-        <div className="sidebar-label">你的厨房空间</div>
-        <nav className="sidebar-nav" aria-label="主导航">
-          {navItems.map((item) => {
-            const active = item.match ? item.match(pathname) : pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={active ? "active" : ""}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon name={item.icon} size={18} />
-                <span>{item.label}</span>
-                {item.href === "/shopping" && pendingShopping > 0 && (
-                  <span className="nav-count" aria-label={`待买 ${pendingShopping} 项`}>
-                    {pendingShopping}
-                  </span>
-                )}
-                {active && <span className="nav-active-dot" />}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="sidebar-divider" />
-        <div className="sidebar-label sidebar-route-label">
-          <span>常用直达</span>
-          <Link href="/recipes">
-            全部 <Icon name="chevron" size={12} />
-          </Link>
-        </div>
-        <nav className="sidebar-nav track-nav" aria-label="快捷分类">
-          {quickTracks.map((track) => (
-            <Link key={track.href} href={track.href}>
-              <span className={`track-dot ${track.dot}`} />
-              <span>{track.label}</span>
-            </Link>
+        <div className="sidebar-sections">
+          {navSections.map((section) => (
+            <div key={section.title} className="sidebar-group">
+              <div className="sidebar-label">{section.title}</div>
+              <nav className="sidebar-nav" aria-label={section.title}>
+                {section.items.map((item) => {
+                  const active = item.match ? item.match(pathname) : pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={active ? "active" : ""}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <Icon name={item.icon} size={17} />
+                      <span>{item.label}</span>
+                      {item.href === "/shopping" && pendingShopping > 0 && (
+                        <span className="nav-count" aria-label={`待买 ${pendingShopping} 项`}>
+                          {pendingShopping}
+                        </span>
+                      )}
+                      {active && <span className="nav-active-dot" />}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
           ))}
-        </nav>
+        </div>
 
         <div className="sidebar-bottom">
-          <div className="sidebar-quote">
-            <span>“</span>
-            <p>
-              做饭不必赶路，
-              <br />
-              每一顿都有进步。
-            </p>
-            <Icon name="flame" size={26} />
-          </div>
           <button
             type="button"
             className="sidebar-goal"
@@ -291,13 +336,27 @@ export function AppShell({
               <Icon name="menu" size={20} />
             </button>
             <Link href="/" className="breadcrumb-root">
-              我的厨房空间
+              我的厨房
             </Link>
             <Icon name="chevron" size={13} className="topbar-sep" />
             <strong>{pageTitle}</strong>
           </div>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              className={`topbar-equip-pill${ready && !equipment.configured ? " unconfigured" : ""}`}
+              title="点击随时修改你的锅具、蒸锅与用餐人数"
+              onClick={() => setEquipmentModalOpen(true)}
+            >
+              <Icon name="pot" size={14} />
+              <span>
+                {ready && !equipment.configured
+                  ? "设置锅具"
+                  : `${primaryPotLabel} · ${equipment.servingsScale || 2}人份`}
+              </span>
+            </button>
+
             <div className="search-wrap" ref={searchBoxRef}>
               <form
                 className="search-box"
@@ -320,11 +379,15 @@ export function AppShell({
                 <input
                   ref={searchInputRef}
                   type="search"
-                  aria-label="搜索菜谱、食材、技能或安全指南"
-                  placeholder="搜菜谱、食材、技能…"
+                  aria-label="搜索菜谱、食材、减脂、翻车急救"
+                  placeholder="搜西红柿、减脂、炒糊…"
                   value={query}
-                  onFocus={() => setSearchFocused(true)}
+                  onFocus={() => {
+                    ensureSearchLoaded();
+                    setSearchFocused(true);
+                  }}
                   onChange={(event) => {
+                    ensureSearchLoaded();
                     setQuery(event.target.value);
                     setSearchFocused(true);
                   }}
@@ -341,13 +404,22 @@ export function AppShell({
                     <Icon name="close" size={13} />
                   </button>
                 ) : (
-                  <kbd onClick={() => searchInputRef.current?.focus()}>Ctrl K</kbd>
+                  <kbd
+                    onClick={() => {
+                      ensureSearchLoaded();
+                      searchInputRef.current?.focus();
+                    }}
+                  >
+                    Ctrl K
+                  </kbd>
                 )}
               </form>
 
               {searchFocused && query.trim().length > 0 && (
                 <div className="search-dropdown" role="listbox" aria-label="搜索结果">
-                  {searchResults.length > 0 ? (
+                  {searchLoading && searchItems.length === 0 ? (
+                    <div className="search-empty">正在加载搜索索引…</div>
+                  ) : searchResults.length > 0 ? (
                     <>
                       {searchResults.map((item) => (
                         <Link
@@ -370,7 +442,7 @@ export function AppShell({
                     </>
                   ) : (
                     <div className="search-empty">
-                      没有找到“{query.trim()}”，试试搜“豆腐”“鸡肉”“土豆”“火候”或“意面”。
+                      没有找到“{query.trim()}”，试试搜“西红柿”“减脂”“三文鱼”“粘锅”或“少油”。
                     </div>
                   )}
                 </div>
@@ -388,19 +460,6 @@ export function AppShell({
               }}
             >
               <Icon name="sliders" size={18} />
-            </button>
-            <span className="topbar-divider" />
-            <button
-              type="button"
-              className="avatar"
-              aria-label="打开厨房档案与节奏设置"
-              onClick={() => {
-                setResetMessage("");
-                setConfirmReset(false);
-                setSettingsOpen(true);
-              }}
-            >
-              灶
             </button>
           </div>
         </header>
@@ -429,12 +488,25 @@ export function AppShell({
           const active = item.match ? item.match(pathname) : pathname === item.href;
           return (
             <Link key={item.href} href={item.href} className={active ? "active" : ""}>
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
+              <span className="mobile-nav-icon-wrap">
+                <Icon name={item.icon} size={18} />
+                {item.href === "/shopping" && pendingShopping > 0 && (
+                  <span className="mobile-nav-badge">{pendingShopping > 99 ? "99+" : pendingShopping}</span>
+                )}
+              </span>
+              <span>{item.mobileLabel ?? item.label}</span>
             </Link>
           );
         })}
       </nav>
+
+      <EquipmentConfirmModal
+        open={equipmentModalOpen}
+        actionTitle="全局设置我的锅具与工具（全站实时同步）"
+        dishes={[]}
+        onClose={() => setEquipmentModalOpen(false)}
+        onConfirm={() => setEquipmentModalOpen(false)}
+      />
 
       {settingsOpen && (
         <div
@@ -514,7 +586,7 @@ export function AppShell({
             </section>
 
             <div className="settings-note">
-              所有进度、收藏、复盘和购物清单都保存在当前浏览器中，不依赖云端账号。
+              所有进度、锅具装备、收藏、复盘和购物清单都保存在当前浏览器中，可在「厨房档案」随时一键 JSON 备份迁移。
             </div>
 
             {confirmReset ? (

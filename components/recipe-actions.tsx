@@ -5,8 +5,20 @@ import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EquipmentConfirmModal } from "@/components/kitchen-equipment";
 import { evaluateRecipeEquipment, summarizeEquipment } from "@/lib/equipment";
-import { useKitchen } from "@/lib/storage";
-import type { Ingredient } from "@/lib/types";
+import { scaleAmount } from "@/lib/shopping-merge";
+import { dayKeys, useKitchen } from "@/lib/storage";
+import type { DayKey, Ingredient } from "@/lib/types";
+import { explainIngredientUnit } from "@/lib/units";
+
+const shortDayLabels: Record<DayKey, string> = {
+  mon: "周一",
+  tue: "周二",
+  wed: "周三",
+  thu: "周四",
+  fri: "周五",
+  sat: "周六",
+  sun: "周日",
+};
 
 export function CompletionButton({ type, id }: { type: "skill" | "recipe"; id: string }) {
   const {
@@ -104,6 +116,165 @@ export function RecipeEquipmentBanner({
         onConfirm={() => setModalOpen(false)}
       />
     </div>
+  );
+}
+
+export function QuickPlanButton({
+  id,
+  title,
+  tools,
+}: {
+  id: string;
+  title: string;
+  tools: readonly string[];
+}) {
+  const {
+    state: { weeklyPlan, equipment },
+    addRecipeToDay,
+    removeRecipeFromDay,
+    ready,
+  } = useKitchen();
+  const [open, setOpen] = useState(false);
+  const [confirmDay, setConfirmDay] = useState<DayKey | null>(null);
+  const [notice, setNotice] = useState("");
+
+  const plannedDays = dayKeys.filter((d) => weeklyPlan[d].includes(id));
+
+  function handleToggleDay(day: DayKey) {
+    if (weeklyPlan[day].includes(id)) {
+      removeRecipeFromDay(day, id);
+      setNotice(`已从${shortDayLabels[day]}移出`);
+      return;
+    }
+    const check = evaluateRecipeEquipment({ id, title, tools }, equipment);
+    if (!equipment.configured || !check.compatible) {
+      setConfirmDay(day);
+      return;
+    }
+    addRecipeToDay(day, id);
+    setNotice(`已排入${shortDayLabels[day]}`);
+  }
+
+  return (
+    <div className="quick-plan-wrap">
+      <button
+        type="button"
+        className={`button outline${plannedDays.length > 0 ? " plan-active" : ""}`}
+        disabled={!ready}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="calendar" size={16} />
+        {plannedDays.length > 0
+          ? `已排入 ${plannedDays.map((d) => shortDayLabels[d]).join("、")}`
+          : "加入一周菜单"}
+      </button>
+
+      {open && (
+        <div className="quick-plan-popover" role="group" aria-label="选择要排入的星期">
+          <div className="quick-plan-days">
+            {dayKeys.map((day) => {
+              const active = weeklyPlan[day].includes(id);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  className={active ? "active" : ""}
+                  onClick={() => handleToggleDay(day)}
+                >
+                  {active && <Icon name="check" size={11} />}
+                  {shortDayLabels[day]}
+                </button>
+              );
+            })}
+          </div>
+          <div className="quick-plan-foot">
+            <span>{notice || "点一下即可排入或取消"}</span>
+            <Link href="/planner" className="text-link">
+              看整周菜单
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <EquipmentConfirmModal
+        open={confirmDay !== null}
+        actionTitle="排入一周菜单前，先确认你的锅具与工具"
+        dishes={[{ id, title, tools }]}
+        onClose={() => setConfirmDay(null)}
+        onConfirm={(compatibleIds) => {
+          const day = confirmDay;
+          setConfirmDay(null);
+          if (day && compatibleIds.includes(id)) {
+            addRecipeToDay(day, id);
+            setNotice(`已排入${shortDayLabels[day]}`);
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+export function RecipeIngredientsPanel({
+  id,
+  title,
+  baseServings,
+  tools,
+  ingredients,
+}: {
+  id: string;
+  title: string;
+  baseServings: number;
+  tools: readonly string[];
+  ingredients: readonly Ingredient[];
+}) {
+  const {
+    state: { equipment },
+    setServingsScale,
+  } = useKitchen();
+
+  const activeServings = equipment.servingsScale || baseServings;
+  const scaleFactor = activeServings / Math.max(1, baseServings);
+
+  return (
+    <>
+      <div className="recipe-servings-bar">
+        <span>按人数实时换算：</span>
+        <div className="pill-options">
+          {[1, 2, 3, 4].map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={activeServings === n ? "active" : ""}
+              onClick={() => setServingsScale(n)}
+            >
+              {n} 人份
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {ingredients.some(({ amount }) => /茶匙|汤匙/.test(amount)) && (
+        <p className="unit-legend-note">标准量勺：1 茶匙 = 5 mL · 1 汤匙 = 15 mL（已同步专注模式与购物清单）</p>
+      )}
+
+      <dl className="ingredient-list">
+        {ingredients.map(({ name, amount }) => {
+          const scaled = scaleAmount(amount, scaleFactor);
+          const hint = explainIngredientUnit(name, scaled);
+          return (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                <span>{scaled}</span>
+                {hint && <small className="ingredient-unit-hint">{hint}</small>}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+
+      <RecipeShoppingButton id={id} title={title} tools={tools} ingredients={ingredients} />
+    </>
   );
 }
 

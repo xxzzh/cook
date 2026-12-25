@@ -2,7 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { loadFromRoot } = require("./ts-loader.cjs");
 
-const { classifyAisle, combineAmounts, mergeShoppingItems, scaleAmount } = loadFromRoot("lib/shopping-merge.ts");
+const {
+  classifyAisle,
+  combineAmounts,
+  formatShoppingChecklistText,
+  mergeShoppingItems,
+  scaleAmount,
+} = loadFromRoot("lib/shopping-merge.ts");
 const { rescueCases, rescueCategories } = loadFromRoot("data/rescue-guide.ts");
 const { recipeCollections } = loadFromRoot("data/collections.ts");
 const { recipes, recipesById } = loadFromRoot("data/index.ts");
@@ -80,10 +86,29 @@ test("recipeCollections only reference valid existing recipes without duplicates
   }
 });
 
-test("global search index includes rescue cases and scenario collections", () => {
+test("global search index includes rescue cases, collections, spoken synonyms, and dietary tags", () => {
   const items = getGlobalSearchItems();
   assert.ok(items.some((item) => item.kind === "rescue"));
   assert.ok(items.some((item) => item.kind === "collection"));
+
+  const byQuery = (q) => items.filter((item) => item.keywords.includes(q));
+  assert.ok(byQuery("西红柿").length >= 5, "西红柿 should match 番茄 recipes");
+  assert.ok(byQuery("马铃薯").length >= 3, "马铃薯 should match 土豆 recipes");
+  assert.ok(byQuery("包菜").length >= 2, "包菜 should match 卷心菜 recipes");
+  assert.ok(byQuery("减脂").length >= 20, "减脂 should match fat-loss recipes");
+});
+
+test("formatShoppingChecklistText formats unchecked aisle-grouped text cleanly for sharing", () => {
+  const merged = mergeShoppingItems([
+    { id: "1", name: "番茄", amount: "2 个", checked: false, sourceRecipeId: "tomato-eggs" },
+    { id: "2", name: "鸡蛋", amount: "3 个", checked: false, sourceRecipeId: "tomato-eggs" },
+    { id: "3", name: "香菜", amount: "1 把", checked: true, sourceRecipeId: "tomato-eggs" },
+  ]);
+  const text = formatShoppingChecklistText(merged, 2);
+  assert.ok(text.includes("2 人份"));
+  assert.ok(text.includes("蔬菜菌菇"));
+  assert.ok(text.includes("番茄：2 个"));
+  assert.ok(!text.includes("香菜"));
 });
 
 test("all 6 curated weekly planner templates reference valid recipes", () => {

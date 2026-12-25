@@ -5,14 +5,19 @@ import { notFound } from "next/navigation";
 import { CookModeTrigger } from "@/components/cook-mode";
 import { Icon } from "@/components/icon";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
-import { CompletionButton, FavoriteRecipeButton, RecipeEquipmentBanner, RecipeShoppingButton } from "@/components/recipe-actions";
+import {
+  CompletionButton,
+  FavoriteRecipeButton,
+  QuickPlanButton,
+  RecipeEquipmentBanner,
+  RecipeIngredientsPanel,
+} from "@/components/recipe-actions";
 import { RecipeSteps } from "@/components/recipe-steps";
 import { ShareCardButton } from "@/components/share-card";
 import { recipeCategoriesById, recipes, recipesById, skillsById } from "@/data";
 import { getRecipeGuide } from "@/data/recipe-guides";
 import { getRecipeIllustration, tutorialIllustration } from "@/data/tutorials";
 import { estimateRecipeNutrition } from "@/lib/nutrition";
-import { explainIngredientUnit } from "@/lib/units";
 
 type Props = { params: Promise<{ id: string }> };
 export const dynamicParams = false;
@@ -81,8 +86,10 @@ export default async function RecipePage({ params }: Props) {
               categoryTitle={category.title}
               timeMinutes={recipe.timeMinutes}
               difficulty={recipe.difficulty}
+              servings={recipe.servings}
               coverSrc={coverSrc}
             />
+            <QuickPlanButton id={recipe.id} title={recipe.title} tools={recipe.tools} />
           </div>
         </div>
         <div className="recipe-hero-photo">
@@ -101,26 +108,10 @@ export default async function RecipePage({ params }: Props) {
       <div className="recipe-grid">
         <div className="detail-stack recipe-prep">
           <Panel title="食材清单" icon="bag">
-            {recipe.ingredients.some(({ amount }) => /茶匙|汤匙/.test(amount)) && (
-              <p className="unit-legend-note">标准量勺：1 茶匙 = 5 mL · 1 汤匙 = 15 mL</p>
-            )}
-            <dl className="ingredient-list">
-              {recipe.ingredients.map(({ name, amount }) => {
-                const hint = explainIngredientUnit(name, amount);
-                return (
-                  <div key={name}>
-                    <dt>{name}</dt>
-                    <dd>
-                      <span>{amount}</span>
-                      {hint && <small className="ingredient-unit-hint">{hint}</small>}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            <RecipeShoppingButton
+            <RecipeIngredientsPanel
               id={recipe.id}
               title={recipe.title}
+              baseServings={recipe.servings}
               tools={recipe.tools}
               ingredients={recipe.ingredients}
             />

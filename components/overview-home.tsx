@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { GoalRing } from "@/components/goal-ring";
 import { Icon, type IconName } from "@/components/icon";
 import { tutorialIllustration } from "@/data/tutorials";
-import { computeStreak, useKitchen } from "@/lib/storage";
+import { summarizeEquipment } from "@/lib/equipment";
+import { computeStreak, dayKeys, useKitchen } from "@/lib/storage";
 import type { Stage } from "@/lib/types";
 
 export type OverviewStage = Omit<Stage, "skillIds"> & {
@@ -96,8 +97,13 @@ export function OverviewHome({
   japaneseCount: number;
 }) {
   const {
-    state: { progress, reviews, shopping },
+    state: { progress, reviews, shopping, weeklyPlan, equipment },
   } = useKitchen();
+
+  const plannedTotal = useMemo(
+    () => dayKeys.reduce((sum, d) => sum + weeklyPlan[d].length, 0),
+    [weeklyPlan],
+  );
 
   const [tipIndex, setTipIndex] = useState(0);
   const [greeting, setGreeting] = useState("你好");
@@ -175,13 +181,63 @@ export function OverviewHome({
           <h1>
             让下厨，成为日常<span className="heading-dot">。</span>
           </h1>
-          <p>不必急于满汉全席，每一顿亲手炒出的热饭，都在让你更从容。</p>
+          <p>
+            当前装备：{summarizeEquipment(equipment)} · {equipment.servingsScale || 2} 人份（顶栏随时 1 秒切换）
+          </p>
         </div>
-        <span className="intro-note">
-          <Icon name="flame" size={15} />
-          今天也为自己留一顿好好吃饭的时间
-        </span>
+        <Link href="/cards#rescue" className="intro-note intro-rescue-pill">
+          <Icon name="warning" size={14} />
+          炒翻车了？10 秒急救箱
+        </Link>
       </div>
+
+      {/* 3-Second Quick-Action Deck (Mobile-app style instant task launch) */}
+      <section className="home-action-deck" aria-label="3 秒直达核心任务">
+        <Link href="/choose" className="home-deck-card primary-deck">
+          <span className="home-deck-icon sage">
+            <Icon name="compass" size={20} />
+          </span>
+          <div>
+            <strong>今晚做什么？</strong>
+            <small>勾冰箱现有食材，秒挑能直接开炒的菜</small>
+          </div>
+          <Icon name="arrow" size={15} />
+        </Link>
+        <Link href="/planner" className="home-deck-card">
+          <span className="home-deck-icon peach">
+            <Icon name="calendar" size={20} />
+          </span>
+          <div>
+            <strong>一周智能排菜</strong>
+            <small>
+              {plannedTotal > 0 ? `本周已排 ${plannedTotal} 道菜，点此查看或微调` : "减脂 / 控体重 / 少油 / 菜系一键排满 7 天"}
+            </small>
+          </div>
+          <Icon name="arrow" size={15} />
+        </Link>
+        <Link href="/shopping" className="home-deck-card">
+          <span className="home-deck-icon sand">
+            <Icon name="bag" size={20} />
+          </span>
+          <div>
+            <strong>超市买菜清单</strong>
+            <small>
+              {pendingShopping > 0 ? `还有 ${pendingShopping} 项待买 · 支持复制发微信` : "自动合并菜谱食材并隐藏家里常备油盐"}
+            </small>
+          </div>
+          <Icon name="arrow" size={15} />
+        </Link>
+        <Link href={nextSkill ? `/skills/${nextSkill.id}` : "/roadmap"} className="home-deck-card">
+          <span className="home-deck-icon teal">
+            <Icon name="flame" size={20} />
+          </span>
+          <div>
+            <strong>{completedSkillCount === 0 ? "零基础第 1 关" : "继续学炒菜"}</strong>
+            <small>{nextSkill ? `下一关：${nextSkill.title}` : "21 个核心技能关卡已全通关"}</small>
+          </div>
+          <Icon name="arrow" size={15} />
+        </Link>
+      </section>
 
       {completedSkillCount === 0 && (
         <section className="starter-strip" aria-label="零基础三步上手">

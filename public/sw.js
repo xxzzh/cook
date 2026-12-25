@@ -1,4 +1,4 @@
-const CACHE_NAME = "zaotai-kitchen-v1";
+const CACHE_NAME = "zaotai-kitchen-v2";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -19,13 +19,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // 页面导航：网络优先，离线回退缓存
-  if (request.mode === "navigate") {
+  // 页面导航与搜索索引：网络优先，离线回退缓存（确保每次发版立即生效）
+  if (request.mode === "navigate" || url.pathname.endsWith("/search-index.json")) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then((cached) => cached || caches.match("./"))),
@@ -33,8 +35,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 静态图片与样式：缓存优先并后台更新
-  if (/\.(?:webp|svg|png|jpg|css|js|woff2)$/i.test(url.pathname)) {
+  // 带内容哈希的 Next 静态 chunk 与图片资源：缓存优先 + 后台更新
+  if (
+    url.pathname.includes("/_next/static/") ||
+    /\.(?:webp|svg|png|jpg|woff2)$/i.test(url.pathname)
+  ) {
     event.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(request).then((cached) => {

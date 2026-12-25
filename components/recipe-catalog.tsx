@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { EmptyState, PageHeader } from "@/components/page-ui";
 import { tutorialIllustration } from "@/data/tutorials";
+import { evaluateRecipeEquipment } from "@/lib/equipment";
+import type { DietaryTag } from "@/lib/meal-planner-engine";
 import { useKitchen } from "@/lib/storage";
 import type { RecipeCategory } from "@/lib/types";
 
@@ -20,6 +22,8 @@ export type CatalogRecipeItem = {
   servings: number;
   illustration: string;
   ingredientsSummary: string;
+  tools: readonly string[];
+  dietaryTags: readonly DietaryTag[];
 };
 
 export type CatalogCategoryItem = RecipeCategory & {
@@ -40,13 +44,15 @@ function RecipeCatalogInner({
   const initialQ = searchParams.get("q") ?? "";
 
   const {
-    state: { progress },
+    state: { progress, equipment },
     toggleFavorite,
     ready,
   } = useKitchen();
 
   const [query, setQuery] = useState(initialQ);
   const [difficulty, setDifficulty] = useState<"all" | "入门" | "基础" | "进阶">("all");
+  const [dietFilter, setDietFilter] = useState<"all" | "fat-loss" | "weight-control" | "low-oil">("all");
+  const [onlyDoable, setOnlyDoable] = useState(true);
   const [quickOnly, setQuickOnly] = useState(false);
   const [favOnly, setFavOnly] = useState(false);
 
@@ -61,7 +67,9 @@ function RecipeCatalogInner({
   const filteredRecipes = useMemo(() => {
     const q = query.trim().toLowerCase();
     return categoryRecipes.filter((recipe) => {
+      if (onlyDoable && !evaluateRecipeEquipment(recipe, equipment).compatible) return false;
       if (difficulty !== "all" && recipe.difficulty !== difficulty) return false;
+      if (dietFilter !== "all" && !recipe.dietaryTags.includes(dietFilter)) return false;
       if (quickOnly && recipe.timeMinutes > 15) return false;
       if (favOnly && !favoriteSet.has(recipe.id)) return false;
       if (q) {
@@ -70,7 +78,7 @@ function RecipeCatalogInner({
       }
       return true;
     });
-  }, [categoryRecipes, difficulty, quickOnly, favOnly, favoriteSet, query]);
+  }, [categoryRecipes, difficulty, dietFilter, onlyDoable, equipment, quickOnly, favOnly, favoriteSet, query]);
 
   return (
     <div className="inner-page">
@@ -148,6 +156,29 @@ function RecipeCatalogInner({
                   onClick={() => setDifficulty(level)}
                 >
                   {level === "all" ? "全部难度" : level}
+                </button>
+              ))}
+              <button
+                type="button"
+                className={onlyDoable ? "active" : ""}
+                onClick={() => setOnlyDoable((v) => !v)}
+              >
+                <Icon name="pot" size={13} /> 当前锅具可做
+              </button>
+              {(
+                [
+                  ["fat-loss", "减脂餐"],
+                  ["weight-control", "控体重"],
+                  ["low-oil", "少油清爽"],
+                ] as const
+              ).map(([tag, label]) => (
+                <button
+                  key={tag}
+                  type="button"
+                  className={dietFilter === tag ? "active" : ""}
+                  onClick={() => setDietFilter((cur) => (cur === tag ? "all" : tag))}
+                >
+                  {label}
                 </button>
               ))}
               <button
@@ -240,6 +271,8 @@ function RecipeCatalogInner({
               onClick={() => {
                 setQuery("");
                 setDifficulty("all");
+                setDietFilter("all");
+                setOnlyDoable(false);
                 setQuickOnly(false);
                 setFavOnly(false);
               }}

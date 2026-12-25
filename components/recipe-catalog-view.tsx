@@ -1,6 +1,7 @@
 import { RecipeCatalog, type CatalogCategoryItem, type CatalogRecipeItem } from "@/components/recipe-catalog";
 import { recipeCategories, recipes, skillsById } from "@/data";
 import { getRecipeIllustration } from "@/data/tutorials";
+import { getDietaryTags } from "@/lib/meal-planner-engine";
 import type { RecipeCategory } from "@/lib/types";
 
 export function buildRecipeCatalogProps(selected: RecipeCategory): {
@@ -29,6 +30,16 @@ export function buildRecipeCatalogProps(selected: RecipeCategory): {
       .slice(0, 4)
       .map((i) => i.name)
       .join(" · "),
+    tools: recipe.tools,
+    dietaryTags: getDietaryTags({
+      id: recipe.id,
+      title: recipe.title,
+      categoryId: recipe.categoryId,
+      timeMinutes: recipe.timeMinutes,
+      difficulty: recipe.difficulty,
+      ingredientNames: recipe.ingredients.map((i) => i.name),
+      tools: recipe.tools,
+    }),
   }));
 
   return { selected: selectedItem, categories, recipes: items };

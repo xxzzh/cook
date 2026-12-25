@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { ImageLightbox } from "@/components/image-lightbox";
 import { ShareCardButton } from "@/components/share-card";
-import { StepTimer } from "@/components/step-timer";
 import type { GuideStep } from "@/data/recipe-guides";
 import { rescueCases, rescueCategories } from "@/data/rescue-guide";
 import { tutorialIllustration } from "@/data/tutorials";
+import { scaleAmount } from "@/lib/shopping-merge";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient } from "@/lib/types";
 import { explainIngredientUnit, splitStepWithUnitHints } from "@/lib/units";
@@ -17,6 +17,60 @@ import { explainIngredientUnit, splitStepWithUnitHints } from "@/lib/units";
 type WakeLockSentinelLike = {
   release: () => Promise<void>;
 };
+
+type PersistentTimerState = {
+  duration: number;
+  remaining: number;
+  deadline: number | null;
+  ended: boolean;
+};
+
+function playChime() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + idx * 0.15;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.52);
+    });
+  } catch {
+    // Ignore audio errors
+  }
+  try {
+    navigator.vibrate?.([180, 80, 180]);
+  } catch {
+    // Ignore vibration errors
+  }
+}
+
+function formatMMSS(totalSeconds: number): string {
+  const s = Math.max(0, totalSeconds);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function matchStepIngredients(stepText: string, ingredients: readonly Ingredient[]): Ingredient[] {
+  return ingredients.filter((ing) => {
+    const base = ing.name.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
+    if (!base) return false;
+    if (stepText.includes(base)) return true;
+    // Also match common short roots like "生抽", "豆腐", "鸡胸", "虾仁", "盐", "糖", "醋", "蒜", "葱", "姜"
+    const core = base.replace(/^(鲜|熟|干|细|纯|去骨|去刺|无盐|全麦|水浸|长|嫩|板|内酯|白|黑|红|青|大|小)/, "");
+    return core.length >= 2 && stepText.includes(core);
+  });
+}
 
 export function CookModeTrigger({
   recipeId,
@@ -27,6 +81,7 @@ export function CookModeTrigger({
   categoryTitle = "私房家常",
   timeMinutes = 15,
   difficulty = "家常",
+  servings = 2,
   coverSrc,
 }: {
   recipeId: string;
@@ -37,6 +92,7 @@ export function CookModeTrigger({
   categoryTitle?: string;
   timeMinutes?: number;
   difficulty?: string;
+  servings?: number;
   coverSrc?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -61,6 +117,7 @@ export function CookModeTrigger({
           categoryTitle={categoryTitle}
           timeMinutes={timeMinutes}
           difficulty={difficulty}
+          baseServings={servings}
           coverSrc={coverSrc}
           onClose={() => setOpen(false)}
         />
@@ -77,6 +134,7 @@ function CookModeOverlay({
   categoryTitle,
   timeMinutes,
   difficulty,
+  baseServings,
   coverSrc,
   onClose,
 }: {
@@ -87,12 +145,14 @@ function CookModeOverlay({
   categoryTitle: string;
   timeMinutes: number;
   difficulty: string;
+  baseServings: number;
   coverSrc?: string;
   onClose: () => void;
 }) {
   const {
-    state: { progress },
+    state: { progress, equipment },
     toggleCompletion,
+    setServingsScale,
     ready,
   } = useKitchen();
 
@@ -103,12 +163,144 @@ function CookModeOverlay({
   const [zoomedVisual, setZoomedVisual] = useState<{ src: string; caption: string } | null>(null);
   const [wakeSupported, setWakeSupported] = useState(false);
   const [wakeActive, setWakeActive] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const soundOnRef = useRef(soundOn);
+  soundOnRef.current = soundOn;
+
+  // Persistent multi-step timers (never lost when switching steps!)
+  const [timers, setTimers] = useState<Record<number, PersistentTimerState>>(() => {
+    const init: Record<number, PersistentTimerState> = {};
+    steps.forEach((step, idx) => {
+      if (step.timerSeconds && step.timerSeconds > 0) {
+        init[idx] = {
+          duration: step.timerSeconds,
+          remaining: step.timerSeconds,
+          deadline: null,
+          ended: false,
+        };
+      }
+    });
+    return init;
+  });
 
   const isCompleted = progress.completedRecipeIds.includes(recipeId);
   const currentStep = steps[stepIndex];
   const progressPercent = finished ? 100 : Math.round(((stepIndex + 1) / steps.length) * 100);
+  const scaleFactor = (equipment.servingsScale || baseServings) / Math.max(1, baseServings);
+
+  const stepIngredients = useMemo(
+    () => (currentStep ? matchStepIngredients(currentStep.text, ingredients) : []),
+    [currentStep, ingredients],
+  );
+
+  // Shared tick loop for ALL running timers across all steps
+  const hasRunningTimer = Object.values(timers).some((t) => t.deadline !== null);
+  useEffect(() => {
+    if (!hasRunningTimer) return;
+    const interval = window.setInterval(() => {
+      let triggeredChime = false;
+      setTimers((prev) => {
+        let changed = false;
+        const next: Record<number, PersistentTimerState> = { ...prev };
+        const now = Date.now();
+        for (const [keyStr, timer] of Object.entries(prev)) {
+          if (timer.deadline === null) continue;
+          const idx = Number(keyStr);
+          const left = Math.max(0, Math.ceil((timer.deadline - now) / 1000));
+          if (left !== timer.remaining || left === 0) {
+            changed = true;
+            if (left === 0) {
+              triggeredChime = true;
+              next[idx] = { ...timer, remaining: 0, deadline: null, ended: true };
+            } else {
+              next[idx] = { ...timer, remaining: left, ended: false };
+            }
+          }
+        }
+        return changed ? next : prev;
+      });
+      if (triggeredChime && soundOnRef.current) {
+        playChime();
+      }
+    }, 200);
+    return () => window.clearInterval(interval);
+  }, [hasRunningTimer]);
+
+  const toggleStepTimer = useCallback((idx: number) => {
+    setTimers((prev) => {
+      const current = prev[idx];
+      if (!current) return prev;
+      if (current.deadline !== null) {
+        const left = Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000));
+        return { ...prev, [idx]: { ...current, remaining: left, deadline: null } };
+      }
+      const startFrom = current.ended || current.remaining <= 0 ? current.duration : current.remaining;
+      return {
+        ...prev,
+        [idx]: {
+          ...current,
+          remaining: startFrom,
+          deadline: Date.now() + startFrom * 1000,
+          ended: false,
+        },
+      };
+    });
+  }, []);
+
+  const resetStepTimer = useCallback((idx: number) => {
+    setTimers((prev) => {
+      const current = prev[idx];
+      if (!current) return prev;
+      return {
+        ...prev,
+        [idx]: { ...current, remaining: current.duration, deadline: null, ended: false },
+      };
+    });
+  }, []);
+
+  // Voice narration (Web Speech API)
+  const speakStep = useCallback(
+    (idx: number) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const s = steps[idx];
+      if (!s) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(
+          `第 ${idx + 1} 步，${s.phase}。${s.text} 观察信号：${s.successSignal}`,
+        );
+        utter.lang = "zh-CN";
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Ignore speech synthesis errors
+      }
+    },
+    [steps],
+  );
+
+  useEffect(() => {
+    setVoiceSupported(typeof window !== "undefined" && "speechSynthesis" in window);
+    return () => {
+      try {
+        window.speechSynthesis?.cancel();
+      } catch {
+        // Ignore cleanup errors
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (voiceOn && !finished) {
+      speakStep(stepIndex);
+    } else if (!voiceOn && typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, [voiceOn, stepIndex, finished, speakStep]);
 
   // Lock page scrolling while Cook Mode is open
   useEffect(() => {
@@ -140,7 +332,7 @@ function CookModeOverlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [stepIndex, steps.length, finished, showIngredients, showRescue, onClose]);
 
-  // Screen Wake Lock API (auto-enable if supported, release cleanly on unmount)
+  // Screen Wake Lock API
   async function enableWakeLock() {
     try {
       const nav = navigator as Navigator & {
@@ -181,10 +373,19 @@ function CookModeOverlay({
     if (ready && !isCompleted) {
       toggleCompletion("recipe", recipeId);
     }
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      // Ignore
+    }
     setFinished(true);
   }
 
   const segments = splitStepWithUnitHints(currentStep.text);
+  const currentTimer = timers[stepIndex];
+  const activeBackgroundTimers = Object.entries(timers)
+    .map(([k, t]) => ({ idx: Number(k), timer: t }))
+    .filter(({ timer }) => timer.deadline !== null || timer.ended);
 
   return (
     <div className="cook-mode-overlay" role="dialog" aria-modal="true" aria-label={`${title} 灶台专注模式`}>
@@ -195,6 +396,16 @@ function CookModeOverlay({
         </div>
 
         <div className="cook-mode-controls">
+          {voiceSupported && (
+            <button
+              type="button"
+              className={`cook-ctrl-btn${voiceOn ? " active" : ""}`}
+              onClick={() => setVoiceOn((v) => !v)}
+            >
+              <Icon name="bell" size={14} />
+              <span>{voiceOn ? "语音播报开" : "语音朗读"}</span>
+            </button>
+          )}
           {wakeSupported && (
             <button
               type="button"
@@ -202,7 +413,7 @@ function CookModeOverlay({
               onClick={() => (wakeActive ? void releaseWakeLock() : void enableWakeLock())}
             >
               <Icon name="sparkles" size={14} />
-              <span>{wakeActive ? "防息屏已开" : "开启防息屏"}</span>
+              <span>{wakeActive ? "防息屏" : "开防息屏"}</span>
             </button>
           )}
           <button
@@ -225,7 +436,7 @@ function CookModeOverlay({
             }}
           >
             <Icon name="bag" size={15} />
-            <span>食材速查 ({ingredients.length})</span>
+            <span>食材 ({equipment.servingsScale || baseServings}人份)</span>
           </button>
           <button type="button" className="cook-close-btn" onClick={onClose} aria-label="退出专注模式">
             <Icon name="close" size={18} />
@@ -237,6 +448,38 @@ function CookModeOverlay({
       <div className="cook-mode-progress-track" aria-hidden="true">
         <span style={{ width: `${progressPercent}%` }} />
       </div>
+
+      {/* Persistent Multi-Step Timer Dock (survives step switching!) */}
+      {activeBackgroundTimers.length > 0 && (
+        <div className="cook-floating-timers" role="region" aria-label="后台运行中的计时器">
+          {activeBackgroundTimers.map(({ idx, timer }) => (
+            <div
+              key={idx}
+              className={`cook-float-timer-chip${timer.ended ? " ended" : ""}`}
+            >
+              <button
+                type="button"
+                className="cook-float-timer-jump"
+                onClick={() => {
+                  setFinished(false);
+                  setStepIndex(idx);
+                }}
+              >
+                <Icon name="clock" size={13} />
+                <span>第 {idx + 1} 步：{steps[idx]?.phase}</span>
+                <strong>{timer.ended ? "时间到！" : formatMMSS(timer.remaining)}</strong>
+              </button>
+              <button
+                type="button"
+                className="cook-float-timer-btn"
+                onClick={() => (timer.ended ? resetStepTimer(idx) : toggleStepTimer(idx))}
+              >
+                {timer.ended ? "知道了" : timer.deadline ? "暂停" : "继续"}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="cook-mode-body">
         {finished ? (
@@ -330,15 +573,43 @@ function CookModeOverlay({
                 <span className="cook-step-counter">
                   第 <strong>{stepIndex + 1}</strong> / {steps.length} 步
                 </span>
-                {currentStep.isKeyStep && (
-                  <span className="key-step-badge">
-                    <Icon name="flame" size={13} />
-                    关键步骤{currentStep.keyFocus ? ` · ${currentStep.keyFocus}` : ""}
-                  </span>
-                )}
+                <div className="cook-card-top-right">
+                  {voiceSupported && (
+                    <button
+                      type="button"
+                      className="subtle-button"
+                      onClick={() => speakStep(stepIndex)}
+                    >
+                      <Icon name="play" size={12} /> 朗读本步
+                    </button>
+                  )}
+                  {currentStep.isKeyStep && (
+                    <span className="key-step-badge">
+                      <Icon name="flame" size={13} />
+                      关键步骤{currentStep.keyFocus ? ` · ${currentStep.keyFocus}` : ""}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <h2 className="cook-phase-title">{currentStep.phase}</h2>
+
+              {/* Step-relevant scaled ingredient chips (Mealie / Cooklang pattern) */}
+              {stepIngredients.length > 0 && (
+                <div className="cook-step-ing-strip" aria-label="本步用到食材">
+                  <span className="cook-step-ing-label">本步用到（{equipment.servingsScale || baseServings}人份）</span>
+                  {stepIngredients.map((ing) => {
+                    const scaled = scaleAmount(ing.amount, scaleFactor);
+                    const hint = explainIngredientUnit(ing.name, scaled);
+                    return (
+                      <span key={ing.name} className="cook-step-ing-chip">
+                        <strong>{ing.name}</strong> {scaled}
+                        {hint && <em>（{hint}）</em>}
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className={`cook-card-grid${currentStep.visual ? " has-visual" : ""}`}>
                 <div className="cook-card-copy">
@@ -370,13 +641,47 @@ function CookModeOverlay({
                     </div>
                   )}
 
-                  {currentStep.timerSeconds && (
+                  {currentTimer && (
                     <div className="cook-timer-box">
-                      <StepTimer
-                        key={`${recipeId}-cook-timer-${stepIndex}`}
-                        seconds={currentStep.timerSeconds}
-                        stepNumber={stepIndex + 1}
-                      />
+                      <div
+                        className={`step-timer${currentTimer.ended ? " timer-ended" : ""}`}
+                        aria-label={`第 ${stepIndex + 1} 步持久计时器`}
+                      >
+                        <span className="timer-value" role="timer">
+                          <Icon name="clock" size={18} />
+                          {formatMMSS(currentTimer.remaining)}
+                        </span>
+                        <button
+                          type="button"
+                          className="button timer-button"
+                          onClick={() => toggleStepTimer(stepIndex)}
+                        >
+                          <Icon name={currentTimer.deadline ? "pause" : "play"} size={15} />
+                          {currentTimer.deadline ? "暂停" : currentTimer.ended ? "再计一次" : "开始"}
+                        </button>
+                        <button
+                          type="button"
+                          className="button timer-button"
+                          onClick={() => resetStepTimer(stepIndex)}
+                        >
+                          <Icon name="reset" size={15} /> 重置
+                        </button>
+                        <button
+                          type="button"
+                          className="button timer-button"
+                          aria-pressed={soundOn}
+                          onClick={() => setSoundOn((v) => !v)}
+                        >
+                          <Icon name="bell" size={14} /> {soundOn ? "响铃开" : "静音"}
+                        </button>
+                        <span className="timer-status" role="status">
+                          {currentTimer.ended
+                            ? "时间到！请检查观察信号。"
+                            : currentTimer.deadline
+                              ? "切去后面看步骤也不会中断计时"
+                              : ""}
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -428,15 +733,28 @@ function CookModeOverlay({
                 <Icon name="close" size={17} />
               </button>
             </div>
-            <p className="unit-legend-note">1 茶匙 = 5 mL · 1 汤匙 = 15 mL</p>
+            <div className="pill-options" style={{ marginBottom: 10 }}>
+              {[1, 2, 3, 4].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  className={(equipment.servingsScale || baseServings) === num ? "active" : ""}
+                  onClick={() => setServingsScale(num)}
+                >
+                  {num} 人份
+                </button>
+              ))}
+            </div>
+            <p className="unit-legend-note">1 茶匙 = 5 mL · 1 汤匙 = 15 mL（已随人数实时换算）</p>
             <dl className="ingredient-list">
               {ingredients.map(({ name, amount }) => {
-                const hint = explainIngredientUnit(name, amount);
+                const scaled = scaleAmount(amount, scaleFactor);
+                const hint = explainIngredientUnit(name, scaled);
                 return (
                   <div key={name}>
                     <dt>{name}</dt>
                     <dd>
-                      <span>{amount}</span>
+                      <span>{scaled}</span>
                       {hint && <small className="ingredient-unit-hint">{hint}</small>}
                     </dd>
                   </div>
@@ -445,6 +763,7 @@ function CookModeOverlay({
             </dl>
           </aside>
         )}
+
         {showRescue && (
           <aside className="cook-ingredients-drawer" aria-label="灶台翻车急救速查">
             <div className="cook-drawer-head">
@@ -485,7 +804,7 @@ function CookModeOverlay({
             <Icon name="back" size={17} /> 上一步
           </button>
 
-          <span className="cook-kbd-hint">手机左右滑动 / 键盘 ← → 翻步</span>
+          <span className="cook-kbd-hint">手机左右滑 / 键盘 ← → 翻步 · 计时切步不断</span>
 
           {stepIndex < steps.length - 1 ? (
             <button

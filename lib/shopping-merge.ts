@@ -157,3 +157,21 @@ export function mergeShoppingItems(
     return a.name.localeCompare(b.name, "zh-CN");
   });
 }
+
+export function formatShoppingChecklistText(
+  items: readonly MergedShoppingItem[],
+  servings: number,
+): string {
+  const pending = items.filter((i) => !i.allChecked);
+  if (pending.length === 0) return "";
+  const lines: string[] = [`【灶台进化 · 买菜清单（${servings} 人份，共 ${pending.length} 种）】`];
+  for (const aisle of aisleOrder) {
+    const group = pending.filter((i) => i.aisle === aisle);
+    if (group.length === 0) continue;
+    lines.push(`\n▸ ${aisle}`);
+    for (const item of group) {
+      lines.push(`- ${item.name}：${item.displayAmount}`);
+    }
+  }
+  return lines.join("\n");
+}
