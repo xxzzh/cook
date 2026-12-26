@@ -176,8 +176,7 @@
     z-index: 30;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    background: rgba(253, 253, 251, 0.96);
-    backdrop-filter: blur(10px);
+    background: rgba(253, 253, 251, 0.98);
     border-top: 1px solid var(--line);
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   }
@@ -2803,5 +2802,471 @@
   }
   .tt-summary-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==================== PERFORMANCE: CONTENT-VISIBILITY FOR LONG LISTS ==================== */
+
+.picker-list li {
+  content-visibility: auto;
+  contain-intrinsic-size: 68px;
+}
+
+.recipe-grid-cards > *,
+.chooser-grid > * {
+  content-visibility: auto;
+  contain-intrinsic-size: 300px;
+}
+
+/* ==================== BEGINNER-FRIENDLY STEP GUIDE (新手保姆级分步) ==================== */
+
+.beginner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guide-steps-summary-col {
+  display: grid;
+  gap: 3px;
+}
+
+.beginner-hint-line {
+  font-size: 12px;
+  color: var(--green-dark);
+}
+
+.beginner-mode-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.beginner-mode-controls .pill-options button {
+  padding: 4px 11px;
+  font-size: 12px;
+}
+
+/* Mise-en-place Pre-Fire Checklist */
+.prefire-card {
+  margin-bottom: 18px;
+  border-radius: 13px;
+  border: 1px solid #d5e2ce;
+  background: linear-gradient(135deg, #f1f6ee 0%, #faf7ef 100%);
+  overflow: hidden;
+}
+
+.prefire-head {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  text-align: left;
+  color: var(--green-dark);
+}
+
+.prefire-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.prefire-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #cfe0c7;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--green-dark);
+}
+
+.prefire-progress-pill .rotated {
+  transform: rotate(90deg);
+}
+
+.prefire-list {
+  display: grid;
+  gap: 6px;
+  padding: 0 14px 14px;
+}
+
+.prefire-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(48, 59, 51, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.prefire-item:hover {
+  border-color: #aac3a1;
+}
+
+.prefire-item.is-safety {
+  background: #fdf6f1;
+  border-color: #eed6c8;
+}
+
+.prefire-item.done {
+  opacity: 0.62;
+  text-decoration: line-through;
+}
+
+.prefire-box {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 5px;
+  border: 1.5px solid #9ab095;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fff;
+}
+
+.prefire-item.done .prefire-box {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.prefire-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  margin-right: 6px;
+  border-radius: 5px;
+  background: var(--terracotta-pale);
+  color: var(--terracotta-dark);
+}
+
+/* Step Glance Ribbon: Heat + Step Ingredients */
+.step-glance-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.heat-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.heat-pill strong {
+  font-weight: 700;
+}
+
+.heat-pill em {
+  font-style: normal;
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.heat-pill.tone-prep {
+  background: #eef3ea;
+  color: #2f523b;
+  border: 1px solid #d2e0cc;
+}
+
+.heat-pill.tone-low {
+  background: #faf3e4;
+  color: #845916;
+  border: 1px solid #e7d4ae;
+}
+
+.heat-pill.tone-medium {
+  background: #fbeee6;
+  color: #964927;
+  border: 1px solid #ebc9b4;
+}
+
+.heat-pill.tone-high {
+  background: #fce6df;
+  color: #a63720;
+  border: 1px solid #e7b4a3;
+}
+
+.heat-pill.tone-off {
+  background: #f0f1ec;
+  color: #545e56;
+  border: 1px solid #d9ddd3;
+}
+
+.step-ing-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.step-ing-label {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.step-ing-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #f7f7f2;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.step-ing-pill strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.step-ing-pill small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Atomic Checkable Sub-Actions */
+.atomic-action-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.atomic-action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: #fafaf6;
+  border: 1px solid #e8ebe2;
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.atomic-action-item.done {
+  background: #f2f6ef;
+  border-color: #d6e4cf;
+}
+
+.atomic-action-item.done .atomic-action-text {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.atomic-check-btn {
+  width: 21px;
+  height: 21px;
+  margin-top: 2px;
+  border-radius: 99px;
+  border: 1.5px solid #a9bca2;
+  background: #fff;
+  color: var(--green-dark);
+  font-family: Georgia, serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.atomic-check-btn:hover {
+  border-color: var(--green);
+}
+
+.atomic-action-item.done .atomic-check-btn {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.atomic-action-text {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.cook-phase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cook-phase-row .cook-phase-title {
+  margin-bottom: 0;
+}
+
+.cook-atomic-list {
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cook-atomic-text {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+/* Inline Kitchen Glossary Term Button & Card */
+.glossary-term-btn {
+  display: inline;
+  padding: 0 3px;
+  margin: 0 1px;
+  border-radius: 4px;
+  border-bottom: 1.5px dashed var(--green);
+  background: rgba(69, 99, 79, 0.08);
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
+}
+
+.glossary-term-btn:hover,
+.glossary-term-btn.active {
+  background: var(--green);
+  color: #fff;
+  border-bottom-color: transparent;
+}
+
+.glossary-card {
+  margin: 10px 0 12px;
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #f2f6ef;
+  border: 1px solid #c9dcc2;
+  display: grid;
+  gap: 8px;
+}
+
+.glossary-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.glossary-card-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--green-dark);
+}
+
+.glossary-plain {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.glossary-grid > div {
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(48, 59, 51, 0.08);
+}
+
+.glossary-grid > div.trap {
+  background: #fdf5f0;
+  border-color: #edd4c6;
+}
+
+.glossary-grid span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--green-dark);
+  margin-bottom: 3px;
+}
+
+.glossary-grid > div.trap span {
+  color: var(--terracotta-dark);
+}
+
+.glossary-grid p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.step-term-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.step-term-chip {
+  padding: 2px 9px;
+  border-radius: 99px;
+  border: 1px dashed #9fb89a;
+  background: #f5f8f2;
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.step-term-chip:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .glossary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heat-pill em {
+    display: none;
+  }
+  .cook-atomic-text {
+    font-size: 16px;
   }
 }

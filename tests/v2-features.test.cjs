@@ -25,6 +25,12 @@ const { formatBitsL, generateQrMatrix } = loadFromRoot("lib/qr-matrix.ts");
 const { buildMultiDishTimeline } = loadFromRoot("lib/multi-dish-orchestrator.ts");
 const { getRecipeGuide } = loadFromRoot("data/recipe-guides.ts");
 const {
+  analyzeGuideStep,
+  buildPreFireChecklist,
+  kitchenGlossary,
+  tokenizeRichStepText,
+} = loadFromRoot("lib/beginner-guide.ts");
+const {
   analyzeWeeklyPlanMetrics,
   curatedWeekTemplates,
   generateSmartWeeklyPlan,
@@ -530,4 +536,41 @@ test("multi-dish orchestrator preserves all steps and schedules prep before fast
   assert.equal(timeline.steps[timeline.steps.length - 1].stage, "fast-finish");
   assert.ok(timeline.estimatedParallelMinutes < timeline.sequentialMinutes);
   assert.ok(timeline.savedMinutes > 0);
+});
+
+test("beginner guide engine analyzes all 61 recipes with heat badges, atomic actions, glossary terms, and pre-fire checklists", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  assert.ok(kitchenGlossary.length >= 30);
+
+  for (const r of recipes) {
+    const steps = getRecipeGuide(r.id);
+    const checklist = buildPreFireChecklist(steps, r.ingredients, r.tools);
+    assert.ok(checklist.length >= 1, `Missing pre-fire checklist for ${r.id}`);
+
+    // Verify lightweight thumb exists for every built-in recipe
+    const thumbPath = path.join(process.cwd(), "public", "tutorials", "thumbs", `${r.id}.webp`);
+    assert.ok(fs.existsSync(thumbPath), `Missing thumbnail for ${r.id}`);
+
+    steps.forEach((step, idx) => {
+      const analyzed = analyzeGuideStep(step, r.ingredients, idx, steps.length);
+      assert.ok(analyzed.heat.label.length > 0);
+      assert.ok(analyzed.actions.length >= 1);
+      // Verify splitting never drops characters
+      const rejoined = analyzed.actions.join("");
+      assert.equal(rejoined.replace(/\s+/g, ""), step.text.replace(/\s+/g, ""));
+    });
+  }
+
+  // Verify chronological multi-heat detection on 青椒炒肉丝 step 3 & glossary tokenization
+  const gpp = recipesById.get("green-pepper-pork");
+  const gppSteps = getRecipeGuide("green-pepper-pork");
+  const step3 = analyzeGuideStep(gppSteps[2], gpp.ingredients, 2, gppSteps.length);
+  assert.ok(step3.heat.label.includes("中小火 → 中大火 → 大火"), `Unexpected heat chain: ${step3.heat.label}`);
+
+  const richTokens = tokenizeRichStepText("加 2 茶匙生抽，微沸后沿锅边淋水淀粉。");
+  assert.ok(richTokens.some((t) => t.kind === "unit" && t.unitHint.includes("10 mL")));
+  assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "微沸"));
+  assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "沿锅边"));
+  assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "水淀粉"));
 });

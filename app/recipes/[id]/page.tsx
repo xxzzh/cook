@@ -131,7 +131,7 @@ export default async function RecipePage({ params }: Props) {
 
         <div className="detail-stack recipe-instructions">
           <Panel title="分步做法" icon="journal">
-            <RecipeSteps steps={guideSteps} />
+            <RecipeSteps steps={guideSteps} ingredients={recipe.ingredients} tools={recipe.tools} />
           </Panel>
           <div className="recipe-notes-split">
             <Panel title="常见避坑" icon="warning">

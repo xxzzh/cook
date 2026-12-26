@@ -9,10 +9,15 @@ import { ShareCardButton } from "@/components/share-card";
 import type { GuideStep } from "@/data/recipe-guides";
 import { rescueCases, rescueCategories } from "@/data/rescue-guide";
 import { tutorialIllustration } from "@/data/tutorials";
+import {
+  analyzeGuideStep,
+  tokenizeRichStepText,
+  type KitchenTermEntry,
+} from "@/lib/beginner-guide";
 import { scaleAmount } from "@/lib/shopping-merge";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient } from "@/lib/types";
-import { explainIngredientUnit, splitStepWithUnitHints } from "@/lib/units";
+import { explainIngredientUnit } from "@/lib/units";
 
 type WakeLockSentinelLike = {
   release: () => Promise<void>;
@@ -166,6 +171,8 @@ function CookModeOverlay({
   const [soundOn, setSoundOn] = useState(true);
   const [voiceOn, setVoiceOn] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [activeTerm, setActiveTerm] = useState<KitchenTermEntry | null>(null);
+  const [cookSubDone, setCookSubDone] = useState<Record<string, boolean>>({});
   const wakeLockRef = useRef<WakeLockSentinelLike | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const soundOnRef = useRef(soundOn);
@@ -196,6 +203,15 @@ function CookModeOverlay({
     () => (currentStep ? matchStepIngredients(currentStep.text, ingredients) : []),
     [currentStep, ingredients],
   );
+
+  const analyzedStep = useMemo(
+    () => (currentStep ? analyzeGuideStep(currentStep, ingredients, stepIndex, steps.length) : null),
+    [currentStep, ingredients, stepIndex, steps.length],
+  );
+
+  useEffect(() => {
+    setActiveTerm(null);
+  }, [stepIndex]);
 
   // Shared tick loop for ALL running timers across all steps
   const hasRunningTimer = Object.values(timers).some((t) => t.deadline !== null);
@@ -381,7 +397,6 @@ function CookModeOverlay({
     setFinished(true);
   }
 
-  const segments = splitStepWithUnitHints(currentStep.text);
   const currentTimer = timers[stepIndex];
   const activeBackgroundTimers = Object.entries(timers)
     .map(([k, t]) => ({ idx: Number(k), timer: t }))
@@ -592,7 +607,19 @@ function CookModeOverlay({
                 </div>
               </div>
 
-              <h2 className="cook-phase-title">{currentStep.phase}</h2>
+              <div className="cook-phase-row">
+                <h2 className="cook-phase-title">{currentStep.phase}</h2>
+                {analyzedStep && (
+                  <span
+                    className={`heat-pill tone-${analyzedStep.heat.tone}`}
+                    title={analyzedStep.heat.detail}
+                  >
+                    <Icon name={analyzedStep.heat.tone === "prep" ? "knife" : "flame"} size={13} />
+                    <strong>{analyzedStep.heat.label}</strong>
+                    <em>{analyzedStep.heat.detail}</em>
+                  </span>
+                )}
+              </div>
 
               {/* Step-relevant scaled ingredient chips (Mealie / Cooklang pattern) */}
               {stepIngredients.length > 0 && (
@@ -613,18 +640,105 @@ function CookModeOverlay({
 
               <div className={`cook-card-grid${currentStep.visual ? " has-visual" : ""}`}>
                 <div className="cook-card-copy">
-                  <p className="cook-big-text">
-                    {segments.map((seg, idx) =>
-                      seg.unitHint ? (
-                        <span key={idx} className="unit-annotated">
-                          {seg.text}
-                          <span className="cook-unit-hint">（{seg.unitHint}）</span>
-                        </span>
-                      ) : (
-                        <span key={idx}>{seg.text}</span>
-                      ),
-                    )}
-                  </p>
+                  {analyzedStep && analyzedStep.actions.length >= 2 ? (
+                    <ul className="atomic-action-list cook-atomic-list" aria-label="拆解动作清单">
+                      {analyzedStep.actions.map((act, actIdx) => {
+                        const key = `${stepIndex}-${actIdx}`;
+                        const done = Boolean(cookSubDone[key]);
+                        const tokens = tokenizeRichStepText(act);
+                        return (
+                          <li key={actIdx} className={`atomic-action-item${done ? " done" : ""}`}>
+                            <button
+                              type="button"
+                              className="atomic-check-btn"
+                              aria-pressed={done}
+                              onClick={() => setCookSubDone((p) => ({ ...p, [key]: !p[key] }))}
+                            >
+                              {done ? <Icon name="check" size={12} /> : actIdx + 1}
+                            </button>
+                            <span className="atomic-action-text cook-atomic-text">
+                              {tokens.map((seg, i) =>
+                                seg.kind === "unit" ? (
+                                  <span key={i} className="unit-annotated">
+                                    {seg.text}
+                                    <span className="cook-unit-hint">（{seg.unitHint}）</span>
+                                  </span>
+                                ) : seg.kind === "term" ? (
+                                  <button
+                                    key={i}
+                                    type="button"
+                                    className={`glossary-term-btn${activeTerm?.term === seg.entry.term ? " active" : ""}`}
+                                    onClick={() =>
+                                      setActiveTerm((cur) =>
+                                        cur?.term === seg.entry.term ? null : seg.entry,
+                                      )
+                                    }
+                                  >
+                                    {seg.text}
+                                  </button>
+                                ) : (
+                                  <span key={i}>{seg.text}</span>
+                                ),
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="cook-big-text">
+                      {tokenizeRichStepText(currentStep.text).map((seg, idx) =>
+                        seg.kind === "unit" ? (
+                          <span key={idx} className="unit-annotated">
+                            {seg.text}
+                            <span className="cook-unit-hint">（{seg.unitHint}）</span>
+                          </span>
+                        ) : seg.kind === "term" ? (
+                          <button
+                            key={idx}
+                            type="button"
+                            className={`glossary-term-btn${activeTerm?.term === seg.entry.term ? " active" : ""}`}
+                            onClick={() =>
+                              setActiveTerm((cur) => (cur?.term === seg.entry.term ? null : seg.entry))
+                            }
+                          >
+                            {seg.text}
+                          </button>
+                        ) : (
+                          <span key={idx}>{seg.text}</span>
+                        ),
+                      )}
+                    </p>
+                  )}
+
+                  {activeTerm && (
+                    <div className="glossary-card" role="note">
+                      <div className="glossary-card-head">
+                        <strong>
+                          <Icon name="book" size={14} /> 什么是「{activeTerm.term}」？
+                        </strong>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label="关闭术语解释"
+                          onClick={() => setActiveTerm(null)}
+                        >
+                          <Icon name="close" size={14} />
+                        </button>
+                      </div>
+                      <p className="glossary-plain">{activeTerm.plainMeaning}</p>
+                      <div className="glossary-grid">
+                        <div>
+                          <span>肉眼怎么看</span>
+                          <p>{activeTerm.visualCue}</p>
+                        </div>
+                        <div className="trap">
+                          <span>新手避坑</span>
+                          <p>{activeTerm.rookieTrap}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="cook-signal-box">
                     <Icon name="circleCheck" size={19} />

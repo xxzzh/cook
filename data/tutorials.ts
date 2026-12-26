@@ -28,6 +28,10 @@ export function tutorialIllustration(illustration: string): string {
   return `${basePath}/tutorials/illustrations/${illustration}.webp`;
 }
 
+export function tutorialThumb(illustration: string): string {
+  return `${basePath}/tutorials/thumbs/${illustration}.webp`;
+}
+
 export function getRecipeIllustration(recipeId: string): string {
   return recipeId;
 }

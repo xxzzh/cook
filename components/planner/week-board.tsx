@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { memo } from "react";
 import { Icon } from "@/components/icon";
 import { MultiDishCookTrigger } from "@/components/multi-dish-cook-mode";
 import type { PlannerRecipe } from "@/components/weekly-planner";
-import { tutorialIllustration } from "@/data/tutorials";
+import { tutorialThumb } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { getDietaryTags, type DietaryTag, type SmartPlannerCandidate } from "@/lib/meal-planner-engine";
 import type { MultiDishInput } from "@/lib/multi-dish-orchestrator";
@@ -29,7 +30,7 @@ const tagBadges: Partial<Record<DietaryTag, string>> = {
   "weight-control": "控体重",
 };
 
-export function WeekBoard({
+export const WeekBoard = memo(function WeekBoard({
   weeklyPlan,
   builtInMap,
   customMap,
@@ -137,7 +138,7 @@ export function WeekBoard({
                       <Link href={href} className="day-dish-link">
                         {builtIn ? (
                           <span className="day-dish-thumb">
-                            <Image src={tutorialIllustration(builtIn.illustration)} alt="" fill sizes="48px" />
+                            <Image src={tutorialThumb(builtIn.illustration)} alt="" fill sizes="48px" loading="lazy" />
                           </span>
                         ) : (
                           <span className="day-dish-thumb custom-thumb">
@@ -187,4 +188,4 @@ export function WeekBoard({
       })}
     </div>
   );
-}
+});

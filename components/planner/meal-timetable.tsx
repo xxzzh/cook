@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { MultiDishCookTrigger } from "@/components/multi-dish-cook-mode";
 import { plannerDayLabels } from "@/components/planner/week-board";
 import type { PlannerRecipe } from "@/components/weekly-planner";
-import { tutorialIllustration } from "@/data/tutorials";
+import { tutorialThumb } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import type { MultiDishInput } from "@/lib/multi-dish-orchestrator";
 import type { NutritionEstimate } from "@/lib/nutrition";
@@ -32,7 +32,7 @@ function calcMacroEnergyShare(proteinG: number, carbsG: number, fatG: number) {
   return { pPct, cPct, fPct };
 }
 
-export function MealTimetable({
+export const MealTimetable = memo(function MealTimetable({
   weeklyPlan,
   builtInMap,
   customMap,
@@ -292,10 +292,11 @@ export function MealTimetable({
                               {builtIn ? (
                                 <span className="tt-dish-thumb">
                                   <Image
-                                    src={tutorialIllustration(builtIn.illustration)}
+                                    src={tutorialThumb(builtIn.illustration)}
                                     alt=""
                                     fill
                                     sizes="36px"
+                                    loading="lazy"
                                   />
                                 </span>
                               ) : (
@@ -479,4 +480,4 @@ export function MealTimetable({
       </div>
     </section>
   );
-}
+});

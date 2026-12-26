@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { plannerDayLabels } from "@/components/planner/week-board";
 import type { PlannerRecipe } from "@/components/weekly-planner";
-import { tutorialIllustration } from "@/data/tutorials";
+import { tutorialThumb } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { getDietaryTags, type DietaryTag, type SmartPlannerCandidate } from "@/lib/meal-planner-engine";
 import type { NutritionEstimate } from "@/lib/nutrition";
@@ -175,7 +175,7 @@ export function ManualPickerModal({
                   >
                     {item.illustration ? (
                       <span className="day-dish-thumb">
-                        <Image src={tutorialIllustration(item.illustration)} alt="" fill sizes="44px" />
+                        <Image src={tutorialThumb(item.illustration)} alt="" fill sizes="44px" loading="lazy" />
                       </span>
                     ) : (
                       <span className="day-dish-thumb custom-thumb">
