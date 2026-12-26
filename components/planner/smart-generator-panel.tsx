@@ -20,6 +20,8 @@ export function SmartGeneratorPanel({
   onSelectMaxTime,
   avoidSpicy,
   onToggleAvoidSpicy,
+  minimizeWaste,
+  onToggleMinimizeWaste,
   includeCustom,
   onToggleIncludeCustom,
   customRecipeCount,
@@ -40,6 +42,8 @@ export function SmartGeneratorPanel({
   onSelectMaxTime: (m: 0 | 15 | 20 | 30) => void;
   avoidSpicy: boolean;
   onToggleAvoidSpicy: (v: boolean) => void;
+  minimizeWaste: boolean;
+  onToggleMinimizeWaste: (v: boolean) => void;
   includeCustom: boolean;
   onToggleIncludeCustom: (v: boolean) => void;
   customRecipeCount: number;
@@ -164,10 +168,18 @@ export function SmartGeneratorPanel({
             <label className="checkbox-pill">
               <input
                 type="checkbox"
+                checked={minimizeWaste}
+                onChange={(e) => onToggleMinimizeWaste(e.target.checked)}
+              />
+              <span>食材高复用（少买不浪费）</span>
+            </label>
+            <label className="checkbox-pill">
+              <input
+                type="checkbox"
                 checked={avoidSpicy}
                 onChange={(e) => onToggleAvoidSpicy(e.target.checked)}
               />
-              <span>不吃辣（避开辣椒 / 豆瓣酱）</span>
+              <span>不吃辣</span>
             </label>
             {customRecipeCount > 0 && (
               <label className="checkbox-pill">

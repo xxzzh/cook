@@ -552,7 +552,7 @@
           <span>107 静态页 + 111 张 WebP 总产物</span>
         </div>
         <div class="kpi">
-          <strong>20 / 20</strong>
+          <strong>24 / 24</strong>
           <span>自动化单测 &amp; 资源零失真校验</span>
         </div>
       </div>
@@ -595,7 +595,8 @@
             <h3>先核对家里锅具，确保推荐的每道菜都做得出来</h3>
             <ul class="feature-bullets">
               <li><strong>顶栏全局锅具与人数胶囊：</strong>支持 28cm/32cm/36cm 铁锅、平底不粘锅、汤锅炖锅与蒸锅/漏勺/单灶头组合。未勾选蒸锅时自动过滤蒸菜，仅电煮锅时自动避开爆炒菜。</li>
-              <li><strong>8 大饮食系列智能一周排菜（<code>/planner</code>）：</strong>覆盖高蛋白减脂餐、控体重均衡轻食、少油零油烟、中/西/日菜系、18 分钟快手与全系混搭；支持叠加「每天 1/2/3 道」「耗时上限」「不吃辣」并自带单天「换这天」与手动自选。</li>
+              <li><strong>8 大饮食系列智能一周排菜（<code>/planner</code>）：</strong>覆盖高蛋白减脂餐、控体重均衡轻食、少油零油烟、中/西/日菜系、18 分钟快手与全系混搭；内置<strong>零浪费跨天食材复用算法</strong>与<strong>本周营养仪表盘</strong>（日均 kcal / 蛋白 / 复用率），并支持 6 项长期忌口（海鲜/猪肉/牛肉/乳制品/花生/辣）全站自动过滤。</li>
+              <li><strong>零后端二维码 / 链接 1 秒同步：</strong>在电脑排好一周菜单或私房菜后，前端纯本地生成 ISO 二维码与分享链接，手机扫码 1 秒导入带去超市，无需登录账号。</li>
               <li><strong>冰箱现有食材反查（<code>/choose</code>）：</strong>多选现有食材按匹配度排序「可直接开炒」或「只差 1 样」，并附单人热量与蛋白质参考估算。</li>
               <li><strong>菜谱页 1 步入周计划：</strong>浏览任意菜谱可直接选「周一~周日」原地排入本周菜单。</li>
             </ul>
@@ -644,6 +645,7 @@
           <div>
             <h3>参考 Mealie / Paprika / Crouton 打造的灶台免手体验</h3>
             <ul class="feature-bullets">
+              <li><strong>一桌多菜并行统筹做菜模式（Multi-Dish Orchestrator）：</strong>在 <code>/planner</code> 任意排了 2 道以上菜的当天、<code>/choose</code> 一桌三菜与 5 场毕业挑战中，一键把多道菜交错合并成「统一备料 → 先炖煮挂后台计时 → 中段主菜 → 最后 2 分钟快炒青菜」时间轴，多菜同时热腾腾上桌。</li>
               <li><strong>跨步持久多计时器悬浮栏：</strong>运行中的步骤计时器常驻顶栏，切去后面步骤提前看备料绝不中断倒计时；到点自动三音阶柔和响铃 + 手机震动。</li>
               <li><strong>零依赖中文语音朗读（Web Speech API）：</strong>顶栏一键开启，翻步自动朗读做法与观察信号，手湿手油也能边听边炒。</li>
               <li><strong>「本步用到食材」内联胶囊：</strong>自动匹配当前步提到的食材，按当前用餐人数实时换算克重与 <code>g / mL</code> 勺量，无需反复打开抽屉。</li>

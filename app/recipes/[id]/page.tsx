@@ -101,6 +101,7 @@ export default async function RecipePage({ params }: Props) {
         id={recipe.id}
         title={recipe.title}
         tools={recipe.tools}
+        ingredientNames={recipe.ingredients.map((i) => i.name)}
         perServingKcal={nutrition.perServingKcal}
         perServingProteinG={nutrition.perServingProteinG}
       />

@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
+import { MultiDishCookTrigger } from "@/components/multi-dish-cook-mode";
 import type { PlannerRecipe } from "@/components/weekly-planner";
 import { tutorialIllustration } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { getDietaryTags, type DietaryTag, type SmartPlannerCandidate } from "@/lib/meal-planner-engine";
+import type { MultiDishInput } from "@/lib/multi-dish-orchestrator";
 import { dayKeys } from "@/lib/storage";
 import type { CustomRecipe, DayKey, KitchenEquipment, WeeklyPlan } from "@/lib/types";
 
@@ -56,6 +58,23 @@ export function WeekBoard({
         const meta = plannerDayLabels[day];
         const dayKcal = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingKcal ?? 0), 0);
         const dayProtein = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingProteinG ?? 0), 0);
+        const dayBuiltInIds = dayIds.filter((id) => builtInMap.has(id));
+        const dayCustomDishes: MultiDishInput[] = dayIds
+          .map((id) => customMap.get(id))
+          .filter((c): c is CustomRecipe => Boolean(c))
+          .map((c) => ({
+            id: c.id,
+            title: c.title,
+            timeMinutes: c.timeMinutes,
+            servings: c.servings,
+            ingredients: c.ingredients,
+            steps: c.steps.map((s, idx) => ({
+              phase: s.phase || `第 ${idx + 1} 步`,
+              text: s.text,
+              successSignal: s.successSignal || "达到预期熟度即可。",
+              timerSeconds: s.timerSeconds,
+            })),
+          }));
 
         return (
           <section key={day} className="panel day-card" aria-label={meta.full}>
@@ -148,6 +167,17 @@ export function WeekBoard({
                   );
                 })}
               </ul>
+            )}
+
+            {dayBuiltInIds.length + dayCustomDishes.length >= 2 && (
+              <div className="day-orchestrate-foot">
+                <MultiDishCookTrigger
+                  recipeIds={dayBuiltInIds}
+                  customDishes={dayCustomDishes}
+                  label="统筹同时做这天"
+                  variant="small"
+                />
+              </div>
             )}
           </section>
         );

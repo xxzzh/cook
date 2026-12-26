@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { EquipmentConfirmModal, KitchenEquipmentBar } from "@/components/kitchen-equipment";
+import { MultiDishCookTrigger } from "@/components/multi-dish-cook-mode";
 import { tutorialIllustration } from "@/data/tutorials";
-import { evaluateRecipeEquipment } from "@/lib/equipment";
+import { evaluateRecipeEquipment, getMatchedAvoidances } from "@/lib/equipment";
 import { evaluateFridgeMatch, fridgePresets } from "@/lib/fridge";
 import { useKitchen } from "@/lib/storage";
 import type { Ingredient, RecipeCategoryId } from "@/lib/types";
@@ -63,7 +64,15 @@ export function DishChooser({
   >(null);
 
   const compatibleCount = useMemo(
-    () => recipes.filter((r) => evaluateRecipeEquipment(r, equipment).compatible).length,
+    () =>
+      recipes.filter(
+        (r) =>
+          evaluateRecipeEquipment(r, equipment).compatible &&
+          getMatchedAvoidances(
+            { title: r.title, ingredientNames: r.ingredients.map((i) => i.name) },
+            equipment.avoidances,
+          ).length === 0,
+      ).length,
     [recipes, equipment],
   );
 
@@ -78,6 +87,15 @@ export function DishChooser({
   const matchedRecipes = useMemo(() => {
     const base = recipes.filter((recipe) => {
       if (onlyDoable && !evaluateRecipeEquipment(recipe, equipment).compatible) return false;
+      if (
+        onlyDoable &&
+        getMatchedAvoidances(
+          { title: recipe.title, ingredientNames: recipe.ingredients.map((i) => i.name) },
+          equipment.avoidances,
+        ).length > 0
+      ) {
+        return false;
+      }
       if (timeLimit > 0 && recipe.timeMinutes > timeLimit) return false;
       if (cuisine !== "all" && recipe.categoryId !== cuisine) return false;
       if (difficulty !== "all" && recipe.difficulty !== difficulty) return false;
@@ -414,6 +432,11 @@ export function DishChooser({
             </p>
           </div>
           <div className="row-actions">
+            <MultiDishCookTrigger
+              variant="dark"
+              label="统筹同时做这桌"
+              recipeIds={mealDishes.map((d) => d.recipe.id)}
+            />
             <button
               type="button"
               className="button outline"
@@ -424,7 +447,7 @@ export function DishChooser({
             >
               <Icon name="shuffle" size={15} /> 换一桌搭配
             </button>
-            <button type="button" className="button dark" disabled={!ready} onClick={addWholeMealToShopping}>
+            <button type="button" className="button outline" disabled={!ready} onClick={addWholeMealToShopping}>
               <Icon name="bag" size={15} /> 整桌加入购物清单
             </button>
           </div>

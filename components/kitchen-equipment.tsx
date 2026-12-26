@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import {
+  avoidanceCatalog,
   cookwareCatalog,
   equipmentPresets,
   evaluateRecipeEquipment,
@@ -11,7 +12,7 @@ import {
   toolCatalog,
 } from "@/lib/equipment";
 import { useKitchen } from "@/lib/storage";
-import type { CookwareId, KitchenEquipment, KitchenToolId } from "@/lib/types";
+import type { CookwareId, DietaryAvoidId, KitchenEquipment, KitchenToolId } from "@/lib/types";
 
 type CheckableDish = {
   id: string;
@@ -36,6 +37,13 @@ function EquipmentPickerBody({
     const exists = draft.tools.includes(id);
     const next = exists ? draft.tools.filter((t) => t !== id) : [...draft.tools, id];
     onChange({ ...draft, tools: next });
+  }
+
+  function toggleAvoidance(id: DietaryAvoidId) {
+    const list = draft.avoidances ?? [];
+    const exists = list.includes(id);
+    const next = exists ? list.filter((a) => a !== id) : [...list, id];
+    onChange({ ...draft, avoidances: next });
   }
 
   return (
@@ -109,6 +117,26 @@ function EquipmentPickerBody({
                   <strong>{tool.label}</strong>
                   <small>{tool.desc}</small>
                 </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="equip-section">
+        <span className="chooser-filter-label">3. 长期忌口与过敏原（全站选菜、智能排一周自动避开）</span>
+        <div className="pill-options">
+          {avoidanceCatalog.map((item) => {
+            const active = (draft.avoidances ?? []).includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={active ? "active" : ""}
+                onClick={() => toggleAvoidance(item.id)}
+              >
+                {active && <Icon name="check" size={12} />}
+                {item.label}
               </button>
             );
           })}

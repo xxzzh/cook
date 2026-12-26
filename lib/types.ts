@@ -72,10 +72,19 @@ export type KitchenToolId =
   | "measuring-spoons"
   | "single-burner";
 
+export type DietaryAvoidId =
+  | "seafood"
+  | "pork"
+  | "beef"
+  | "dairy"
+  | "peanuts"
+  | "spicy";
+
 export type KitchenEquipment = {
   configured: boolean;
   cookware: CookwareId[];
   tools: KitchenToolId[];
+  avoidances: DietaryAvoidId[];
   servingsScale: number;
 };
 

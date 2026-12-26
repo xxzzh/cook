@@ -1,11 +1,41 @@
-import type { CookwareId, KitchenEquipment, KitchenToolId } from "@/lib/types";
+import type { CookwareId, DietaryAvoidId, KitchenEquipment, KitchenToolId } from "@/lib/types";
 
 export const defaultEquipment: KitchenEquipment = {
   configured: false,
   cookware: ["wok-32", "soup-pot"],
   tools: ["strainer", "measuring-spoons"],
+  avoidances: [],
   servingsScale: 2,
 };
+
+export const avoidanceCatalog: readonly {
+  id: DietaryAvoidId;
+  label: string;
+  pattern: RegExp;
+}[] = [
+  { id: "seafood", label: "不吃海鲜（鱼/虾）", pattern: /鱼|虾|鳕|鲭|鲑|海米|木鱼花|蚝油|金枪鱼/ },
+  { id: "pork", label: "不吃猪肉", pattern: /猪|排骨|培根|肉丸|里脊/ },
+  { id: "beef", label: "不吃牛肉", pattern: /牛|肥牛|牛腩/ },
+  { id: "dairy", label: "乳糖不耐（无奶/芝士/黄油）", pattern: /牛奶|奶油|芝士|奶酪|黄油|酸奶/ },
+  { id: "peanuts", label: "花生 / 坚果过敏", pattern: /花生|坚果|腰果/ },
+  { id: "spicy", label: "不吃辣", pattern: /豆瓣酱|干辣椒|花椒|辣椒|麻婆|酸辣/ },
+];
+
+export function getMatchedAvoidances(
+  recipe: { title: string; ingredientNames: readonly string[] },
+  avoidances: readonly DietaryAvoidId[] | undefined,
+): string[] {
+  if (!avoidances || avoidances.length === 0) return [];
+  const text = `${recipe.title} ${recipe.ingredientNames.join(" ")}`;
+  const hits: string[] = [];
+  for (const id of avoidances) {
+    const rule = avoidanceCatalog.find((item) => item.id === id);
+    if (rule && rule.pattern.test(text)) {
+      hits.push(rule.label);
+    }
+  }
+  return hits;
+}
 
 export const cookwareCatalog: readonly {
   id: CookwareId;
@@ -136,10 +166,12 @@ export function summarizeEquipment(equipment: KitchenEquipment): string {
     .filter(Boolean);
   const hasSteamer = equipment.tools.includes("steamer");
   const single = equipment.tools.includes("single-burner");
+  const avoidCount = equipment.avoidances?.length ?? 0;
   const parts = [
     pots.length ? pots.join(" + ") : "未选锅具",
     hasSteamer ? "有蒸锅" : "无蒸锅",
     ...(single ? ["单灶头"] : []),
+    ...(avoidCount > 0 ? [`${avoidCount} 项忌口`] : []),
   ];
   return parts.join(" · ");
 }

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icon";
+import { MultiDishCookTrigger } from "@/components/multi-dish-cook-mode";
 import { Breadcrumb, Panel, TextList } from "@/components/page-ui";
 import { Rubric } from "@/components/rubric";
 import { challenges, challengesById, recipesById, stagesById } from "@/data";
@@ -29,6 +30,13 @@ export default async function ChallengePage({ params }: Props) {
           <span className="stage-number">阶段毕业挑战</span>
           <h1>{challenge.title}</h1>
           <p>{challenge.summary}</p>
+          <div style={{ marginTop: 14 }}>
+            <MultiDishCookTrigger
+              variant="dark"
+              label="开启一桌三菜并行统筹模式"
+              recipeIds={challenge.dishes.map((d) => d.recipeId)}
+            />
+          </div>
         </div>
         <span className="heading-icon">
           <Icon name="trophy" size={28} />

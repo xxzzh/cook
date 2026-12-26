@@ -13,9 +13,19 @@ const { rescueCases, rescueCategories } = loadFromRoot("data/rescue-guide.ts");
 const { recipeCollections } = loadFromRoot("data/collections.ts");
 const { recipes, recipesById } = loadFromRoot("data/index.ts");
 const { getGlobalSearchItems } = loadFromRoot("lib/search-index.ts");
-const { evaluateRecipeEquipment } = loadFromRoot("lib/equipment.ts");
+const { evaluateRecipeEquipment, getMatchedAvoidances } = loadFromRoot("lib/equipment.ts");
 const { estimateRecipeNutrition } = loadFromRoot("lib/nutrition.ts");
 const {
+  decodeCustomRecipeShare,
+  decodeWeeklyPlanShare,
+  encodeCustomRecipeShare,
+  encodeWeeklyPlanShare,
+} = loadFromRoot("lib/share-sync.ts");
+const { generateQrMatrix } = loadFromRoot("lib/qr-matrix.ts");
+const { buildMultiDishTimeline } = loadFromRoot("lib/multi-dish-orchestrator.ts");
+const { getRecipeGuide } = loadFromRoot("data/recipe-guides.ts");
+const {
+  analyzeWeeklyPlanMetrics,
   curatedWeekTemplates,
   generateSmartWeeklyPlan,
   isSpicyRecipe,
@@ -233,4 +243,121 @@ test("shopping scaling and per-serving nutrition estimates produce valid values 
     assert.ok(nut.perServingKcal >= 40 && nut.perServingKcal <= 1500, `Unexpected kcal for ${r.id}: ${nut.perServingKcal}`);
     assert.ok(nut.perServingProteinG >= 2 && nut.perServingProteinG <= 120, `Unexpected protein for ${r.id}: ${nut.perServingProteinG}`);
   }
+});
+
+test("dietary avoidances filter matching recipes and zero-waste planner reports valid reuse metrics", () => {
+  const salmon = recipesById.get("garlic-herb-salmon");
+  assert.ok(
+    getMatchedAvoidances(
+      { title: salmon.title, ingredientNames: salmon.ingredients.map((i) => i.name) },
+      ["seafood"],
+    ).length > 0,
+  );
+
+  const candidates = recipes.map((r) => ({
+    id: r.id,
+    title: r.title,
+    categoryId: r.categoryId,
+    timeMinutes: r.timeMinutes,
+    difficulty: r.difficulty,
+    ingredientNames: r.ingredients.map((i) => i.name),
+    tools: r.tools,
+  }));
+  const candidateMap = new Map(candidates.map((c) => [c.id, c]));
+  const nutritionMap = new Map(recipes.map((r) => [r.id, estimateRecipeNutrition(r.ingredients, r.servings)]));
+
+  const result = generateSmartWeeklyPlan(candidates, {
+    seriesId: "weight-control",
+    cuisineFilter: "all",
+    dishesPerDay: 2,
+    maxTimeMinutes: 0,
+    avoidSpicy: false,
+    minimizeWaste: true,
+    avoidances: ["seafood", "pork"],
+    includeCustom: false,
+    seed: 11,
+  });
+
+  for (const ids of Object.values(result.plan)) {
+    for (const id of ids) {
+      const c = candidateMap.get(id);
+      assert.equal(getMatchedAvoidances(c, ["seafood", "pork"]).length, 0, `Avoided recipe ${id} leaked`);
+    }
+  }
+
+  const metrics = analyzeWeeklyPlanMetrics(result.plan, candidateMap, nutritionMap);
+  assert.equal(metrics.activeDays, 7);
+  assert.equal(metrics.plannedDishCount, 14);
+  assert.ok(metrics.avgDailyKcal > 150);
+  assert.ok(metrics.uniqueFreshCount > 0);
+});
+
+test("URL share encoding/decoding roundtrips weekly plans and Chinese custom recipes cleanly", () => {
+  const plan = curatedWeekTemplates[0].plan;
+  const token = encodeWeeklyPlanShare(plan, 3);
+  assert.ok(token.length > 20 && token.length < 400);
+  const decoded = decodeWeeklyPlanShare(token);
+  assert.ok(decoded);
+  assert.equal(decoded.servings, 3);
+  assert.deepEqual(decoded.plan, plan);
+
+  const customDraft = {
+    title: "妈妈牌红烧排骨",
+    tag: "家常私房",
+    timeMinutes: 40,
+    servings: 3,
+    notes: "最后大火收汁更亮",
+    ingredients: [
+      { name: "猪肋排", amount: "400 g" },
+      { name: "生抽", amount: "2 汤匙" },
+    ],
+    steps: [
+      { phase: "焯水", text: "冷水下锅焯水 3 分钟", successSignal: "血沫撇净", timerSeconds: 180 },
+    ],
+  };
+  const recipeToken = encodeCustomRecipeShare(customDraft);
+  const decodedRecipe = decodeCustomRecipeShare(recipeToken);
+  assert.ok(decodedRecipe);
+  assert.equal(decodedRecipe.title, customDraft.title);
+  assert.equal(decodedRecipe.ingredients.length, 2);
+  assert.equal(decodedRecipe.steps[0].timerSeconds, 180);
+});
+
+test("zero-dependency QR code generator produces valid square matrix with finder patterns", () => {
+  const url = "https://xxzzh.github.io/cook/planner/?share=" + encodeWeeklyPlanShare(curatedWeekTemplates[0].plan, 2);
+  const matrix = generateQrMatrix(url);
+  assert.ok(matrix);
+  const n = matrix.length;
+  assert.ok(n >= 21 && (n - 21) % 4 === 0, `Invalid QR size: ${n}`);
+  assert.ok(matrix.every((row) => row.length === n));
+  // Verify top-left, top-right, bottom-left 7x7 finder outer corners & centers are dark
+  assert.equal(matrix[0][0], true);
+  assert.equal(matrix[3][3], true);
+  assert.equal(matrix[0][n - 1], true);
+  assert.equal(matrix[3][n - 4], true);
+  assert.equal(matrix[n - 1][0], true);
+  assert.equal(matrix[n - 4][3], true);
+});
+
+test("multi-dish orchestrator preserves all steps and schedules prep before fast-finish", () => {
+  const dishIds = ["tomato-eggs", "blanched-choy-sum", "tomato-tofu-soup"];
+  const inputs = dishIds.map((id) => {
+    const r = recipesById.get(id);
+    return {
+      id: r.id,
+      title: r.title,
+      timeMinutes: r.timeMinutes,
+      servings: r.servings,
+      ingredients: r.ingredients,
+      steps: getRecipeGuide(r.id),
+    };
+  });
+  const totalOriginalSteps = inputs.reduce((sum, d) => sum + d.steps.length, 0);
+  const timeline = buildMultiDishTimeline(inputs, { singleBurner: false });
+
+  assert.equal(timeline.steps.length, totalOriginalSteps);
+  assert.equal(timeline.steps[0].stage, "prep");
+  assert.equal(timeline.steps[timeline.steps.length - 1].stage, "fast-finish");
+  assert.ok(timeline.estimatedParallelMinutes < timeline.sequentialMinutes);
+  assert.ok(timeline.savedMinutes > 0);
 });

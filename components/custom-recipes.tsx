@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState, type FormEvent } from "react";
 import { CookModeTrigger } from "@/components/cook-mode";
 import { Icon } from "@/components/icon";
 import { EmptyState } from "@/components/page-ui";
+import { SyncShareModal } from "@/components/sync-share-modal";
 import type { GuideStep } from "@/data/recipe-guides";
+import { decodeCustomRecipeShare, encodeCustomRecipeShare } from "@/lib/share-sync";
 import { useKitchen } from "@/lib/storage";
 import type { CustomRecipe, CustomRecipeStep, Ingredient } from "@/lib/types";
 import { explainIngredientUnit, splitStepWithUnitHints } from "@/lib/units";
@@ -51,7 +54,10 @@ function toGuideSteps(steps: readonly CustomRecipeStep[]): GuideStep[] {
   }));
 }
 
-export function CustomRecipesStudio() {
+function CustomRecipesStudioInner() {
+  const searchParams = useSearchParams();
+  const shareToken = searchParams.get("share") ?? "";
+
   const {
     state: { customRecipes },
     ready,
@@ -65,6 +71,27 @@ export function CustomRecipesStudio() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [shopNotice, setShopNotice] = useState<Record<string, string>>({});
+  const [sharingRecipe, setSharingRecipe] = useState<CustomRecipe | null>(null);
+  const [dismissedShare, setDismissedShare] = useState(false);
+
+  const incomingRecipe = useMemo(
+    () => (shareToken && !dismissedShare ? decodeCustomRecipeShare(shareToken) : null),
+    [shareToken, dismissedShare],
+  );
+
+  const shareUrl = useMemo(() => {
+    if (!sharingRecipe || typeof window === "undefined") return "";
+    const token = encodeCustomRecipeShare({
+      title: sharingRecipe.title,
+      tag: sharingRecipe.tag,
+      timeMinutes: sharingRecipe.timeMinutes,
+      servings: sharingRecipe.servings,
+      notes: sharingRecipe.notes,
+      ingredients: sharingRecipe.ingredients,
+      steps: sharingRecipe.steps,
+    });
+    return `${window.location.origin}${window.location.pathname}?share=${token}`;
+  }, [sharingRecipe]);
 
   function openNew() {
     setDraft(emptyDraft());
@@ -145,6 +172,37 @@ export function CustomRecipesStudio() {
 
   return (
     <div className="custom-recipes-page detail-stack">
+      {incomingRecipe && (
+        <section className="panel share-import-banner" role="region" aria-label="收到分享的私房菜谱">
+          <div>
+            <span className="eyebrow">INCOMING PERSONAL RECIPE</span>
+            <h3>
+              收到分享的私房菜「{incomingRecipe.title}」（{incomingRecipe.ingredients.length} 项食材 ·{" "}
+              {incomingRecipe.steps.length} 步）
+            </h3>
+            <p className="muted">点击即可一键保存到你的私房菜谱本，立刻支持专注模式与买菜清单。</p>
+          </div>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="button dark"
+              disabled={!ready}
+              onClick={() => {
+                if (saveCustomRecipe(incomingRecipe)) {
+                  setDismissedShare(true);
+                  setStatus(`已导入私房菜「${incomingRecipe.title}」到你的菜谱本！`);
+                }
+              }}
+            >
+              <Icon name="check" size={15} /> 1 秒存入我的私房菜
+            </button>
+            <button type="button" className="button outline" onClick={() => setDismissedShare(true)}>
+              忽略
+            </button>
+          </div>
+        </section>
+      )}
+
       <div className="panel custom-recipes-bar">
         <div>
           <span className="eyebrow">PERSONAL RECIPE BOOK</span>
@@ -439,6 +497,13 @@ export function CustomRecipesStudio() {
                     >
                       <Icon name="bag" size={14} /> {shopNotice[recipe.id] ?? "加入购物清单"}
                     </button>
+                    <button
+                      type="button"
+                      className="button outline small"
+                      onClick={() => setSharingRecipe(recipe)}
+                    >
+                      <Icon name="share" size={14} /> 扫码分享
+                    </button>
                     <button type="button" className="button outline small" onClick={() => openEdit(recipe)}>
                       编辑
                     </button>
@@ -523,6 +588,22 @@ export function CustomRecipesStudio() {
           })}
         </div>
       )}
+
+      <SyncShareModal
+        open={sharingRecipe !== null}
+        title={sharingRecipe ? `分享私房菜「${sharingRecipe.title}」` : "分享私房菜"}
+        subtitle="朋友扫码或点开链接即可 1 秒导入这道配方到自己的手机，无需登录注册。"
+        shareUrl={shareUrl}
+        onClose={() => setSharingRecipe(null)}
+      />
     </div>
+  );
+}
+
+export function CustomRecipesStudio() {
+  return (
+    <Suspense fallback={<div className="panel muted">正在加载私房菜谱本…</div>}>
+      <CustomRecipesStudioInner />
+    </Suspense>
   );
 }

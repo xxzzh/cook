@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icon";
 import { EmptyState, PageHeader } from "@/components/page-ui";
 import { tutorialIllustration } from "@/data/tutorials";
-import { evaluateRecipeEquipment } from "@/lib/equipment";
+import { evaluateRecipeEquipment, getMatchedAvoidances } from "@/lib/equipment";
 import type { DietaryTag } from "@/lib/meal-planner-engine";
 import { useKitchen } from "@/lib/storage";
 import type { RecipeCategory } from "@/lib/types";
@@ -68,6 +68,15 @@ function RecipeCatalogInner({
     const q = query.trim().toLowerCase();
     return categoryRecipes.filter((recipe) => {
       if (onlyDoable && !evaluateRecipeEquipment(recipe, equipment).compatible) return false;
+      if (
+        onlyDoable &&
+        getMatchedAvoidances(
+          { title: recipe.title, ingredientNames: recipe.ingredientsSummary.split(" · ") },
+          equipment.avoidances,
+        ).length > 0
+      ) {
+        return false;
+      }
       if (difficulty !== "all" && recipe.difficulty !== difficulty) return false;
       if (dietFilter !== "all" && !recipe.dietaryTags.includes(dietFilter)) return false;
       if (quickOnly && recipe.timeMinutes > 15) return false;

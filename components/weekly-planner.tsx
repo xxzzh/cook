@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { EquipmentConfirmModal, KitchenEquipmentBar } from "@/components/kitchen-equipment";
 import { ManualPickerModal } from "@/components/planner/manual-picker-modal";
 import { SmartGeneratorPanel } from "@/components/planner/smart-generator-panel";
 import { plannerDayLabels, WeekBoard } from "@/components/planner/week-board";
-import { evaluateRecipeEquipment } from "@/lib/equipment";
+import { SyncShareModal } from "@/components/sync-share-modal";
+import { evaluateRecipeEquipment, getMatchedAvoidances } from "@/lib/equipment";
 import {
+  analyzeWeeklyPlanMetrics,
   filterCandidatesForOptions,
   generateSmartWeeklyPlan,
   plannerSeriesList,
@@ -19,6 +22,7 @@ import {
   type SmartPlannerCandidate,
 } from "@/lib/meal-planner-engine";
 import { estimateRecipeNutrition } from "@/lib/nutrition";
+import { decodeWeeklyPlanShare, encodeWeeklyPlanShare } from "@/lib/share-sync";
 import { dayKeys, useKitchen } from "@/lib/storage";
 import type { DayKey, Ingredient, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
 
@@ -41,13 +45,17 @@ type PendingAction =
   | { type: "export-shopping" }
   | null;
 
-export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }) {
+function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) {
+  const searchParams = useSearchParams();
+  const shareToken = searchParams.get("share") ?? "";
+
   const {
     state: { weeklyPlan, customRecipes, equipment },
     ready,
     addRecipeToDay,
     removeRecipeFromDay,
     setWeeklyPlan,
+    setServingsScale,
     clearWeeklyPlan,
     addIngredients,
   } = useKitchen();
@@ -57,6 +65,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
   const [dishesPerDay, setDishesPerDay] = useState<1 | 2 | 3>(2);
   const [maxTimeMinutes, setMaxTimeMinutes] = useState<0 | 15 | 20 | 30>(0);
   const [avoidSpicy, setAvoidSpicy] = useState(false);
+  const [minimizeWaste, setMinimizeWaste] = useState(true);
   const [includeCustom, setIncludeCustom] = useState(true);
   const [onlyDoable, setOnlyDoable] = useState(true);
   const [seed, setSeed] = useState(1);
@@ -65,6 +74,13 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
   const [pickingDay, setPickingDay] = useState<DayKey | null>(null);
   const [status, setStatus] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [dismissedShare, setDismissedShare] = useState(false);
+
+  const incomingShare = useMemo(
+    () => (shareToken && !dismissedShare ? decodeWeeklyPlanShare(shareToken) : null),
+    [shareToken, dismissedShare],
+  );
 
   const builtInMap = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const customMap = useMemo(() => new Map(customRecipes.map((r) => [r.id, r])), [customRecipes]);
@@ -77,7 +93,15 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
   }, [recipes, customRecipes]);
 
   const compatibleBuiltInCount = useMemo(
-    () => recipes.filter((r) => evaluateRecipeEquipment(r, equipment).compatible).length,
+    () =>
+      recipes.filter(
+        (r) =>
+          evaluateRecipeEquipment(r, equipment).compatible &&
+          getMatchedAvoidances(
+            { title: r.title, ingredientNames: r.ingredients.map((i) => i.name) },
+            equipment.avoidances,
+          ).length === 0,
+      ).length,
     [recipes, equipment],
   );
 
@@ -112,17 +136,35 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       dishesPerDay,
       maxTimeMinutes,
       avoidSpicy,
+      minimizeWaste,
       includeCustom,
       seed,
       equipment,
+      avoidances: equipment.avoidances,
       onlyDoableWithEquipment: onlyDoable,
     }),
-    [seriesId, cuisineFilter, dishesPerDay, maxTimeMinutes, avoidSpicy, includeCustom, seed, equipment, onlyDoable],
+    [
+      seriesId,
+      cuisineFilter,
+      dishesPerDay,
+      maxTimeMinutes,
+      avoidSpicy,
+      minimizeWaste,
+      includeCustom,
+      seed,
+      equipment,
+      onlyDoable,
+    ],
   );
 
   const matchedPoolCount = useMemo(
     () => filterCandidatesForOptions(allCandidates, smartOptions).length,
     [allCandidates, smartOptions],
+  );
+
+  const planMetrics = useMemo(
+    () => analyzeWeeklyPlanMetrics(weeklyPlan, candidateMap, nutritionMap),
+    [weeklyPlan, candidateMap, nutritionMap],
   );
 
   const activeSeriesMeta =
@@ -131,22 +173,30 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
   const allPlannedIds = useMemo(() => dayKeys.flatMap((day) => weeklyPlan[day]), [weeklyPlan]);
   const uniqueRecipeCount = new Set(allPlannedIds).size;
 
+  const shareUrl = useMemo(() => {
+    if (!syncOpen || typeof window === "undefined") return "";
+    const token = encodeWeeklyPlanShare(weeklyPlan, equipment.servingsScale || 2);
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}?share=${token}`;
+  }, [syncOpen, weeklyPlan, equipment.servingsScale]);
+
   function runSmartGenerate(activeEquipment: KitchenEquipment) {
     const nextSeed = seed + 1;
     setSeed(nextSeed);
     const { plan, matchedPoolCount: poolSize } = generateSmartWeeklyPlan(allCandidates, {
       ...smartOptions,
       equipment: activeEquipment,
+      avoidances: activeEquipment.avoidances,
       seed: nextSeed,
     });
     setWeeklyPlan(plan);
     setStatus(
-      `已按「${activeSeriesMeta.title}」结合你的锅具智能排好一周菜单（候选池 ${poolSize} 道，每天 ${dishesPerDay} 道，全部当前做得出来）。`,
+      `已按「${activeSeriesMeta.title}」结合你的锅具与忌口智能排好一周菜单（候选池 ${poolSize} 道，每天 ${dishesPerDay} 道${minimizeWaste ? " · 已优先跨天复用生鲜食材" : ""}）。`,
     );
   }
 
   function runApplyTemplate(tpl: CuratedWeekTemplate, activeEquipment: KitchenEquipment) {
-    if (!onlyDoable) {
+    if (!onlyDoable && (activeEquipment.avoidances?.length ?? 0) === 0) {
       setWeeklyPlan(tpl.plan);
       setStatus(`已套用「${tpl.title}」，你可以继续自由调整任意一天。`);
       return;
@@ -156,18 +206,23 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
     const used = new Set<string>();
     const doablePool = allCandidates.filter((c) => {
       const b = builtInMap.get(c.id);
-      return !b || evaluateRecipeEquipment(b, activeEquipment).compatible;
+      if (b && onlyDoable && !evaluateRecipeEquipment(b, activeEquipment).compatible) return false;
+      if (getMatchedAvoidances(c, activeEquipment.avoidances).length > 0) return false;
+      return true;
     });
 
     for (const day of dayKeys) {
       const dayList: string[] = [];
       for (const id of tpl.plan[day]) {
         const b = builtInMap.get(id);
-        if (!b || evaluateRecipeEquipment(b, activeEquipment).compatible) {
+        const cand = candidateMap.get(id);
+        const okEquip = !b || !onlyDoable || evaluateRecipeEquipment(b, activeEquipment).compatible;
+        const okAvoid = !cand || getMatchedAvoidances(cand, activeEquipment.avoidances).length === 0;
+        if (okEquip && okAvoid) {
           dayList.push(id);
           used.add(id);
         } else {
-          const replacement = doablePool.find((cand) => !used.has(cand.id) && !dayList.includes(cand.id));
+          const replacement = doablePool.find((c) => !used.has(c.id) && !dayList.includes(c.id));
           if (replacement) {
             dayList.push(replacement.id);
             used.add(replacement.id);
@@ -181,8 +236,8 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
     setWeeklyPlan(nextPlan);
     setStatus(
       swapped > 0
-        ? `已套用「${tpl.title}」，并自动将其中 ${swapped} 道缺锅具的菜替换为当前可做的菜谱。`
-        : `已套用「${tpl.title}」，全部菜谱用你的当前锅具都能做出来。`,
+        ? `已套用「${tpl.title}」，并自动将其中 ${swapped} 道缺锅具或含忌口的菜替换为合适菜谱。`
+        : `已套用「${tpl.title}」，全部菜谱符合你当前的锅具与忌口设置。`,
     );
   }
 
@@ -221,7 +276,7 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       seed: nextSeed,
     });
     setWeeklyPlan({ ...weeklyPlan, [day]: nextIds });
-    setStatus(`已按当前偏好和锅具为${plannerDayLabels[day].full}换了一组做得出来的菜。`);
+    setStatus(`已按当前偏好、锅具与忌口为${plannerDayLabels[day].full}换了一组菜。`);
   }
 
   const modalDishes = useMemo(() => {
@@ -244,8 +299,41 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
 
   return (
     <div className="planner-page detail-stack">
+      {/* Incoming Cross-Device Share Import Banner */}
+      {incomingShare && (
+        <section className="panel share-import-banner" role="region" aria-label="收到分享的一周菜单">
+          <div>
+            <span className="eyebrow">INCOMING SHARED MENU</span>
+            <h3>
+              收到跨设备分享的一周菜单（共{" "}
+              {dayKeys.reduce((sum, d) => sum + incomingShare.plan[d].length, 0)} 道菜 ·{" "}
+              {incomingShare.servings} 人份）
+            </h3>
+            <p className="muted">点击导入后会覆盖当前浏览器的一周菜单，并同步用餐人数设置。</p>
+          </div>
+          <div className="row-actions">
+            <button
+              type="button"
+              className="button dark"
+              disabled={!ready}
+              onClick={() => {
+                setWeeklyPlan(incomingShare.plan);
+                setServingsScale(incomingShare.servings);
+                setDismissedShare(true);
+                setStatus("已 1 秒导入分享的一周菜单！现在可以直接导出超市买菜清单。");
+              }}
+            >
+              <Icon name="check" size={15} /> 立即导入本周菜单
+            </button>
+            <button type="button" className="button outline" onClick={() => setDismissedShare(true)}>
+              暂不导入
+            </button>
+          </div>
+        </section>
+      )}
+
       <KitchenEquipmentBar
-        title="第一步：先确认你的锅具与工具（大锅 / 铁锅 / 平底锅 / 蒸锅）"
+        title="第一步：先确认你的锅具、工具与长期忌口（全站实时过滤）"
         compatibleCount={compatibleBuiltInCount}
         totalCount={recipes.length}
         strictOnly={onlyDoable}
@@ -269,6 +357,8 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
         onSelectMaxTime={setMaxTimeMinutes}
         avoidSpicy={avoidSpicy}
         onToggleAvoidSpicy={setAvoidSpicy}
+        minimizeWaste={minimizeWaste}
+        onToggleMinimizeWaste={setMinimizeWaste}
         includeCustom={includeCustom}
         onToggleIncludeCustom={setIncludeCustom}
         customRecipeCount={customRecipes.length}
@@ -289,13 +379,13 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
       <section className="panel planner-toolbar">
         <div className="planner-toolbar-top">
           <div className="planner-summary">
-            <span className="eyebrow">YOUR 7-DAY MENU · MANUAL + SMART</span>
+            <span className="eyebrow">YOUR 7-DAY MENU · MANUAL + SMART + SYNC</span>
             <h2>
               本周已排 <strong>{allPlannedIds.length}</strong> 道菜
               {uniqueRecipeCount > 0 && <small>（{uniqueRecipeCount} 个不重样菜谱）</small>}
             </h2>
             <p className="muted">
-              每天都附有单人热量与蛋白质参考。排好后一键汇总到购物清单（加入前会再次核对你的锅具）。
+              排好 2 道以上的任意一天都能点击卡片底部「统筹同时做这天」，一键开启多菜并行时间轴。
             </p>
           </div>
 
@@ -315,8 +405,18 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
                 else runExportShopping();
               }}
             >
-              <Icon name="bag" size={16} /> 一键汇总本周食材到清单
+              <Icon name="bag" size={16} /> 一键汇总本周食材
             </button>
+            {allPlannedIds.length > 0 && (
+              <button
+                type="button"
+                className="button outline"
+                disabled={!ready}
+                onClick={() => setSyncOpen(true)}
+              >
+                <Icon name="share" size={15} /> 扫码 / 链接同步到手机
+              </button>
+            )}
             {allPlannedIds.length > 0 && (
               <button
                 type="button"
@@ -332,6 +432,45 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
             )}
           </div>
         </div>
+
+        {/* Weekly Nutrition & Zero-Waste Reuse Dashboard */}
+        {planMetrics.plannedDishCount > 0 && (
+          <div className="weekly-metrics-strip" aria-label="本周营养与食材复用统计">
+            <div className="weekly-metric-box">
+              <strong>
+                ~{planMetrics.avgDailyKcal}
+                <small> kcal</small>
+              </strong>
+              <span>日均单人热量</span>
+            </div>
+            <div className="weekly-metric-box">
+              <strong>
+                {planMetrics.avgDailyProteinG}
+                <small> g</small>
+              </strong>
+              <span>日均单人蛋白</span>
+            </div>
+            <div className="weekly-metric-box">
+              <strong>
+                {planMetrics.uniqueFreshCount}
+                <small> 种</small>
+              </strong>
+              <span>本周生鲜主料数</span>
+            </div>
+            <div className="weekly-metric-box">
+              <strong>
+                {planMetrics.reuseRatePercent}
+                <small>%</small>
+              </strong>
+              <span>
+                跨天复用率
+                {planMetrics.reusedIngredients.length > 0
+                  ? `（${planMetrics.reusedIngredients.slice(0, 4).join("、")}）`
+                  : ""}
+              </span>
+            </div>
+          </div>
+        )}
 
         {status && (
           <p className="inline-status" role="status">
@@ -395,6 +534,22 @@ export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }
           else if (action.type === "export-shopping") runExportShopping(compatibleIds);
         }}
       />
+
+      <SyncShareModal
+        open={syncOpen}
+        title="扫码或发链接 · 1 秒同步本周菜单"
+        subtitle="在电脑排好一周菜单后，用手机扫码就能直接带去菜市场买菜和开火，无需登录账号。"
+        shareUrl={shareUrl}
+        onClose={() => setSyncOpen(false)}
+      />
     </div>
+  );
+}
+
+export function WeeklyPlanner({ recipes }: { recipes: readonly PlannerRecipe[] }) {
+  return (
+    <Suspense fallback={<div className="panel muted">正在加载一周菜单工作台…</div>}>
+      <WeeklyPlannerInner recipes={recipes} />
+    </Suspense>
   );
 }

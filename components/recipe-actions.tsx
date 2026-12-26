@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icon";
 import { EquipmentConfirmModal } from "@/components/kitchen-equipment";
-import { evaluateRecipeEquipment, summarizeEquipment } from "@/lib/equipment";
+import { evaluateRecipeEquipment, getMatchedAvoidances, summarizeEquipment } from "@/lib/equipment";
 import { scaleAmount } from "@/lib/shopping-merge";
 import { dayKeys, useKitchen } from "@/lib/storage";
 import type { DayKey, Ingredient } from "@/lib/types";
@@ -66,12 +66,14 @@ export function RecipeEquipmentBanner({
   id,
   title,
   tools,
+  ingredientNames = [],
   perServingKcal,
   perServingProteinG,
 }: {
   id: string;
   title: string;
   tools: readonly string[];
+  ingredientNames?: readonly string[];
   perServingKcal: number;
   perServingProteinG: number;
 }) {
@@ -81,9 +83,10 @@ export function RecipeEquipmentBanner({
   const [modalOpen, setModalOpen] = useState(false);
 
   const check = evaluateRecipeEquipment({ id, title, tools }, equipment);
+  const avoidHits = getMatchedAvoidances({ title, ingredientNames }, equipment.avoidances);
 
   return (
-    <div className={`recipe-equip-banner${check.compatible ? "" : " warn"}`}>
+    <div className={`recipe-equip-banner${check.compatible && avoidHits.length === 0 ? "" : " warn"}`}>
       <div className="recipe-equip-main">
         <div className="recipe-equip-row">
           <span className="recipe-nut-chip">
@@ -95,6 +98,11 @@ export function RecipeEquipmentBanner({
               ? `当前装备可做（${summarizeEquipment(equipment)}）`
               : `缺少必要锅具：${check.missingRequired.join("、")}`}
           </span>
+          {avoidHits.length > 0 && (
+            <span className="recipe-equip-status missing">
+              <Icon name="warning" size={14} /> 含你设置的忌口：{avoidHits.join("、")}（可看下方缺料替换）
+            </span>
+          )}
         </div>
         {check.tips.length > 0 && (
           <p className="recipe-equip-tip">

@@ -1,5 +1,6 @@
-import { evaluateRecipeEquipment } from "@/lib/equipment";
-import type { DayKey, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
+import { evaluateRecipeEquipment, getMatchedAvoidances } from "@/lib/equipment";
+import { isCoreIngredient } from "@/lib/fridge";
+import type { DayKey, DietaryAvoidId, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
 
 export type MealRole = "main" | "veggie" | "soup" | "staple";
 
@@ -260,6 +261,8 @@ export type SmartPlanOptions = {
   seed: number;
   equipment?: KitchenEquipment;
   onlyDoableWithEquipment?: boolean;
+  avoidances?: readonly DietaryAvoidId[];
+  minimizeWaste?: boolean;
 };
 
 const orderedDays: readonly DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -279,6 +282,11 @@ export function filterCandidatesForOptions(
   candidates: readonly SmartPlannerCandidate[],
   options: SmartPlanOptions,
 ): SmartPlannerCandidate[] {
+  const effectiveAvoidances: DietaryAvoidId[] = [
+    ...(options.avoidances ?? options.equipment?.avoidances ?? []),
+    ...(options.avoidSpicy ? (["spicy"] as const) : []),
+  ];
+
   return candidates.filter((item) => {
     if (!options.includeCustom && item.categoryId === "custom") return false;
     if (
@@ -288,6 +296,9 @@ export function filterCandidatesForOptions(
       item.tools.length > 0 &&
       !evaluateRecipeEquipment({ id: item.id, title: item.title, tools: item.tools }, options.equipment).compatible
     ) {
+      return false;
+    }
+    if (effectiveAvoidances.length > 0 && getMatchedAvoidances(item, effectiveAvoidances).length > 0) {
       return false;
     }
     if (options.cuisineFilter !== "all" && item.categoryId !== options.cuisineFilter && item.categoryId !== "custom") {
@@ -322,21 +333,41 @@ export function filterCandidatesForOptions(
   });
 }
 
+function getFreshIngredients(recipe: SmartPlannerCandidate): string[] {
+  return recipe.ingredientNames
+    .map((n) => n.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim())
+    .filter((n) => n.length > 0 && isCoreIngredient(n));
+}
+
 function pickFromBucket(
   bucket: readonly SmartPlannerCandidate[],
   usedGlobal: Set<string>,
   usedToday: Set<string>,
+  recentFresh?: Set<string>,
 ): SmartPlannerCandidate | null {
-  const fresh = bucket.find((r) => !usedGlobal.has(r.id) && !usedToday.has(r.id));
-  if (fresh) return fresh;
-  const notToday = bucket.find((r) => !usedToday.has(r.id));
-  return notToday ?? null;
+  const freshPool = bucket.filter((r) => !usedGlobal.has(r.id) && !usedToday.has(r.id));
+  const pool = freshPool.length > 0 ? freshPool : bucket.filter((r) => !usedToday.has(r.id));
+  if (pool.length === 0) return null;
+  if (!recentFresh || recentFresh.size === 0) return pool[0];
+
+  // Zero-waste preference: boost dishes sharing perishable ingredients with recent days
+  let best = pool[0];
+  let bestOverlap = -1;
+  for (const cand of pool.slice(0, 12)) {
+    const overlap = getFreshIngredients(cand).filter((ing) => recentFresh.has(ing)).length;
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap;
+      best = cand;
+    }
+  }
+  return best;
 }
 
 function pickDayDishes(
   pool: readonly SmartPlannerCandidate[],
   dishesPerDay: 1 | 2 | 3,
   usedGlobal: Set<string>,
+  recentFresh?: Set<string>,
 ): string[] {
   if (pool.length === 0) return [];
   const mains = pool.filter((r) => {
@@ -352,7 +383,7 @@ function pickDayDishes(
 
   const take = (buckets: readonly (readonly SmartPlannerCandidate[])[]) => {
     for (const bucket of buckets) {
-      const candidate = pickFromBucket(bucket, usedGlobal, usedToday);
+      const candidate = pickFromBucket(bucket, usedGlobal, usedToday, recentFresh);
       if (candidate) {
         usedToday.add(candidate.id);
         usedGlobal.add(candidate.id);
@@ -381,9 +412,14 @@ export function generateSmartWeeklyPlan(
   options: SmartPlanOptions,
 ): { plan: WeeklyPlan; matchedPoolCount: number } {
   const filtered = filterCandidatesForOptions(allCandidates, options);
+  const effectiveAvoidances: DietaryAvoidId[] = [
+    ...(options.avoidances ?? options.equipment?.avoidances ?? []),
+    ...(options.avoidSpicy ? (["spicy"] as const) : []),
+  ];
   const equipmentSafeFallback = allCandidates.filter((c) => {
     if (!options.includeCustom && c.categoryId === "custom") return false;
     if (options.avoidSpicy && isSpicyRecipe(c)) return false;
+    if (effectiveAvoidances.length > 0 && getMatchedAvoidances(c, effectiveAvoidances).length > 0) return false;
     if (
       options.onlyDoableWithEquipment &&
       options.equipment &&
@@ -403,14 +439,91 @@ export function generateSmartWeeklyPlan(
         : filtered;
 
   const shuffled = deterministicShuffle(effectivePool, options.seed + 17);
+  const candidateLookup = new Map(shuffled.map((c) => [c.id, c]));
   const usedGlobal = new Set<string>();
   const plan: WeeklyPlan = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+  const useZeroWaste = options.minimizeWaste !== false;
+  let prevDayFresh = new Set<string>();
 
   for (const day of orderedDays) {
-    plan[day] = pickDayDishes(shuffled, options.dishesPerDay, usedGlobal);
+    const pickedIds = pickDayDishes(
+      shuffled,
+      options.dishesPerDay,
+      usedGlobal,
+      useZeroWaste ? prevDayFresh : undefined,
+    );
+    plan[day] = pickedIds;
+    const nextFresh = new Set<string>();
+    for (const id of pickedIds) {
+      const c = candidateLookup.get(id);
+      if (c) getFreshIngredients(c).forEach((ing) => nextFresh.add(ing));
+    }
+    prevDayFresh = nextFresh;
   }
 
   return { plan, matchedPoolCount: filtered.length };
+}
+
+export type WeeklyPlanMetrics = {
+  plannedDishCount: number;
+  activeDays: number;
+  avgDailyKcal: number;
+  avgDailyProteinG: number;
+  uniqueFreshCount: number;
+  reusedIngredients: string[];
+  reuseRatePercent: number;
+};
+
+export function analyzeWeeklyPlanMetrics(
+  plan: WeeklyPlan,
+  candidateMap: Map<string, SmartPlannerCandidate>,
+  nutritionMap: Map<string, { perServingKcal: number; perServingProteinG: number }>,
+): WeeklyPlanMetrics {
+  let plannedDishCount = 0;
+  let activeDays = 0;
+  let totalKcal = 0;
+  let totalProtein = 0;
+  const freshCounts = new Map<string, number>();
+
+  for (const day of orderedDays) {
+    const ids = plan[day];
+    if (ids.length > 0) activeDays++;
+    for (const id of ids) {
+      plannedDishCount++;
+      const nut = nutritionMap.get(id);
+      if (nut) {
+        totalKcal += nut.perServingKcal;
+        totalProtein += nut.perServingProteinG;
+      }
+      const cand = candidateMap.get(id);
+      if (cand) {
+        const uniqueInDish = new Set(getFreshIngredients(cand));
+        for (const ing of uniqueInDish) {
+          freshCounts.set(ing, (freshCounts.get(ing) ?? 0) + 1);
+        }
+      }
+    }
+  }
+
+  const reusedIngredients = [...freshCounts.entries()]
+    .filter(([, count]) => count >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
+
+  const uniqueFreshCount = freshCounts.size;
+  const reuseRatePercent = uniqueFreshCount
+    ? Math.round((reusedIngredients.length / uniqueFreshCount) * 100)
+    : 0;
+
+  return {
+    plannedDishCount,
+    activeDays,
+    avgDailyKcal: activeDays ? Math.round(totalKcal / activeDays / 10) * 10 : 0,
+    avgDailyProteinG: activeDays ? Math.round(totalProtein / activeDays) : 0,
+    uniqueFreshCount,
+    reusedIngredients,
+    reuseRatePercent,
+  };
 }
 
 export function rerollSingleDayPlan(

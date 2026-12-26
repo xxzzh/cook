@@ -6,6 +6,7 @@ import type {
   CookwareId,
   CustomRecipe,
   DayKey,
+  DietaryAvoidId,
   Ingredient,
   KitchenEquipment,
   KitchenToolId,
@@ -123,6 +124,7 @@ function isCustomRecipe(value: unknown): value is CustomRecipe {
 
 const validCookware = new Set<CookwareId>(["wok-28", "wok-32", "wok-36", "nonstick-pan", "soup-pot"]);
 const validTools = new Set<KitchenToolId>(["steamer", "thermometer", "strainer", "measuring-spoons", "single-burner"]);
+const validAvoidances = new Set<DietaryAvoidId>(["seafood", "pork", "beef", "dairy", "peanuts", "spicy"]);
 
 function sanitizeEquipment(raw: unknown): KitchenEquipment {
   if (!raw || typeof raw !== "object") return defaultEquipment;
@@ -133,6 +135,13 @@ function sanitizeEquipment(raw: unknown): KitchenEquipment {
   const tools = Array.isArray(obj.tools)
     ? [...new Set(obj.tools.filter((t): t is KitchenToolId => typeof t === "string" && validTools.has(t as KitchenToolId)))]
     : defaultEquipment.tools;
+  const avoidances = Array.isArray(obj.avoidances)
+    ? [
+        ...new Set(
+          obj.avoidances.filter((a): a is DietaryAvoidId => typeof a === "string" && validAvoidances.has(a as DietaryAvoidId)),
+        ),
+      ]
+    : defaultEquipment.avoidances;
   const servingsScale =
     typeof obj.servingsScale === "number" && obj.servingsScale >= 1 && obj.servingsScale <= 6
       ? Math.round(obj.servingsScale)
@@ -141,6 +150,7 @@ function sanitizeEquipment(raw: unknown): KitchenEquipment {
     configured: Boolean(obj.configured),
     cookware,
     tools,
+    avoidances,
     servingsScale,
   };
 }
