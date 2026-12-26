@@ -61,7 +61,33 @@ export type Recipe = {
 
 export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
+export type MealSlot = "breakfast" | "lunch" | "dinner";
+
 export type WeeklyPlan = Record<DayKey, string[]>;
+
+export type MealMember = {
+  id: string;
+  name: string;
+  tone: number;
+  seriesId: string;
+  avoidances: DietaryAvoidId[];
+  dailyKcalTarget: number;
+};
+
+export type PlannedMealEntry = {
+  entryId: string;
+  recipeId: string;
+  eaters: string[];
+  servings: number;
+  updatedAt: number;
+};
+
+export type SharedDaySlots = Record<MealSlot, PlannedMealEntry[]>;
+
+export type SharedWeeklySchedule = {
+  members: MealMember[];
+  days: Record<DayKey, SharedDaySlots>;
+};
 
 export type CookwareId = "wok-28" | "wok-32" | "wok-36" | "nonstick-pan" | "soup-pot";
 

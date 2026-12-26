@@ -1,6 +1,16 @@
-import type { CustomRecipe, DayKey, WeeklyPlan } from "@/lib/types";
+import type {
+  CustomRecipe,
+  DayKey,
+  DietaryAvoidId,
+  MealMember,
+  MealSlot,
+  SharedWeeklySchedule,
+  WeeklyPlan,
+} from "@/lib/types";
 
 const orderedDays: readonly DayKey[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const orderedSlots: readonly MealSlot[] = ["breakfast", "lunch", "dinner"];
+const avoidOrder: readonly DietaryAvoidId[] = ["seafood", "pork", "beef", "dairy", "peanuts", "spicy"];
 
 function toBase64Url(input: string): string {
   const bytes = new TextEncoder().encode(input);
@@ -139,6 +149,144 @@ export function decodeWeeklyPlanShare(
 }
 
 export type SharedCustomRecipeDraft = Omit<CustomRecipe, "id" | "createdAt">;
+
+/**
+ * Compact v3 format for Multi-Member Shared Weekly Schedule (早/午/晚 × 1..6 members):
+ * "3.<members>|<day0>;<day1>;...;<day6>"
+ * Keeps a full multi-member schedule crisp and QR-scannable!
+ */
+export function encodeSharedScheduleShare(
+  schedule: SharedWeeklySchedule,
+  recipeIdList?: readonly string[],
+): string {
+  const indexMap = recipeIdList ? new Map(recipeIdList.map((id, idx) => [id, idx.toString(36)])) : null;
+  const memberIds = schedule.members.map((m) => m.id);
+
+  const membersPart = schedule.members
+    .map((m) => {
+      let avoidMask = 0;
+      m.avoidances.forEach((a) => {
+        const bit = avoidOrder.indexOf(a);
+        if (bit >= 0) avoidMask |= 1 << bit;
+      });
+      const isDefaultName = m.name === `成员 ${m.id}`;
+      const namePart = isDefaultName ? "" : `:${encodeURIComponent(m.name)}`;
+      return `${m.id}:${avoidMask.toString(36)}:${Math.round(m.dailyKcalTarget / 50).toString(36)}${namePart}`;
+    })
+    .join(",");
+
+  const daysPart = orderedDays
+    .map((day) =>
+      orderedSlots
+        .map((slot) =>
+          schedule.days[day][slot]
+            .map((entry) => {
+              const rCode = indexMap?.get(entry.recipeId) ?? `~${entry.recipeId}`;
+              let mask = 0;
+              entry.eaters.forEach((eid) => {
+                const idx = memberIds.indexOf(eid);
+                if (idx >= 0) mask |= 1 << idx;
+              });
+              const mCode = mask.toString(36);
+              return entry.servings === entry.eaters.length
+                ? `${rCode}.${mCode}`
+                : `${rCode}.${mCode}.${entry.servings}`;
+            })
+            .join(","),
+        )
+        .join("/"),
+    )
+    .join(";");
+
+  return `3.${membersPart}~${daysPart}`;
+}
+
+export function decodeSharedScheduleShare(
+  token: string,
+  recipeIdList?: readonly string[],
+): SharedWeeklySchedule | null {
+  const trimmed = token.trim();
+  if (!trimmed.startsWith("3.")) return null;
+
+  const body = trimmed.slice(2);
+  const tildeIdx = body.indexOf("~");
+  if (tildeIdx < 0) return null;
+
+  const membersRaw = body.slice(0, tildeIdx).split(",").filter(Boolean);
+  const daysRaw = body.slice(tildeIdx + 1).split(";");
+  if (membersRaw.length === 0 || daysRaw.length !== 7) return null;
+
+  const members: MealMember[] = membersRaw.slice(0, 6).map((chunk, idx) => {
+    const parts = chunk.split(":");
+    const id = parts[0] || String.fromCharCode(65 + idx);
+    const avoidMask = Number.parseInt(parts[1] || "0", 36) || 0;
+    const kcalUnits = Number.parseInt(parts[2] || "0", 36) || 34;
+    let name = `成员 ${id}`;
+    if (parts[3]) {
+      try {
+        name = decodeURIComponent(parts.slice(3).join(":"));
+      } catch {
+        name = `成员 ${id}`;
+      }
+    }
+    const avoidances: DietaryAvoidId[] = [];
+    avoidOrder.forEach((a, bit) => {
+      if ((avoidMask & (1 << bit)) !== 0) avoidances.push(a);
+    });
+    return {
+      id,
+      name,
+      tone: idx % 6,
+      seriesId: "balanced-all",
+      avoidances,
+      dailyKcalTarget: Math.min(4500, Math.max(800, kcalUnits * 50)),
+    };
+  });
+
+  const days = {} as SharedWeeklySchedule["days"];
+  const now = Date.now();
+  for (let dIdx = 0; dIdx < 7; dIdx++) {
+    const day = orderedDays[dIdx];
+    const slotChunks = daysRaw[dIdx].split("/");
+    const daySlots = { breakfast: [], lunch: [], dinner: [] } as SharedWeeklySchedule["days"][DayKey];
+
+    for (let sIdx = 0; sIdx < 3; sIdx++) {
+      const slot = orderedSlots[sIdx];
+      const entriesRaw = (slotChunks[sIdx] || "").split(",").filter(Boolean);
+      entriesRaw.forEach((tok, eIdx) => {
+        const parts = tok.split(".");
+        if (parts.length < 2) return;
+        let recipeId = "";
+        if (parts[0].startsWith("~")) {
+          recipeId = parts[0].slice(1);
+        } else if (recipeIdList) {
+          const rIdx = Number.parseInt(parts[0], 36);
+          if (Number.isInteger(rIdx) && rIdx >= 0 && rIdx < recipeIdList.length) {
+            recipeId = recipeIdList[rIdx];
+          }
+        }
+        if (!recipeId) return;
+        const mask = Number.parseInt(parts[1], 36) || 0;
+        const eaters: string[] = [];
+        members.forEach((m, mIdx) => {
+          if ((mask & (1 << mIdx)) !== 0) eaters.push(m.id);
+        });
+        if (eaters.length === 0) return;
+        const servings = parts[2] ? Math.min(12, Math.max(1, Number(parts[2]) || eaters.length)) : eaters.length;
+        daySlots[slot].push({
+          entryId: `${day}-${slot}-${recipeId}-s${eIdx}`,
+          recipeId,
+          eaters,
+          servings,
+          updatedAt: now,
+        });
+      });
+    }
+    days[day] = daySlots;
+  }
+
+  return { members, days };
+}
 
 export function encodeCustomRecipeShare(recipe: SharedCustomRecipeDraft): string {
   const compact = {

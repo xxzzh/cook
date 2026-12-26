@@ -17,11 +17,24 @@ const { evaluateRecipeEquipment, getMatchedAvoidances } = loadFromRoot("lib/equi
 const { estimateRecipeNutrition } = loadFromRoot("lib/nutrition.ts");
 const {
   decodeCustomRecipeShare,
+  decodeSharedScheduleShare,
   decodeWeeklyPlanShare,
   encodeCustomRecipeShare,
+  encodeSharedScheduleShare,
   encodeWeeklyPlanShare,
 } = loadFromRoot("lib/share-sync.ts");
 const { formatBitsL, generateQrMatrix } = loadFromRoot("lib/qr-matrix.ts");
+const {
+  addOrMergeScheduleEntry,
+  applyConflictResolution,
+  computeSharedNutritionSummary,
+  createDefaultMembers,
+  createEmptySharedSchedule,
+  evaluateEntryConflicts,
+  generateSharedWeeklySchedule,
+  mergeSharedSchedules,
+  toggleEntryEater,
+} = loadFromRoot("lib/shared-schedule-engine.ts");
 const { buildMultiDishTimeline } = loadFromRoot("lib/multi-dish-orchestrator.ts");
 const { getRecipeGuide } = loadFromRoot("data/recipe-guides.ts");
 const {
@@ -573,4 +586,110 @@ test("beginner guide engine analyzes all 61 recipes with heat badges, atomic act
   assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "微沸"));
   assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "沿锅边"));
   assert.ok(richTokens.some((t) => t.kind === "term" && t.entry.term === "水淀粉"));
+});
+
+test("multi-member shared schedule handles 1-6 members, auto-merges duplicate meal dishes, enforces per-eater avoidances, and performs 3-way conflict-free merge + v3 QR roundtrip", () => {
+  const candidates = recipes.map((r) => ({
+    id: r.id,
+    title: r.title,
+    categoryId: r.categoryId,
+    timeMinutes: r.timeMinutes,
+    difficulty: r.difficulty,
+    ingredientNames: r.ingredients.map((i) => i.name),
+    tools: r.tools,
+  }));
+  const candidateMap = new Map(candidates.map((c) => [c.id, c]));
+  const nutritionMap = new Map(recipes.map((r) => [r.id, estimateRecipeNutrition(r.ingredients, r.servings)]));
+  const equip = {
+    configured: true,
+    cookware: ["wok-32", "nonstick-pan", "soup-pot"],
+    tools: ["strainer", "measuring-spoons"],
+    avoidances: [],
+    servingsScale: 3,
+  };
+
+  // 1. Setup 3 members: A avoids seafood, B avoids peanuts, C avoids spicy
+  const members = createDefaultMembers(3);
+  members[0].avoidances = ["seafood"];
+  members[1].avoidances = ["peanuts"];
+  members[2].avoidances = ["spicy"];
+
+  // 2. Auto-merge same meal + same dish across members & dynamic avoidance check
+  let sched = createEmptySharedSchedule(3);
+  sched.members = members;
+  sched = addOrMergeScheduleEntry(sched, "mon", "lunch", "garlic-broccoli-shrimp", ["B"]);
+  const shrimpEntry = sched.days.mon.lunch[0];
+  assert.equal(shrimpEntry.servings, 1);
+  // Shrimp for B only -> 0 conflicts even though A avoids seafood!
+  assert.equal(
+    evaluateEntryConflicts(shrimpEntry, candidateMap.get("garlic-broccoli-shrimp"), members, equip).compatible,
+    true,
+  );
+  // Toggle A into shrimp -> triggers conflict for A specifically
+  sched = toggleEntryEater(sched, "mon", "lunch", shrimpEntry.entryId, "A");
+  const conflictCheck = evaluateEntryConflicts(
+    sched.days.mon.lunch[0],
+    candidateMap.get("garlic-broccoli-shrimp"),
+    members,
+    equip,
+  );
+  assert.equal(conflictCheck.compatible, false);
+  assert.equal(conflictCheck.conflictingMembers.length, 1);
+  assert.equal(conflictCheck.conflictingMembers[0].memberId, "A");
+
+  // Same (mon, dinner, tomato-eggs) added by A then B then C -> auto-merges into 1 entry with 3 servings!
+  sched = addOrMergeScheduleEntry(sched, "mon", "dinner", "tomato-eggs", ["A"]);
+  sched = addOrMergeScheduleEntry(sched, "mon", "dinner", "tomato-eggs", ["B"]);
+  sched = addOrMergeScheduleEntry(sched, "mon", "dinner", "tomato-eggs", ["C"]);
+  assert.equal(sched.days.mon.dinner.length, 1);
+  assert.deepEqual(sched.days.mon.dinner[0].eaters, ["A", "B", "C"]);
+  assert.equal(sched.days.mon.dinner[0].servings, 3);
+
+  // 3. Generate full 7-day 早/午/晚 schedule for 3 members -> strictly 0 avoidance/cookware conflicts!
+  const generated = generateSharedWeeklySchedule(candidates, members, {
+    pattern: "lunch-solo-dinner-shared",
+    includeBreakfast: true,
+    dinnerSharedDishes: 2,
+    equipment: equip,
+    onlyDoableWithEquipment: true,
+    minimizeWaste: true,
+    seed: 7,
+  });
+  const summary = computeSharedNutritionSummary(generated, nutritionMap, candidateMap, equip);
+  assert.equal(summary.conflictCount, 0, "Generated 3-member schedule must have 0 conflicts");
+  assert.equal(summary.byMember.length, 3);
+  for (const mStat of summary.byMember) {
+    assert.equal(mStat.activeDays, 7);
+    assert.ok(mStat.totalKcal > 2500);
+  }
+
+  // 4. 3-Way Merge: independent solo edits auto-merge with 0 conflicts; divergent shared dinner flags 1 conflict
+  let local = createEmptySharedSchedule(2);
+  let incoming = createEmptySharedSchedule(2);
+  local = addOrMergeScheduleEntry(local, "mon", "lunch", "cold-shredded-chicken", ["A"]);
+  local = addOrMergeScheduleEntry(local, "mon", "dinner", "tomato-eggs", ["A", "B"]);
+  incoming = addOrMergeScheduleEntry(incoming, "mon", "lunch", "garlic-broccoli-shrimp", ["B"]);
+  incoming = addOrMergeScheduleEntry(incoming, "mon", "dinner", "cola-chicken-wings", ["A", "B"]);
+
+  const mergedRes = mergeSharedSchedules(local, incoming);
+  // Both solo lunches preserved cleanly without conflict!
+  assert.equal(mergedRes.merged.days.mon.lunch.length, 2);
+  // Shared dinner conflict cleanly detected
+  assert.equal(mergedRes.conflicts.length, 1);
+  assert.equal(mergedRes.conflicts[0].day, "mon");
+  assert.equal(mergedRes.conflicts[0].slot, "dinner");
+  // Resolve conflict with combine-both -> both dishes kept in shared dinner!
+  const resolved = applyConflictResolution(mergedRes.merged, mergedRes.conflicts[0], "combine-both");
+  assert.equal(resolved.days.mon.dinner.length, 2);
+
+  // 5. Compact v3 share URL roundtrip + QR matrix generation
+  const recipeIdList = recipes.map((r) => r.id);
+  const v3Token = encodeSharedScheduleShare(resolved, recipeIdList);
+  assert.ok(v3Token.startsWith("3."));
+  const decodedV3 = decodeSharedScheduleShare(v3Token, recipeIdList);
+  assert.ok(decodedV3);
+  assert.equal(decodedV3.members.length, 2);
+  assert.equal(decodedV3.days.mon.lunch.length, 2);
+  assert.equal(decodedV3.days.mon.dinner.length, 2);
+  assert.ok(generateQrMatrix(`https://xxzzh.github.io/cook/planner/?share=${v3Token}`));
 });
