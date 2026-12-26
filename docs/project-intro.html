@@ -1037,7 +1037,7 @@ npm run check:media
 # 4. 生成与线上一致的 GitHub Pages 静态产物（输出至 out/）
 PAGES_BASE_PATH='/cook' npm run build</pre>
         <p style="font-size:13.5px;color:var(--muted);">
-          <strong>目录亮点：</strong>样式已拆分为 <code>app/styles/tokens.css</code>、<code>layout.css</code>、<code>features.css</code>、<code>v2-and-responsive.css</code> 四份模块化文件；一周菜单已拆分为 <code>components/planner/*</code>（智能工作台 / 7 天看板 / 手动选菜弹窗），并由 <code>lib/storage.tsx</code> 提供 <code>useKitchenSelector</code> 切片订阅能力。推送 <code>main</code> 分支后，GitHub Actions 自动验证并部署至 <a href="https://xxzzh.github.io/cook/" target="_blank" rel="noopener">https://xxzzh.github.io/cook/</a>。
+          <strong>目录亮点：</strong>样式已拆分为 <code>app/styles/tokens.css</code>、<code>layout.css</code>、<code>features.css</code>、<code>v2-and-responsive.css</code> 四份模块化文件；一周菜单拆分为 <code>components/planner/*</code>（智能工作台 / 7 天看板 / 手动选菜弹窗），厨房工具箱拆分为 <code>components/tools/*</code>（多灶计时 / 调味换算 / 份量缩放 / 安全温度），并由 <code>lib/storage.tsx</code> 提供 <code>useKitchenSelector</code> + <code>kitchenActions</code> 实现细粒度切片渲染隔离。推送 <code>main</code> 分支后，GitHub Actions 自动验证并部署至 <a href="https://xxzzh.github.io/cook/" target="_blank" rel="noopener">https://xxzzh.github.io/cook/</a>。
         </p>
       </div>
     </section>

@@ -47,8 +47,9 @@ app/
   reviews/                   写复盘、查历史、删除
   shopping/                  按超市分区智能合并食材 / 按菜谱分组双视图购物清单
   safety/                    厨房安全指南
-  globals.css                Tailwind 入口、温润书卷风主题及响应式布局
-components/                  页面组件与客户端交互
+  globals.css                模块化样式入口（引入 app/styles/{tokens,layout,features,v2-and-responsive}.css）
+components/                  页面组件与客户端交互（含 planner/* 与 tools/* 子模块）
+docs/project-intro.html      零外部依赖单文件 HTML 项目完整介绍文档
 data/
   stages.ts                  阶段和关卡顺序
   skills.ts                  练习目标、步骤、成功标准和安全提示

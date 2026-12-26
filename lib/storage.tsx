@@ -496,8 +496,18 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export { actions as kitchenActions };
+
 export function useKitchen() {
   return useContext(KitchenContext);
+}
+
+export function useKitchenReady(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => snapshot.ready,
+    () => serverSnapshot.ready,
+  );
 }
 
 export function useKitchenSelector<T>(selector: (state: KitchenState) => T): T {

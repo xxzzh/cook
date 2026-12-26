@@ -8,7 +8,13 @@ import { BrandMark, Icon, type IconName } from "@/components/icon";
 import { EquipmentConfirmModal } from "@/components/kitchen-equipment";
 import { cookwareCatalog } from "@/lib/equipment";
 import type { SearchItem } from "@/lib/search-index";
-import { computeStreak, countRecentDays, useKitchen } from "@/lib/storage";
+import {
+  computeStreak,
+  countRecentDays,
+  kitchenActions,
+  useKitchenReady,
+  useKitchenSelector,
+} from "@/lib/storage";
 
 type NavItem = {
   href: string;
@@ -141,12 +147,15 @@ export function AppShell({
 }) {
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const router = useRouter();
-  const {
-    state: { progress, shopping, reviews, equipment },
-    ready,
-    setWeeklyGoal,
-    resetProgress,
-  } = useKitchen();
+  const ready = useKitchenReady();
+  const pendingShopping = useKitchenSelector((s) => s.shopping.filter((item) => !item.checked).length);
+  const completedSkillCount = useKitchenSelector((s) => s.progress.completedSkillIds.length);
+  const completedRecipeCount = useKitchenSelector((s) => s.progress.completedRecipeIds.length);
+  const weeklyGoal = useKitchenSelector((s) => s.progress.weeklyGoal);
+  const activityDates = useKitchenSelector((s) => s.progress.activityDates);
+  const reviewCount = useKitchenSelector((s) => s.reviews.length);
+  const equipment = useKitchenSelector((s) => s.equipment);
+  const { setWeeklyGoal, resetProgress } = kitchenActions;
 
   const [mobileMenu, setMobileMenu] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -173,11 +182,10 @@ export function AppShell({
   }, [searchItems.length]);
 
   const pageTitle = pageTitleMap.find((entry) => entry.test(pathname))?.title ?? "灶台进化";
-  const pendingShopping = shopping.filter((item) => !item.checked).length;
-  const skillPercent = totalSkills ? Math.round((progress.completedSkillIds.length / totalSkills) * 100) : 0;
-  const recentDays = countRecentDays(progress.activityDates, 7);
-  const weeklyPercent = Math.min(100, Math.round((recentDays / Math.max(1, progress.weeklyGoal)) * 100));
-  const streakDays = computeStreak(progress.activityDates);
+  const skillPercent = totalSkills ? Math.round((completedSkillCount / totalSkills) * 100) : 0;
+  const recentDays = countRecentDays(activityDates, 7);
+  const weeklyPercent = Math.min(100, Math.round((recentDays / Math.max(1, weeklyGoal)) * 100));
+  const streakDays = computeStreak(activityDates);
 
   const primaryPotLabel = useMemo(() => {
     const first = equipment.cookware[0];
@@ -316,7 +324,7 @@ export function AppShell({
             <span>
               <strong>每周下厨节奏</strong>
               <small>
-                本周 {recentDays} / {progress.weeklyGoal} 天 · 关卡 {progress.completedSkillIds.length}/{totalSkills}
+                本周 {recentDays} / {weeklyGoal} 天 · 关卡 {completedSkillCount}/{totalSkills}
               </small>
             </span>
             <Icon name="chevron" size={14} />
@@ -541,7 +549,7 @@ export function AppShell({
                   <button
                     key={value}
                     type="button"
-                    className={progress.weeklyGoal === value ? "selected" : ""}
+                    className={weeklyGoal === value ? "selected" : ""}
                     onClick={() => setWeeklyGoal(value)}
                   >
                     {value}
@@ -556,21 +564,21 @@ export function AppShell({
               <div className="settings-stats">
                 <div>
                   <strong>
-                    {progress.completedSkillIds.length}
+                    {completedSkillCount}
                     <small>/{totalSkills}</small>
                   </strong>
                   <span>已完成关卡</span>
                 </div>
                 <div>
                   <strong>
-                    {progress.completedRecipeIds.length}
+                    {completedRecipeCount}
                     <small>/{totalRecipes}</small>
                   </strong>
                   <span>已做菜谱</span>
                 </div>
                 <div>
                   <strong>
-                    {reviews.length}
+                    {reviewCount}
                     <small>篇</small>
                   </strong>
                   <span>复盘笔记</span>
@@ -615,7 +623,7 @@ export function AppShell({
                 <button
                   type="button"
                   className="subtle-button"
-                  disabled={!ready || (!progress.completedSkillIds.length && !progress.completedRecipeIds.length)}
+                  disabled={!ready || (!completedSkillCount && !completedRecipeCount)}
                   onClick={() => {
                     setResetMessage("");
                     setConfirmReset(true);
