@@ -1,11 +1,11 @@
 /**
  * Zero-dependency ISO/IEC 18004 QR Code Matrix Generator (Byte mode, ECC Level L, Versions 1..15).
- * Produces a boolean[][] matrix (true = dark module) ready to render via SVG or Canvas.
+ * Includes full 8-mask penalty evaluation and strict MSB->LSB format bit placement.
  */
 
 // ECC-L table: [totalCodewords, ecCodewordsPerBlock, numBlocksGroup1, dataCwGroup1, numBlocksGroup2, dataCwGroup2]
 const VERSION_L_SPECS: readonly [number, number, number, number, number, number][] = [
-  [0, 0, 0, 0, 0, 0], // placeholder index 0
+  [0, 0, 0, 0, 0, 0],
   [26, 7, 1, 19, 0, 0],
   [44, 10, 1, 34, 0, 0],
   [70, 15, 1, 55, 0, 0],
@@ -42,7 +42,6 @@ const ALIGNMENT_CENTERS: readonly (readonly number[])[] = [
   [6, 26, 48, 70],
 ];
 
-// GF(256) log/exp tables with primitive polynomial 0x11D
 const GF_EXP = new Uint8Array(512);
 const GF_LOG = new Uint8Array(256);
 (() => {
@@ -131,7 +130,6 @@ function buildCodewords(bytes: Uint8Array, version: number): Uint8Array {
     dataBytes[i] = padBytes[padIdx++ & 1];
   }
 
-  // Split into RS blocks and interleave
   const blocks: { data: Uint8Array; ec: Uint8Array }[] = [];
   let offset = 0;
   for (let i = 0; i < g1n; i++) {
@@ -158,7 +156,7 @@ function buildCodewords(bytes: Uint8Array, version: number): Uint8Array {
   return Uint8Array.from(out);
 }
 
-function formatBitsL(mask: number): number {
+export function formatBitsL(mask: number): number {
   const data = (0b01 << 3) | mask; // ECC L = 01
   let rem = data << 10;
   const gen = 0b10100110111;
@@ -177,18 +175,94 @@ function versionBits(version: number): number {
   return (version << 12) | rem;
 }
 
+function maskCondition(mask: number, r: number, c: number): boolean {
+  switch (mask) {
+    case 0: return (r + c) % 2 === 0;
+    case 1: return r % 2 === 0;
+    case 2: return c % 3 === 0;
+    case 3: return (r + c) % 3 === 0;
+    case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+    case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+    case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+    case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    default: return false;
+  }
+}
+
+function writeFormatBits(modules: boolean[][], mask: number) {
+  const size = modules.length;
+  const fmt = formatBitsL(mask);
+  // ISO/IEC 18004 Figure 25: bit 14 (MSB) -> index 0, bit 0 (LSB) -> index 14
+  const coordsA: [number, number][] = [
+    [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+    [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+  ];
+  const coordsB: [number, number][] = [
+    [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8],
+    [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1],
+  ];
+  for (let i = 0; i < 15; i++) {
+    const bit = Boolean((fmt >>> (14 - i)) & 1);
+    const [r1, c1] = coordsA[i];
+    const [r2, c2] = coordsB[i];
+    modules[r1][c1] = bit;
+    modules[r2][c2] = bit;
+  }
+}
+
+function penaltyScore(modules: boolean[][]): number {
+  const n = modules.length;
+  let score = 0;
+  // Rule 1: runs of >= 5 same-colored modules in rows & cols
+  for (let r = 0; r < n; r++) {
+    let run = 1;
+    for (let c = 1; c < n; c++) {
+      if (modules[r][c] === modules[r][c - 1]) {
+        run++;
+        if (run === 5) score += 3;
+        else if (run > 5) score += 1;
+      } else run = 1;
+    }
+  }
+  for (let c = 0; c < n; c++) {
+    let run = 1;
+    for (let r = 1; r < n; r++) {
+      if (modules[r][c] === modules[r - 1][c]) {
+        run++;
+        if (run === 5) score += 3;
+        else if (run > 5) score += 1;
+      } else run = 1;
+    }
+  }
+  // Rule 2: 2x2 blocks of same color
+  for (let r = 0; r < n - 1; r++) {
+    for (let c = 0; c < n - 1; c++) {
+      const b = modules[r][c];
+      if (b === modules[r][c + 1] && b === modules[r + 1][c] && b === modules[r + 1][c + 1]) {
+        score += 3;
+      }
+    }
+  }
+  // Rule 4: dark/light balance
+  let dark = 0;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (modules[r][c]) dark++;
+  const pct = (dark * 100) / (n * n);
+  score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+  return score;
+}
+
 export function generateQrMatrix(text: string): boolean[][] | null {
   const bytes = new TextEncoder().encode(text);
   const version = pickVersion(bytes.length);
   if (version < 1) return null;
 
   const size = 21 + 4 * (version - 1);
-  const modules: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
+  const baseModules: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
   const isFunction: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
 
   const setFn = (r: number, c: number, dark: boolean) => {
     if (r < 0 || c < 0 || r >= size || c >= size) return;
-    modules[r][c] = dark;
+    baseModules[r][c] = dark;
     isFunction[r][c] = true;
   };
 
@@ -251,7 +325,7 @@ export function generateQrMatrix(text: string): boolean[][] | null {
     }
   }
 
-  // Place data bits in upward/downward zigzag
+  // Place data + EC bits in ISO zigzag
   const codewords = buildCodewords(bytes, version);
   let bitIdx = 0;
   for (let right = size - 1; right >= 1; right -= 2) {
@@ -267,38 +341,31 @@ export function generateQrMatrix(text: string): boolean[][] | null {
           byteIndex < codewords.length
             ? Boolean((codewords[byteIndex] >>> (7 - (bitIdx & 7))) & 1)
             : false;
-        modules[r][c] = bit;
+        baseModules[r][c] = bit;
         bitIdx++;
       }
     }
   }
 
-  // Apply Mask 0 ((r + c) % 2 === 0) and write format info
-  const mask = 0;
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      if (!isFunction[r][c] && (r + c) % 2 === 0) {
-        modules[r][c] = !modules[r][c];
+  // Evaluate all 8 ISO masks and select the cleanest, easiest-to-scan matrix
+  let bestModules: boolean[][] | null = null;
+  let bestScore = Infinity;
+  for (let mask = 0; mask < 8; mask++) {
+    const candidate = baseModules.map((row) => [...row]);
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (!isFunction[r][c] && maskCondition(mask, r, c)) {
+          candidate[r][c] = !candidate[r][c];
+        }
       }
+    }
+    writeFormatBits(candidate, mask);
+    const s = penaltyScore(candidate);
+    if (s < bestScore) {
+      bestScore = s;
+      bestModules = candidate;
     }
   }
 
-  const fmt = formatBitsL(mask);
-  const coordsA: [number, number][] = [
-    [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
-    [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
-  ];
-  const coordsB: [number, number][] = [
-    [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8],
-    [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1],
-  ];
-  for (let i = 0; i < 15; i++) {
-    const bit = Boolean((fmt >>> i) & 1);
-    const [r1, c1] = coordsA[i];
-    const [r2, c2] = coordsB[i];
-    modules[r1][c1] = bit;
-    modules[r2][c2] = bit;
-  }
-
-  return modules;
+  return bestModules;
 }

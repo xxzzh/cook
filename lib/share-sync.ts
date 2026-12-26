@@ -36,15 +36,68 @@ export type SharedWeeklyPlanPayload = {
   servings: number;
 };
 
-export function encodeWeeklyPlanShare(plan: WeeklyPlan, servings = 2): string {
-  // Ultra-compact delimiter format: "1|<servings>|<mon>;<tue>;...;<sun>" (keeps QR sparse & fast to scan)
+export function encodeWeeklyPlanShare(
+  plan: WeeklyPlan,
+  servings = 2,
+  recipeIdList?: readonly string[],
+): string {
+  // v2 ultra-short format when recipeIdList is given: maps built-in IDs to base36 indices (~95 bytes total URL!)
   const s = Math.min(6, Math.max(1, Math.round(servings)));
+  if (recipeIdList && recipeIdList.length > 0) {
+    const indexMap = new Map(recipeIdList.map((id, idx) => [id, idx.toString(36)]));
+    const body = orderedDays
+      .map((k) =>
+        plan[k]
+          .map((id) => {
+            const idxCode = indexMap.get(id);
+            return idxCode !== undefined ? idxCode : `~${id}`;
+          })
+          .join(","),
+      )
+      .join(";");
+    return `2.${s}.${body}`;
+  }
   const body = orderedDays.map((k) => plan[k].join(",")).join(";");
   return toBase64Url(`1|${s}|${body}`);
 }
 
-export function decodeWeeklyPlanShare(token: string): SharedWeeklyPlanPayload | null {
-  const raw = fromBase64Url(token.trim());
+export function decodeWeeklyPlanShare(
+  token: string,
+  recipeIdList?: readonly string[],
+): SharedWeeklyPlanPayload | null {
+  const trimmed = token.trim();
+  if (!trimmed) return null;
+
+  // v2 ultra-short readable format: "2.<servings>.<mon>;<tue>;...;<sun>"
+  if (trimmed.startsWith("2.") && recipeIdList && recipeIdList.length > 0) {
+    const firstDot = trimmed.indexOf(".");
+    const secondDot = trimmed.indexOf(".", firstDot + 1);
+    if (secondDot < 0) return null;
+    const servingsNum = Number(trimmed.slice(firstDot + 1, secondDot));
+    const dayChunks = trimmed.slice(secondDot + 1).split(";");
+    if (!Number.isFinite(servingsNum) || dayChunks.length !== 7) return null;
+    const plan: WeeklyPlan = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+    for (let i = 0; i < 7; i++) {
+      plan[orderedDays[i]] = dayChunks[i]
+        ? dayChunks[i]
+            .split(",")
+            .map((tok) => {
+              const t = tok.trim();
+              if (!t) return "";
+              if (t.startsWith("~")) return t.slice(1);
+              const idx = Number.parseInt(t, 36);
+              return Number.isInteger(idx) && idx >= 0 && idx < recipeIdList.length
+                ? recipeIdList[idx]
+                : "";
+            })
+            .filter(Boolean)
+            .slice(0, 8)
+        : [];
+    }
+    return { plan, servings: Math.min(6, Math.max(1, Math.round(servingsNum))) };
+  }
+
+  const raw = fromBase64Url(trimmed);
   if (!raw) return null;
 
   // Compact delimiter format v1

@@ -9,6 +9,7 @@ import { tutorialIllustration } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { getDietaryTags, type DietaryTag, type SmartPlannerCandidate } from "@/lib/meal-planner-engine";
 import type { MultiDishInput } from "@/lib/multi-dish-orchestrator";
+import type { NutritionEstimate } from "@/lib/nutrition";
 import { dayKeys } from "@/lib/storage";
 import type { CustomRecipe, DayKey, KitchenEquipment, WeeklyPlan } from "@/lib/types";
 
@@ -44,7 +45,7 @@ export function WeekBoard({
   builtInMap: Map<string, PlannerRecipe>;
   customMap: Map<string, CustomRecipe>;
   candidateMap: Map<string, SmartPlannerCandidate>;
-  nutritionMap: Map<string, { perServingKcal: number; perServingProteinG: number }>;
+  nutritionMap: Map<string, NutritionEstimate>;
   equipment: KitchenEquipment;
   ready: boolean;
   onRerollDay: (day: DayKey) => void;
@@ -58,6 +59,8 @@ export function WeekBoard({
         const meta = plannerDayLabels[day];
         const dayKcal = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingKcal ?? 0), 0);
         const dayProtein = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingProteinG ?? 0), 0);
+        const dayCarbs = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingCarbsG ?? 0), 0);
+        const dayFat = dayIds.reduce((sum, id) => sum + (nutritionMap.get(id)?.perServingFatG ?? 0), 0);
         const dayBuiltInIds = dayIds.filter((id) => builtInMap.has(id));
         const dayCustomDishes: MultiDishInput[] = dayIds
           .map((id) => customMap.get(id))
@@ -84,7 +87,7 @@ export function WeekBoard({
                 <small>{meta.sub}</small>
                 {dayIds.length > 0 && (
                   <span className="day-nutrition-pill">
-                    约 {dayKcal} kcal · 蛋白 {dayProtein}g/人
+                    {dayKcal} kcal · 蛋 {dayProtein}g · 碳 {dayCarbs}g · 脂 {dayFat}g
                   </span>
                 )}
               </div>

@@ -81,13 +81,15 @@ export function SyncShareModal({
                       y={r + quiet}
                       width={1}
                       height={1}
-                      fill="#243127"
+                      fill="#111111"
                     />
                   ) : null,
                 ),
               )}
             </svg>
-            <small className="muted">手机相机或微信扫一扫，1 秒打开即可导入当前内容</small>
+            <small className="muted">
+              手机相机或微信扫一扫，1 秒打开即可导入（V{Math.round((qrMatrix.length - 17) / 4)} 清晰码）
+            </small>
           </div>
         ) : (
           <div className="settings-note" style={{ marginTop: 14 }}>

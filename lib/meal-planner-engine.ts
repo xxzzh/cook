@@ -467,8 +467,14 @@ export function generateSmartWeeklyPlan(
 export type WeeklyPlanMetrics = {
   plannedDishCount: number;
   activeDays: number;
+  totalKcal: number;
+  totalProteinG: number;
+  totalCarbsG: number;
+  totalFatG: number;
   avgDailyKcal: number;
   avgDailyProteinG: number;
+  avgDailyCarbsG: number;
+  avgDailyFatG: number;
   uniqueFreshCount: number;
   reusedIngredients: string[];
   reuseRatePercent: number;
@@ -477,12 +483,22 @@ export type WeeklyPlanMetrics = {
 export function analyzeWeeklyPlanMetrics(
   plan: WeeklyPlan,
   candidateMap: Map<string, SmartPlannerCandidate>,
-  nutritionMap: Map<string, { perServingKcal: number; perServingProteinG: number }>,
+  nutritionMap: Map<
+    string,
+    {
+      perServingKcal: number;
+      perServingProteinG: number;
+      perServingCarbsG?: number;
+      perServingFatG?: number;
+    }
+  >,
 ): WeeklyPlanMetrics {
   let plannedDishCount = 0;
   let activeDays = 0;
   let totalKcal = 0;
   let totalProtein = 0;
+  let totalCarbs = 0;
+  let totalFat = 0;
   const freshCounts = new Map<string, number>();
 
   for (const day of orderedDays) {
@@ -494,6 +510,8 @@ export function analyzeWeeklyPlanMetrics(
       if (nut) {
         totalKcal += nut.perServingKcal;
         totalProtein += nut.perServingProteinG;
+        totalCarbs += nut.perServingCarbsG ?? 0;
+        totalFat += nut.perServingFatG ?? 0;
       }
       const cand = candidateMap.get(id);
       if (cand) {
@@ -518,8 +536,14 @@ export function analyzeWeeklyPlanMetrics(
   return {
     plannedDishCount,
     activeDays,
+    totalKcal: Math.round(totalKcal),
+    totalProteinG: Math.round(totalProtein),
+    totalCarbsG: Math.round(totalCarbs),
+    totalFatG: Math.round(totalFat),
     avgDailyKcal: activeDays ? Math.round(totalKcal / activeDays / 10) * 10 : 0,
     avgDailyProteinG: activeDays ? Math.round(totalProtein / activeDays) : 0,
+    avgDailyCarbsG: activeDays ? Math.round(totalCarbs / activeDays) : 0,
+    avgDailyFatG: activeDays ? Math.round(totalFat / activeDays) : 0,
     uniqueFreshCount,
     reusedIngredients,
     reuseRatePercent,

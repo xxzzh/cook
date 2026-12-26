@@ -6,6 +6,7 @@ import { Suspense, useMemo, useState } from "react";
 import { Icon } from "@/components/icon";
 import { EquipmentConfirmModal, KitchenEquipmentBar } from "@/components/kitchen-equipment";
 import { ManualPickerModal } from "@/components/planner/manual-picker-modal";
+import { MealTimetable } from "@/components/planner/meal-timetable";
 import { SmartGeneratorPanel } from "@/components/planner/smart-generator-panel";
 import { plannerDayLabels, WeekBoard } from "@/components/planner/week-board";
 import { SyncShareModal } from "@/components/sync-share-modal";
@@ -21,7 +22,7 @@ import {
   type SmartPlanOptions,
   type SmartPlannerCandidate,
 } from "@/lib/meal-planner-engine";
-import { estimateRecipeNutrition } from "@/lib/nutrition";
+import { estimateRecipeNutrition, type NutritionEstimate } from "@/lib/nutrition";
 import { decodeWeeklyPlanShare, encodeWeeklyPlanShare } from "@/lib/share-sync";
 import { dayKeys, useKitchen } from "@/lib/storage";
 import type { DayKey, Ingredient, KitchenEquipment, RecipeCategoryId, WeeklyPlan } from "@/lib/types";
@@ -72,21 +73,25 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
   const [showTemplates, setShowTemplates] = useState(true);
 
   const [pickingDay, setPickingDay] = useState<DayKey | null>(null);
+  const [replacingDish, setReplacingDish] = useState<{ day: DayKey; id: string; title: string } | null>(null);
+  const [viewMode, setViewMode] = useState<"timetable" | "cards">("timetable");
   const [status, setStatus] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [dismissedShare, setDismissedShare] = useState(false);
 
+  const recipeIdList = useMemo(() => recipes.map((r) => r.id), [recipes]);
+
   const incomingShare = useMemo(
-    () => (shareToken && !dismissedShare ? decodeWeeklyPlanShare(shareToken) : null),
-    [shareToken, dismissedShare],
+    () => (shareToken && !dismissedShare ? decodeWeeklyPlanShare(shareToken, recipeIdList) : null),
+    [shareToken, dismissedShare, recipeIdList],
   );
 
   const builtInMap = useMemo(() => new Map(recipes.map((r) => [r.id, r])), [recipes]);
   const customMap = useMemo(() => new Map(customRecipes.map((r) => [r.id, r])), [customRecipes]);
 
   const nutritionMap = useMemo(() => {
-    const map = new Map<string, { perServingKcal: number; perServingProteinG: number }>();
+    const map = new Map<string, NutritionEstimate>();
     for (const r of recipes) map.set(r.id, estimateRecipeNutrition(r.ingredients, r.servings));
     for (const c of customRecipes) map.set(c.id, estimateRecipeNutrition(c.ingredients, c.servings));
     return map;
@@ -175,10 +180,10 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
 
   const shareUrl = useMemo(() => {
     if (!syncOpen || typeof window === "undefined") return "";
-    const token = encodeWeeklyPlanShare(weeklyPlan, equipment.servingsScale || 2);
+    const token = encodeWeeklyPlanShare(weeklyPlan, equipment.servingsScale || 2, recipeIdList);
     const base = `${window.location.origin}${window.location.pathname}`;
     return `${base}?share=${token}`;
-  }, [syncOpen, weeklyPlan, equipment.servingsScale]);
+  }, [syncOpen, weeklyPlan, equipment.servingsScale, recipeIdList]);
 
   function runSmartGenerate(activeEquipment: KitchenEquipment) {
     const nextSeed = seed + 1;
@@ -276,7 +281,18 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
       seed: nextSeed,
     });
     setWeeklyPlan({ ...weeklyPlan, [day]: nextIds });
-    setStatus(`已按当前偏好、锅具与忌口为${plannerDayLabels[day].full}换了一组菜。`);
+    setStatus(`已按当前偏好、锅具与忌口为${plannerDayLabels[day].full}换了一组菜，营养数据已同步重算。`);
+  }
+
+  function handleReplaceDish(day: DayKey, oldId: string, newId: string, newTitle: string) {
+    const dayList = weeklyPlan[day];
+    const replaced = dayList.map((id) => (id === oldId ? newId : id));
+    // Deduplicate while keeping slot order
+    const deduped = Array.from(new Set(replaced));
+    setWeeklyPlan({ ...weeklyPlan, [day]: deduped });
+    setReplacingDish(null);
+    setPickingDay(null);
+    setStatus(`已将${plannerDayLabels[day].short}的菜品替换为「${newTitle}」，热量与营养汇总已实时更新。`);
   }
 
   const modalDishes = useMemo(() => {
@@ -438,17 +454,19 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
           <div className="weekly-metrics-strip" aria-label="本周营养与食材复用统计">
             <div className="weekly-metric-box">
               <strong>
-                ~{planMetrics.avgDailyKcal}
+                {planMetrics.totalKcal.toLocaleString()}
                 <small> kcal</small>
               </strong>
-              <span>日均单人热量</span>
+              <span>整周单人总热量（日均 ~{planMetrics.avgDailyKcal}）</span>
             </div>
             <div className="weekly-metric-box">
               <strong>
-                {planMetrics.avgDailyProteinG}
+                {planMetrics.totalProteinG}
                 <small> g</small>
               </strong>
-              <span>日均单人蛋白</span>
+              <span>
+                整周总蛋白（碳 {planMetrics.totalCarbsG}g · 脂 {planMetrics.totalFatG}g）
+              </span>
             </div>
             <div className="weekly-metric-box">
               <strong>
@@ -472,6 +490,34 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
           </div>
         )}
 
+        <div className="planner-view-switch-bar">
+          <div className="pill-options" role="tablist" aria-label="一周菜单展示方式">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "timetable"}
+              className={viewMode === "timetable" ? "active" : ""}
+              onClick={() => setViewMode("timetable")}
+            >
+              <Icon name="calendar" size={14} /> 营养课表视图（推荐）
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "cards"}
+              className={viewMode === "cards" ? "active" : ""}
+              onClick={() => setViewMode("cards")}
+            >
+              <Icon name="dashboard" size={14} /> 每日卡片视图
+            </button>
+          </div>
+          <small className="muted">
+            {viewMode === "timetable"
+              ? "横排周一到周日，每格含热量/蛋白/碳水/脂肪，点「替换/移除/+ 添菜」数据实时跳变。"
+              : "适合手机竖屏逐天浏览与统筹当日多菜。"}
+          </small>
+        </div>
+
         {status && (
           <p className="inline-status" role="status">
             {status}{" "}
@@ -482,18 +528,42 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
         )}
       </section>
 
-      <WeekBoard
-        weeklyPlan={weeklyPlan}
-        builtInMap={builtInMap}
-        customMap={customMap}
-        candidateMap={candidateMap}
-        nutritionMap={nutritionMap}
-        equipment={equipment}
-        ready={ready}
-        onRerollDay={handleRerollDay}
-        onOpenPicker={setPickingDay}
-        onRemoveDish={removeRecipeFromDay}
-      />
+      {viewMode === "timetable" ? (
+        <MealTimetable
+          weeklyPlan={weeklyPlan}
+          builtInMap={builtInMap}
+          customMap={customMap}
+          nutritionMap={nutritionMap}
+          equipment={equipment}
+          ready={ready}
+          onRerollDay={handleRerollDay}
+          onOpenPicker={(day) => {
+            setReplacingDish(null);
+            setPickingDay(day);
+          }}
+          onStartReplace={(day, oldId, oldTitle) => {
+            setReplacingDish({ day, id: oldId, title: oldTitle });
+            setPickingDay(day);
+          }}
+          onRemoveDish={removeRecipeFromDay}
+        />
+      ) : (
+        <WeekBoard
+          weeklyPlan={weeklyPlan}
+          builtInMap={builtInMap}
+          customMap={customMap}
+          candidateMap={candidateMap}
+          nutritionMap={nutritionMap}
+          equipment={equipment}
+          ready={ready}
+          onRerollDay={handleRerollDay}
+          onOpenPicker={(day) => {
+            setReplacingDish(null);
+            setPickingDay(day);
+          }}
+          onRemoveDish={removeRecipeFromDay}
+        />
+      )}
 
       {pickingDay && (
         <ManualPickerModal
@@ -501,18 +571,30 @@ function WeeklyPlannerInner({ recipes }: { recipes: readonly PlannerRecipe[] }) 
           selectedIds={weeklyPlan[pickingDay]}
           allCandidates={allCandidates}
           builtInMap={builtInMap}
+          nutritionMap={nutritionMap}
           equipment={equipment}
           onlyDoable={onlyDoable}
+          replacingDish={
+            replacingDish && replacingDish.day === pickingDay
+              ? { id: replacingDish.id, title: replacingDish.title }
+              : null
+          }
           onToggleDish={(id, title, alreadyAdded) => {
             if (alreadyAdded) {
               removeRecipeFromDay(pickingDay, id);
-              setStatus(`已从${plannerDayLabels[pickingDay].short}移除「${title}」。`);
+              setStatus(`已从${plannerDayLabels[pickingDay].short}移除「${title}」，营养汇总已重算。`);
             } else {
               addRecipeToDay(pickingDay, id);
-              setStatus(`已将「${title}」加入${plannerDayLabels[pickingDay].short}。`);
+              setStatus(`已将「${title}」加入${plannerDayLabels[pickingDay].short}，营养汇总已重算。`);
             }
           }}
-          onClose={() => setPickingDay(null)}
+          onReplaceDish={(oldId, newId, newTitle) =>
+            handleReplaceDish(pickingDay, oldId, newId, newTitle)
+          }
+          onClose={() => {
+            setPickingDay(null);
+            setReplacingDish(null);
+          }}
         />
       )}
 

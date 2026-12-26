@@ -8,6 +8,7 @@ import type { PlannerRecipe } from "@/components/weekly-planner";
 import { tutorialIllustration } from "@/data/tutorials";
 import { evaluateRecipeEquipment } from "@/lib/equipment";
 import { getDietaryTags, type DietaryTag, type SmartPlannerCandidate } from "@/lib/meal-planner-engine";
+import type { NutritionEstimate } from "@/lib/nutrition";
 import type { DayKey, KitchenEquipment } from "@/lib/types";
 
 type PickerFilter = "all" | "chinese" | "western" | "japanese" | "fat-loss" | "low-oil" | "weight-control" | "custom";
@@ -34,18 +35,24 @@ export function ManualPickerModal({
   selectedIds,
   allCandidates,
   builtInMap,
+  nutritionMap,
   equipment,
   onlyDoable,
+  replacingDish,
   onToggleDish,
+  onReplaceDish,
   onClose,
 }: {
   day: DayKey;
   selectedIds: readonly string[];
   allCandidates: readonly SmartPlannerCandidate[];
   builtInMap: Map<string, PlannerRecipe>;
+  nutritionMap?: Map<string, NutritionEstimate>;
   equipment: KitchenEquipment;
   onlyDoable: boolean;
+  replacingDish?: { id: string; title: string } | null;
   onToggleDish: (id: string, title: string, alreadyAdded: boolean) => void;
+  onReplaceDish?: (oldId: string, newId: string, newTitle: string) => void;
   onClose: () => void;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -59,12 +66,14 @@ export function ManualPickerModal({
       const equipCheck = builtIn
         ? evaluateRecipeEquipment(builtIn, equipment)
         : { compatible: true, missingRequired: [], tips: [] };
+      const nut = nutritionMap?.get(c.id);
       return {
         id: c.id,
         title: c.categoryId === "custom" ? `${c.title}（私房菜）` : c.title,
         categoryId: c.categoryId,
         tags,
         equipCheck,
+        nut,
         meta: builtIn
           ? `${builtIn.categoryTitle} · ${builtIn.timeMinutes} 分钟 · ${builtIn.difficulty}`
           : `${c.difficulty} · ${c.timeMinutes} 分钟`,
@@ -87,24 +96,31 @@ export function ManualPickerModal({
       if (!q) return true;
       return `${item.title} ${item.meta}`.toLowerCase().includes(q);
     });
-  }, [allCandidates, builtInMap, equipment, onlyDoable, pickerFilter, searchQuery]);
+  }, [allCandidates, builtInMap, equipment, nutritionMap, onlyDoable, pickerFilter, searchQuery]);
 
   const dayMeta = plannerDayLabels[day];
+  const isReplaceMode = Boolean(replacingDish && onReplaceDish);
 
   return (
     <div
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`为${dayMeta.full}自选菜谱`}
+      aria-label={isReplaceMode ? `替换${dayMeta.full}的${replacingDish!.title}` : `为${dayMeta.full}自选菜谱`}
       onClick={onClose}
     >
       <div className="settings-dialog picker-dialog" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="icon-btn modal-close" aria-label="关闭选菜弹窗" onClick={onClose}>
           <Icon name="close" size={18} />
         </button>
-        <span className="eyebrow">MANUAL PICK · {dayMeta.short}</span>
-        <h2>给{dayMeta.full}自选菜谱</h2>
+        <span className="eyebrow">
+          {isReplaceMode ? `REPLACE SLOT · ${dayMeta.short}` : `MANUAL PICK · ${dayMeta.short}`}
+        </span>
+        <h2>
+          {isReplaceMode
+            ? `替换${dayMeta.full}的「${replacingDish!.title}」`
+            : `给${dayMeta.full}自选菜谱`}
+        </h2>
 
         <div className="catalog-search picker-search">
           <Icon name="search" size={15} />
@@ -138,6 +154,7 @@ export function ManualPickerModal({
           ) : (
             pickerOptions.map((item) => {
               const alreadyAdded = selectedIds.includes(item.id);
+              const isCurrentSlot = replacingDish?.id === item.id;
               const badges = item.tags
                 .map((t) => tagBadges[t])
                 .filter(Boolean)
@@ -147,7 +164,14 @@ export function ManualPickerModal({
                   <button
                     type="button"
                     className={`picker-row${alreadyAdded ? " added" : ""}`}
-                    onClick={() => onToggleDish(item.id, item.title, alreadyAdded)}
+                    disabled={isReplaceMode && isCurrentSlot}
+                    onClick={() => {
+                      if (isReplaceMode && replacingDish && onReplaceDish) {
+                        onReplaceDish(replacingDish.id, item.id, item.title);
+                      } else {
+                        onToggleDish(item.id, item.title, alreadyAdded);
+                      }
+                    }}
                   >
                     {item.illustration ? (
                       <span className="day-dish-thumb">
@@ -164,6 +188,12 @@ export function ManualPickerModal({
                         {item.meta}
                         {badges.length > 0 && ` · ${badges.join(" / ")}`}
                       </small>
+                      {item.nut && (
+                        <span className="picker-nut-line">
+                          {item.nut.perServingKcal} kcal · 蛋 {item.nut.perServingProteinG}g · 碳{" "}
+                          {item.nut.perServingCarbsG}g · 脂 {item.nut.perServingFatG}g
+                        </span>
+                      )}
                       {!item.equipCheck.compatible && (
                         <span className="equip-missing-inline">
                           <Icon name="warning" size={11} /> 缺 {item.equipCheck.missingRequired.join("、")}
@@ -171,7 +201,15 @@ export function ManualPickerModal({
                       )}
                     </span>
                     <span className="picker-row-action">
-                      {alreadyAdded ? (
+                      {isReplaceMode ? (
+                        isCurrentSlot ? (
+                          <>当前菜品</>
+                        ) : (
+                          <>
+                            <Icon name="swap" size={14} /> 换成这道
+                          </>
+                        )
+                      ) : alreadyAdded ? (
                         <>
                           <Icon name="check" size={14} /> 已选（点取消）
                         </>
